@@ -34,6 +34,8 @@ function lockup(s,t,cx,cy,k){const g=el(s,'abs',null,{left:cx+'px',top:cy+'px',w
  const r=svg(inn,120,170,`<path d="${Pp}" fill="none" stroke="#FBF0D6" stroke-width="29" stroke-linecap="round" stroke-linejoin="round" filter="url(#boil)"/>`,{left:'176px',top:'-122px',rotate:'16deg'});
  const pw=el(inn,'abs',null,{left:'-125px',top:'-190px'});const p=pip(pw,250,{look:[[t+.9,5,0],[t+1.5,-5,0],[t+2.1,0,0]]});pw._pw=p;
  return{g,inn,l,r,pw,p}}
+// Pip's floating leaf (scene 2 has its own falling one)
+function addLeaf(d,size,dy=-76){const k=size/250,lf=svg(d,80,50,`<g filter="url(#boil)"><path d="M6 30 C14 6 50 2 74 14 C62 40 26 48 6 30 Z" fill="#5DB35E" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/></g>`,{transformOrigin:'0 0'});F(0,1e6,(_,t)=>{lf.style.transform=`translate(${(89+Math.sin(t*1.7)*7)*k}px,${(dy+Math.sin(t*2.3)*7)*k}px) rotate(${-6+Math.sin(t*1.9)*7}deg) scale(${k})`});return d}
 {const s=scene('s2',6.95,12.9,'wine');zTop(s,20);
  const L=lockup(s,7.2,960,470,1.45);
  A(L.pw,7.45,.34,{y:0},'in',{y:-900});A(L.pw,7.79,.09,{sy:.78,sx:1.18},'out');A(L.pw,7.88,.75,{sy:1,sx:1},'spring');L.pw.style.transformOrigin='125px 270px';
@@ -108,7 +110,7 @@ function lockup(s,t,cx,cy,k){const g=el(s,'abs',null,{left:cx+'px',top:cy+'px',w
 {const s=scene('s6',30.95,34.2,'wine');zTop(s,26);iris(s,30.95,1300,560,.75);
  head(s,'深度解析',0,440,190,31.35,null,{w:1920,align:'center',color:'#FFF6EC',st:.09});S(31.2,'boom',.9);
  const k=sub(s,'摘要　．　提問　．　心智圖',0,716,40,31.95,null,{w:1920,align:'center',color:'#F1D9B8',st:{letterSpacing:'.18em'}});
- const pw=el(s,'abs',null,{left:'870px',top:'196px'});pip(pw,180,{look:[[32.2,-5,3],[32.7,5,3],[33.2,0,0]]});A(pw,31.5,.7,{y:0,s:1,o:1},'back',{y:80,s:.6,o:0});S(31.55,'pop',.6);
+ const pw=el(s,'abs',null,{left:'870px',top:'196px'});addLeaf(pip(pw,180,{look:[[32.2,-5,3],[32.7,5,3],[33.2,0,0]]}),180);A(pw,31.5,.7,{y:0,s:1,o:1},'back',{y:80,s:.6,o:0});S(31.55,'pop',.6);
  flip(s,33.28,.85);
 }
 /* ── 7 Summary with sources ───────────────────────────────────── 33.6–43.2 */
@@ -137,7 +139,7 @@ function lockup(s,t,cx,cy,k){const g=el(s,'abs',null,{left:cx+'px',top:cy+'px',w
 /* ── 8 Ask Pip ──────────────────────────────────────────────── 43.2–50.4 */
 {const s=scene('s8',43.0,51.2,'chrome');zTop(s,23);whip(document.getElementById('s7'),s,43.02,.64);
  s.style.background='radial-gradient(1500px 1000px at 40% 40%,#FBF7EF,#F1E8D8)';
- const pw=el(s,'abs',null,{left:'190px',top:'250px'});const pp=pip(pw,310,{look:[[43.9,7,5],[46.1,7,-4],[48.6,0,0]]});A(pw,43.4,.8,{x:0,r:0},'spring',{x:-420,r:-14});A(pw,46.15,.16,{y:-36,sy:1.05},'out');A(pw,46.31,.5,{y:0,sy:1},'spring');
+ const pw=el(s,'abs',null,{left:'190px',top:'250px'});const pp=addLeaf(pip(pw,310,{look:[[43.9,7,5],[46.1,7,-4],[48.6,0,0]]}),310);A(pw,43.4,.8,{x:0,r:0},'spring',{x:-420,r:-14});A(pw,46.15,.16,{y:-36,sy:1.05},'out');A(pw,46.31,.5,{y:0,sy:1},'spring');
  head(s,'讀不懂，就問 Pip。',120,730,84,43.75,null);sub(s,'只根據你手上這份文件回答，附上原文段落。',126,864,33,44.3,null);
  const box=el(s,'abs',null,{left:'880px',top:'420px',width:'910px',height:'132px',border:'2px solid var(--line)',borderRadius:'22px',background:'#fff',boxShadow:'0 30px 70px rgba(60,35,20,.18)',padding:'0 34px',display:'flex',alignItems:'center',fontSize:'38px'});
  const q=el(box,'','為什麼制度品質低的國家，關聯最強？');const go=el(box,'','送出',{marginLeft:'auto',background:'var(--accent)',color:'var(--accent-ink)',fontWeight:700,fontSize:'29px',padding:'13px 26px',borderRadius:'5px'});
@@ -231,7 +233,7 @@ function lockup(s,t,cx,cy,k){const g=el(s,'abs',null,{left:cx+'px',top:cy+'px',w
 {const s=scene('s12',69.3,DUR+1,'wine');zTop(s,21);
  const t=69.9;const g=el(s,'abs',null,{left:'0',top:'0',width:'1920px',height:'1080px'});g.style.transformOrigin='960px 470px';
  const bk=svg(g,1920,1080,`<g filter="url(#boil)" fill="#FBF0D6" stroke="${INK}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"><path d="M330 640 C520 570 780 580 960 662 C1140 580 1400 570 1590 640 L1576 1130 L344 1130 Z"/><path d="M960 662 L958 1130" fill="none"/><path d="M450 742 C590 700 740 712 850 748 M452 832 C590 790 740 802 850 838 M1070 748 C1180 712 1330 700 1470 742 M1070 838 C1180 802 1330 790 1468 832 M452 922 C590 880 740 892 850 928 M1070 928 C1180 892 1330 880 1468 922" fill="none"/></g>`,{zIndex:3});
- const L=lockup(g,t,960,470,1.75);A(bk,t-.3,.8,{y:0},'back',{y:560});
+ const L=lockup(g,t,960,470,1.75);addLeaf(L.p,250,-62);A(bk,t-.3,.8,{y:0},'back',{y:560});
  A(L.pw,t+.45,.8,{y:0},'back',{y:330});L.pw.style.transformOrigin='125px 270px';S(t+.45,'pop',.8);S(t-.25,'land',.6);
  draw(L.l.querySelector('path'),t+.85,.4);draw(L.r.querySelector('path'),t+1.1,.4);S(t+.85,'brush',.6,-.4);S(t+1.1,'brush',.6,.4);
  // collapse into the app icon
