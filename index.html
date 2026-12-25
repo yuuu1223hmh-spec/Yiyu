@@ -1066,7 +1066,9 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 #menu :focus-visible{outline:3px solid var(--sky);outline-offset:-2px;border-radius:6px}
 #menu .mpip{position:absolute;right:4px;bottom:26px;width:104px;height:143px;pointer-events:none}
 /* 程式還沒跑完前，首頁先只顯示第一個畫面 */
+body.early{background:#17110D}
 body.early #lp-hero~*{display:none!important}
+body>#inkBar{display:none}
 </style>
 <script>
 /* 先套用使用者選的主題和顏色，畫面才不會先閃一下預設樣式。規則和 applyLook 一致；只讀不寫 */
@@ -1074,6 +1076,18 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
 </script>
 </head>
 <body>
+<script>
+/* 不等整個程式下載完，先顯示首頁的第一個畫面。條件要和 startRoute 一致；只讀設定，不寫入。這段時間按到的按鈕先記著，程式好了再執行 */
+(function(){
+  var b=document.body, h=location.hash.slice(1), n=performance.getEntriesByType("navigation")[0];
+  var fresh=(!n||n.type==="navigate")&&document.referrer.indexOf(location.origin+"/")!==0;
+  if(location.hostname==="yuuu1223hmh-spec.github.io"||(h&&h!=="home"&&!(fresh&&["desk","files","words","read"].indexOf(h)>=0))) return;
+  b.dataset.view="land"; b.classList.add("early");
+  var hit=null, on=function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; var a=e.target.closest&&e.target.closest('button,a[href^="#"]'); if(a){ e.preventDefault(); e.stopImmediatePropagation(); hit=a; } };
+  addEventListener("click",on,true);
+  window.__early=function(){ removeEventListener("click",on,true); b.classList.remove("early"); delete window.__early; return hit; };
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="pip" viewBox="0 -50 200 275">
     <path d="M76 -22 C82 -40 110 -44 130 -34 C120 -13 92 -8 76 -22 Z" fill="#5DB35E" stroke="#1E1A17" stroke-width="5" stroke-linejoin="round"/><path d="M84 -22 Q104 -31 122 -31" fill="none" stroke="#1E1A17" stroke-width="3" stroke-linecap="round"/>
@@ -1187,19 +1201,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
  <div id="lp-ht"><h1 class="lp-big"><span>把讀不完的</span><span>英文，讀完。</span></h1><p class="lp-sub">點一個字查意思，點一段看翻譯。</p><div class="lp-bs"><a class="lp-go" href="#desk">打開我的論文</a><button type="button" class="lp-go lp-ln" id="lp-full">看完整影片</button></div></div>
  <button id="lp-pz" aria-label="暫停開場影片"><svg width="16" height="16" viewBox="0 0 16 16" fill="#FFF6EC"><path id="lp-pzp" d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z"/></svg></button><i class="lp-lp" style="right:14%;bottom:12%"></i>
 </section>
-<script>
-/* 不等整個程式下載完，先把首頁的第一個畫面顯示出來。條件要和 startRoute 一致；只讀設定，不寫入。這段時間按到的按鈕先記著，程式好了再執行 */
-(function(){
-  var d=document, b=d.body, v=d.getElementById("viewer"), h=location.hash.slice(1), n=performance.getEntriesByType("navigation")[0];
-  var fresh=(!n||n.type==="navigate")&&d.referrer.indexOf(location.origin+"/")!==0;
-  if(location.hostname==="yuuu1223hmh-spec.github.io"||(h&&h!=="home"&&!(fresh&&["desk","files","words","read"].indexOf(h)>=0))) return;
-  b.dataset.view="land"; b.classList.add("early"); d.getElementById("landView").hidden=false;
-  b.style.setProperty("--H",v.clientHeight+"px");
-  var hit=null, on=function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; var a=e.target.closest&&e.target.closest('button,a[href^="#"]'); if(a){ e.preventDefault(); e.stopImmediatePropagation(); hit=a; } };
-  addEventListener("click",on,true);
-  window.__early=function(){ removeEventListener("click",on,true); b.classList.remove("early"); delete window.__early; return hit; };
-})();
-</script>
+<script>if(window.__early){ document.getElementById("landView").hidden=false; document.body.style.setProperty("--H",document.getElementById("viewer").clientHeight+"px"); }</script>
 <section id="lp-wd" aria-label="不懂的字，點一下"><div class="lp-st" id="lp-ws">
  <div class="lp-abs" id="lp-wp" lang="en" aria-hidden="true"><b class="lp-wt">Trust, Distance, and Delegation</b><b>1. Introduction</b><p>Early integration scholarship assumed a permissive <span id="lp-ww">consensus</span> in which citizens deferred to elite bargaining over the direction of the European project. More recent work instead describes a constraining dissensus that limits what national governments can agree to in Brussels.</p><b>2. Data and methods</b><p id="lp-w2">We draw on pooled Eurobarometer waves covering all twenty-seven member states between 2010 and 2024. We estimate multilevel logistic regression models with respondents nested in country-years, controlling for income, education and age.</p><b>3. Findings</b><p>Respondents who report greater familiarity with EU decision-making procedures are significantly more likely to express trust in the Commission.</p></div>
  <div id="lp-wl"></div><h2 class="lp-cap lp-big" id="lp-wc">不懂的字，<br>點一下。</h2>
@@ -2622,7 +2624,7 @@ function pageBroken(items,blankW,allW){
 }
 async function openPdf(buf,name,meta){
   meta=meta||{};
-  if(!libsOk){ showLoading("正在開啟…"); await LIBS; }
+  if(!libsOk){ const g=++gen; showLoading("正在開啟…"); await LIBS; if(g!==gen) return; }
   if(!window.pdfjsLib) throw new Error("PDF 元件沒有載入，請確認網路後重新開啟");
   const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showView("pdf"); pagesEl.replaceChildren(); showLoading("正在開啟…");
   const keep=buf.slice(0);
@@ -5676,7 +5678,7 @@ async function openFile(f){
   const ext=(f.name.split(".").pop()||"").toLowerCase();
   try{
     if(ext==="pdf") await openPdf(await f.arrayBuffer(),f.name);
-    else if(ext==="docx"){ if(!libsOk){ showLoading("正在開啟…"); await LIBS; } if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    else if(ext==="docx"){ if(!libsOk){ const g=++gen; showLoading("正在開啟…"); await LIBS; if(g!==gen) return; } if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else if(ext==="txt"||ext==="md"){ const ps=textParas(await f.text()); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else toast("目前支援 PDF、Word（.docx）和純文字檔。");
   }catch(e){ hideLoading(); toast("開啟失敗："+((e&&e.message)||"檔案可能有密碼或已損壞")); }
