@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yuuu1223hmh-spec.github.io/Yiyu/sitemap.xml

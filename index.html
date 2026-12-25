@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pip｜把讀不完的英文，讀完</title>
-<meta name="description" content="在瀏覽器打開英文論文，點一個字查意思，點一段看翻譯，原本的版面不會動。">
+<title>Pip｜英文論文翻譯與閱讀，把讀不完的英文讀完</title>
+<meta name="description" content="在瀏覽器打開英文論文 PDF，點一個字查中文意思，點一段看翻譯，原本的版面不會動。還有全文摘要、心智圖、生字本和引用格式。">
+<!-- 搜尋與分享用。換網址時，這裡、privacy.html、sitemap.xml 和 robots.txt 要一起改 -->
+<link rel="canonical" href="https://yuuu1223hmh-spec.github.io/Yiyu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pip">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://yuuu1223hmh-spec.github.io/Yiyu/">
+<meta property="og:title" content="Pip｜把讀不完的英文，讀完">
+<meta property="og:description" content="點一個字查意思，點一段看翻譯，原本的版面不會動。">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pip", "url": "https://yuuu1223hmh-spec.github.io/Yiyu/", "description": "在瀏覽器打開英文論文 PDF，點一個字查中文意思，點一段看翻譯，原本的版面不會動。還有全文摘要、心智圖、生字本和引用格式。", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "zh-Hant", "image": "https://yuuu1223hmh-spec.github.io/Yiyu/icon-512.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "featureList": ["點字查中文意思", "段落翻譯與白話說明", "全文摘要", "心智圖", "根據文件回答問題", "生字本與複習", "匯出 Word、PPT、PDF", "APA、MLA、Chicago 引用格式"]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1895,7 +1904,7 @@ function applyLang(){
   const t=document.querySelector('[data-tool="dual"]'); if(t){ const tb=t.querySelector("b"), ts=t.querySelector("small"); if(tb) tb.textContent=doc.zh?"逐段重點":"全文翻譯"; if(ts) ts.textContent=doc.zh?"左邊原文、右邊每段一句重點":"一次翻完，左右對照"; }
   const lt=document.querySelector('[data-tool="lang"] small'); if(lt) lt.textContent="目前："+(doc.zh?"中文文件（點段落看重點）":"英文文件（點段落翻譯）");
 }
-function setTitle(name,sub){ $("#docTitle").textContent=name; $("#docSub").textContent=sub||"\u00a0"; document.title=name?name+" · Pip":sub?sub+" · Pip":"Pip｜把讀不完的英文，讀完"; }
+function setTitle(name,sub){ $("#docTitle").textContent=name; $("#docSub").textContent=sub||"\u00a0"; document.title=name?name+" · Pip":sub?sub+" · Pip":"Pip｜英文論文翻譯與閱讀，把讀不完的英文讀完"; }
 let view="home";
 const reading=()=>view==="pdf"||view==="text";
 const sideMQ=matchMedia("(orientation: landscape) and (min-width: 900px)");
