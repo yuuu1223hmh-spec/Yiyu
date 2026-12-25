@@ -65,7 +65,7 @@ tabsync:async b=>{const w=M.world(),c=await M.ctx(b,w),p=await c.newPage();p.set
  await L.type(p,'<div>base</div><div>PC_MORE</div>');await L.sync(p);await L.sync(ph);await L.sync(p);const x=[await note(p),await note(ph),cloud(w)];L.ok('手機的筆記沒被舊分頁蓋掉',x.every(z=>has(z,'FROM_PHONE','PC_MORE')),x)},
 // 同步途中又改了東西
 late:async b=>{const w=M.world(),p=await dev(b,w,'A');await L.open(p,'long.txt');await L.mark(p,1);await L.sync(p);await W(p,300);let go,hit=0;const gate=new Promise(r=>go=r),seen=new Promise(r=>{p.context().route(/upload\/drive/,async q=>{if(!hit){hit=1;r();await gate}return q.fallback()})});
- const s=L.sync(p);await seen;await L.mark(p,3);go();await s;L.ok('同步途中的修改仍標示未同步',await dirty(p));L.ok('登出會警告',/還有變更沒同步/.test(await out(p)));await p.click('#dlgOut [data-close]');await W(p,8500);
+ const t0=await p.evaluate(()=>{const t=localStorage['yidu:lastsync'];document.querySelector('#gSync').click();return t});await seen;await L.mark(p,3);go();/* 只等被擋住的這一次同步結束，不管它是按的還是自動開始的 */await p.waitForFunction(t=>localStorage['yidu:lastsync']!==t,t0);await W(p,200);L.ok('同步途中的修改仍標示未同步',await dirty(p));L.ok('登出會警告',/還有變更沒同步/.test(await out(p)));await p.click('#dlgOut [data-close]');await W(p,8500);
  L.ok('會自己再同步一次',!(await dirty(p))&&Object.values(M.sj(w,'A').docs).some(d=>d.meta.hl[3]));L.ok('都同步好就不警告',!/還有變更沒同步/.test(await out(p)));w.log.length=0;await W(p,7000);L.ok('沒有修改就不會一直同步',!w.log.length,w.log)},
 // 筆記下載失敗
 fail:async b=>{const w=M.world(),[A,B]=await pair(b,w);await L.type(A,'<div>base</div><div>ON_A</div>');await L.sync(A);await L.type(B,'<div>base</div><div>ONLY_B</div>');let on=true;

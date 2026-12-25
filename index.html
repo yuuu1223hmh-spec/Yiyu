@@ -2421,11 +2421,18 @@ function save(){ if(!doc) return true; stampMeta(doc); pullMeta();
 function fillZh(raw){ let a=null; try{ a=JSON.parse(raw); }catch(e){} if(Array.isArray(a)) a.forEach((z,i)=>{ const p=doc.paras[i]; if(z&&p&&!p.zh){ p.zh=z; if(doc.dual) updDz(i); } }); }
 /* 文件用「一開始的名字」來認，改名後重點和筆記才接得上。清單裡的編號（rid）一直留著原名 */
 function docBase(rid,name,src){ if(src) return src; const m=/^pdf:([\s\S]+):\d+$/.exec(rid||"")||/^text:([\s\S]+)$/.exec(rid||""); return m?m[1]:name; }
+/* 兩份不同的 PDF 可能檔名一樣（scan.pdf）。其中一份改過名，就表示是不同的文件，連檔案大小一起認 */
+async function pdfKey(rid,name,src,n){
+  const base=docBase(rid,name,src), k="yidu:doc:"+base+":"+n, own="yidu:doc:"+(rid||"").slice(4)+":"+n; if(src||!/^pdf:/.test(rid||"")) return k;
+  try{ const all=await allDocs(), me=all.find(r=>r.id===rid), twins=all.filter(r=>r.id!==rid&&!r.src&&/^pdf:/.test(r.id)&&docBase(r.id,r.name)===base);
+    if(me&&me.key===own||(name!==base?twins.length:!me&&twins.some(r=>r.name!==base))) return own; }catch(e){}
+  return k;
+}
 /* v48 以前改過名的文件，新名字底下另有一批重點和筆記：接回同一份。舊的那批不刪，還沒更新的裝置才讀得到 */
 /* 把另一個名字底下的筆記接進來。接過哪一版記在筆記裡（from），會跟著同步，刪掉的內容才不會在另一台又被接回來 */
 function addNote(cur,nt,k){
   if(((cur.from||{})[k]||0)>=(nt.t||1)) return null;
-  let y=mergeNote(cur,nt); if(sameNote(y,cur)) y=Object.assign({},cur,{t:Math.max(Date.now(),(cur.t||0)+1)});
+  let y=mergeNote(cur,nt,"改名後的筆記（"); if(sameNote(y,cur)) y=Object.assign({},cur,{t:Math.max(Date.now(),(cur.t||0)+1)});
   y.key=cur.key; y.name=cur.name; y.from=Object.assign({},cur.from,{[k]:nt.t||1}); return y;
 }
 async function adoptRenamed(d){
@@ -2446,7 +2453,7 @@ async function adoptRenamed(d){
       const x=normMeta(mergeMeta(d.meta,m)), lx=x.lang||"", items=v=>JSON.stringify(metaItems(v)); if(items(x)!==items(d.meta)) moved++;
       if(lx!==(d.meta.lang||"")) d.paras.forEach(p=>{ p.zh=""; });   // 譯文和重點整理不能混在一起
       if((m.lang||"")===lx) (getJSON(k,[])||[]).forEach((z,i)=>{ if(z&&d.paras[i]&&!d.paras[i].zh){ d.paras[i].zh=z; moved++; } });
-      d.meta=x; snapMeta(d); save(); }
+      const ps=JSON.stringify(d.meta.pos); d.meta=x; snapMeta(d); applyLang(); save(); if(JSON.stringify(x.pos)!==ps) restorePos(); }
     store.set(mark,ver);
   }
   if(moved&&doc===d){ applyLang(); applyMarks(); if(d.dual) d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件改名前後的重點和筆記接在一起"); }
@@ -2457,8 +2464,8 @@ async function migrateKey(d){
   try{ if(d&&d.key) await adoptRenamed(d); }catch(e){}
   try{
     if(!d||!d.key||store.get("yidu:mig:"+d.key)) return;
-    const pre=d.key.replace(/:\d+$/,"")+":", olds=[];
-    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k!==d.key&&k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))) olds.push(k); }
+    const pre=d.key.replace(/:\d+$/,"")+":", olds=[], took=k=>store.keys().some(x=>x&&x.startsWith("yidu:mig:"+k+">"));   // 已經接回別份改過名的文件，就不是這一份的
+    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k!==d.key&&!took(k)&&k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))) olds.push(k); }
     try{ const r=d.rid&&await DB.get(d.rid); if(r&&r.key&&r.key!==d.key&&!olds.includes(r.key)&&!r.key.endsWith(":"+d.paras.length)) olds.push(r.key); }catch(e){}   // 改過名、段落切法也變過的
     if(!olds.length){ store.set("yidu:mig:"+d.key,"1"); return; }
     const T={}; (await DB.all()).forEach(r=>{ if(!r||!r.key) return; const tx=Array.isArray(r.texts)?r.texts:Array.isArray(r.paras)?r.paras.map(p=>typeof p==="string"?p:(p&&p.t)||""):null; if(tx) T[r.key]=tx; });
@@ -2489,8 +2496,8 @@ function pullMeta(){
   if(JSON.stringify(metaItems(doc.meta))!==was) setTimeout(()=>{ if(doc===d) applyMarks(); });
 }
 addEventListener("storage",e=>{ if(LOCK||!e.newValue) return;
-  if(e.key==="yidu:dict"){ const o=getJSON("yidu:dict",null); if(o){ dict=o; $("#dictCount").textContent=Object.keys(dict).length; if(view==="dict") renderWords(); } return; }
-  if(e.key==="yidu:srs"){ srs=getJSON("yidu:srs",srs); return; }
+  if(e.key==="yidu:dict"){ const o=getJSON("yidu:dict",null); if(o){ dict=PEND.has(e.key)?Object.assign({},o,dict):o; $("#dictCount").textContent=Object.keys(dict).length; if(view==="dict") renderWords(); } return; }
+  if(e.key==="yidu:srs"){ const o=getJSON("yidu:srs",srs); srs=PEND.has(e.key)?Object.assign({},o,srs):o; if(view==="dict") renderRvBar(); return; }
   if(!doc) return; if(e.key==="yidu:meta:"+doc.key) pullMeta(); else if(e.key===doc.key&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(e.newValue); });
 /* 每個重點、段落筆記、書籤各記自己的修改時間（mt），閱讀位置另外記（pt），同步時才能逐項合併。
    mt 的鍵：h:段＝重點、n:段＝段落筆記、b:段＝書籤、lang＝語言、bib＝文件資訊；刪除也會留下時間。 */
@@ -2762,7 +2769,8 @@ async function openPdf(buf,name,meta){
   all=all.filter(p=>big(p)||(!hdr2(p)&&!(exact[p.t]>=3&&(p.items.every(i=>i.edge||i.hf)||p.t.replace(/\s/g,"").length<=6))&&!(rep(norm(p.t))&&(p.items.every(i=>i.edge)||count[norm(p.t)]>=pdf.numPages*0.3))&&!/^[\d\s\-–—]{1,9}$/.test(p.t)&&p.t.length>1));
   const paras=all.map((p,i)=>{ p.items.forEach(it=>it.para=i); return {t:stripFnNum(fixCJK(p.t)),zh:"",busy:false}; });
   const rid=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength));
-  doc={type:"pdf",name,src:meta.src||"",rid,key:"yidu:doc:"+docBase(rid,name,meta.src)+":"+paras.length,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
+  const key=await pdfKey(rid,name,meta.src,paras.length); if(myGen!==gen) return;
+  doc={type:"pdf",name,src:meta.src||"",rid,key,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
   doc.col=scanCols(pages); doc.head=!!(doc.col&&doc.col.two&&pages[0].span&&PV.col!==false&&PV.fit==="width"); restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("pdf");
   buildPages(); hideLoading(); viewer.scrollTop=0; if(colOn()) viewer.scrollLeft=colLeft(pages[0],0); showColHint();
   doc.sub=pdf.numPages+" 頁"+(doc.zh?" · 中文文件":""); setTitle(name, doc.sub); updatePageNum(); restorePos();
@@ -3091,7 +3099,7 @@ async function runOcr(){
   if(doc!==d) return;
   const got=Object.values(cache).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
   if(!got){ toast("AI 在這份 PDF 裡沒有辨識到文字。"); $("#ocrBar").hidden=true; return; }
-  toast("辨識完成，現在可以點字翻譯了"); await openPdf(d.raw.slice(0),d.name,d.openMeta||{});
+  toast("辨識完成，現在可以點字翻譯了"); await openPdf(d.raw.slice(0),d.name,Object.assign({},d.openMeta,d.rid?{id:d.rid}:null));
 }
 $("#ocrGo").onclick=runOcr;
 /* ---- text documents ---- */
@@ -4108,7 +4116,7 @@ $("#bkFile").addEventListener("change",async e=>{
     let j=JSON.parse(await f.text()); if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔"); j=cleanImport(j);
     await applyMerged(mergeSync(await collectLocal(),j));
     await flushNote();
-    for(const n of j.notesData){ const o=await DB.nget(n.key); if(!o){ await DB.nput(n); showNote(n.key,n); } else if((n.t||0)>(o.t||0)){ const x=mergeNote(o,n); await DB.nput(x); showNote(n.key,x); } }   // 兩邊都有就合併，不整本蓋掉
+    for(const n of j.notesData){ await flushNote(); await DB.nmod(n.key,o=>{ let x=n; if(o){ x=mergeNote(o,n,"備份裡的筆記（"); if(sameNote(x,o)) return null; x.key=o.key; x.name=o.name||n.name; } showNote(n.key,x); return x; }); }   // 兩邊都有就合併，不管哪份比較新，也不整本蓋掉
     if(j.settings){ const st=j.settings; if(st.theme){ S.theme=st.theme; store.set("yidu:theme",st.theme); $("#theme").value=st.theme; } if(st.zhs){ S.zhs=+st.zhs; store.set("yidu:zhs",String(S.zhs)); $("#zhs").value=S.zhs; } if(st.pv){ Object.assign(PV,st.pv); savePV(); } if("focus" in st){ S.focus=st.focus; store.set("yidu:focus",S.focus?"1":"0"); $("#focusOn").checked=S.focus; } if("terms" in st){ S.termsEn=st.terms; store.set("yidu:terms",S.termsEn?"1":"0"); $("#termsOn").checked=S.termsEn; } applyLook(); }
     const lost=Object.keys(j.words).filter(k=>!dict[k]).length;
     syncSoon(); toast("已合併備份：生字本 "+(Object.keys(j.words).length-lost)+" 個字，"+Object.keys(j.docs).length+" 份文件的紀錄。"+(lost?"另外 "+lost+" 個字你在備份後刪掉了，沒有加回來。":""));
@@ -4442,7 +4450,7 @@ async function acctCheck(quiet){
   signOut(); toast("已取消登入，資料沒有同步。"); return false;
 }
 addEventListener("storage",e=>{ if(!/^yidu:(gtok|gsigned|glast|gprof)$/.test(e.key||"")) return; if(acctDone&&(!store.get("yidu:gsigned")||acctSame())) acctDone("other"); renderSync(); });
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&syncT&&gValid()){ clearTimeout(syncT); syncT=null; syncNow(true); } });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flushNote(true); if(document.visibilityState==="hidden"&&syncT&&gValid()){ clearTimeout(syncT); syncT=null; syncNow(true); } });
 async function uploadRecent(id){
   if(!gValid()){ toast("請先連線 Google，才能上傳檔案。"); openDrawer("set"); return; }
   let r=null; try{ r=await DB.get(id); }catch(e){}
@@ -4511,21 +4519,25 @@ const noteBusy=k=>!!(nsT&&nsD&&nsD.key===k)||!!(askBusy&&doc&&doc.key===k);
 const sameNote=(a,b)=>["html","ink","ann","mm","sum","chat","h"].every(k=>JSON.stringify(a[k]||null)===JSON.stringify(b[k]||null));
 /* 別的分頁或同步換了資料庫裡的筆記：這個分頁沒有在打字就換成最新的；正在打字的話，存檔時會合併 */
 async function pullNote(k){
-  if(!doc||doc.key!==k||!doc.note||noteBusy(k)) return; const d=doc; let n=null; try{ n=await DB.nget(k); }catch(e){}
+  if(!doc||doc.key!==k||!doc.note) return; if(noteBusy(k)){ doc.noteStale=true; return; } const d=doc; let n=null; try{ n=await DB.nget(k); }catch(e){}
   if(n&&doc===d&&d.note&&!noteBusy(k)&&(n.t||0)!==d.nBase) showNote(k,n);
 }
-/* nBase＝這個分頁最後看到的版本。資料庫裡的不是這一版，就是別人改過，兩份合併，不直接蓋掉 */
-async function writeNote(d){
-  nsT=null; if(!d.note) return; const was=d.nBase;
-  try{ await DB.nmod(d.key,cur=>{ const n=d.note, ct=cur&&cur.t||0; n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
+/* nBase＝這個分頁最後看到的版本。資料庫裡的不是這一版，就是別人改過，兩份合併，不直接蓋掉。
+   quick＝正要關掉，來不及先讀再寫：確定沒有別的分頁改過才直接寫 */
+async function writeNote(d,quick){
+  nsT=null; nsF=0; if(!d.note) return; const was=d.nBase;
+  try{ if(quick&&NCH&&!d.noteStale){ const n=d.note; n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; d.nBase=n.t; await DB.nput(n); }
+    else await DB.nmod(d.key,cur=>{ const n=d.note, ct=cur&&cur.t||0; n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
       if(ct&&ct!==d.nBase&&!sameNote(cur,n)){ const x=mergeNote(n,cur); if(!sameNote(x,n)){ x.key=d.key; x.name=d.name; if(doc===d) showNote(d.key,x); else{ d.note=normNote(x); d.nBase=x.t; } return x; } }
-      d.nBase=n.t; return n; }); if(doc===d) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
+      d.nBase=n.t; return n; }); if(!quick) d.noteStale=false; if(doc===d&&!nsT) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
   syncSoon();
 }
-function flushNote(){ if(!nsT) return Promise.resolve(); clearTimeout(nsT); return writeNote(nsD); }
+function flushNote(quick){ if(!nsT) return Promise.resolve(); clearTimeout(nsT); return writeNote(nsD,quick===true); }
+let nsF=0; // 這一輪還沒存的內容，從什麼時候開始
+addEventListener("pagehide",()=>{ flushNote(true); });
 function saveNote(){
-  if(!doc||!doc.note) return; const d=doc; $("#npSaved").textContent="儲存中…";
-  if(nsT&&nsD!==d) flushNote(); clearTimeout(nsT); nsD=d; nsT=setTimeout(()=>writeNote(d),700);
+  if(!doc||!doc.note) return; const d=doc, now=Date.now(); $("#npSaved").textContent="儲存中…";
+  if(nsT&&nsD!==d) flushNote(); clearTimeout(nsT); nsD=d; nsF=nsF||now; nsT=setTimeout(()=>writeNote(d),Math.max(0,Math.min(700,nsF+2000-now)));   // 停 0.7 秒就存；一直打字也最多 2 秒存一次
 }
 /* 筆記只留下筆記本會用到的標籤和屬性，其他一律拿掉 */
 const NOTE_TAGS=new Set("A,B,BLOCKQUOTE,BR,CODE,DIV,EM,FIGCAPTION,FIGURE,FONT,H1,H2,H3,H4,H5,H6,HR,I,IMG,LI,MARK,OL,P,PRE,S,SPAN,STRIKE,STRONG,SUB,SUP,TABLE,TBODY,TD,TH,THEAD,TR,U,UL".split(","));
@@ -4905,7 +4917,7 @@ $("#capLayer").addEventListener("pointerup",()=>{
 
 /* ---- note sync (one small file per document in your Drive app folder) ---- */
 /* 兩台都改過同一本筆記：另一台獨有的段落接在後面，手寫和畫線取聯集，兩邊都不丟 */
-const NOTE_ALT="另一台裝置的版本（";
+const NOTE_ALT="另一台裝置的版本（", NOTE_ALTS=/^(另一台裝置的版本|另一個分頁的版本|改名後的筆記|備份裡的筆記)（/;
 function noteBlocks(h){ // 切成一段一段；template 裡的內容不會執行，也不會載入圖片
   const t=document.createElement("template"), out=[]; t.innerHTML=String(h||""); let run="";
   const push=x=>{ if(x) out.push(x); };
@@ -4913,11 +4925,11 @@ function noteBlocks(h){ // 切成一段一段；template 裡的內容不會執�
   push(run); return out;
 }
 const blockId=h=>h.replace(/<(?!img)[^>]*>/gi,"").replace(/&nbsp;|\s/g,"");
-function mergeNote(a,b){
+function mergeNote(a,b,alt){
   const w=(a.t||0)>=(b.t||0)?a:b, l=w===a?b:a, out=Object.assign({},l,w);
   const uni=(x,y)=>{ x=x||[]; y=y||[]; const have=new Set(x.map(i=>JSON.stringify(i))); return x.concat(y.filter(i=>!have.has(JSON.stringify(i)))); };
-  const have=new Set(noteBlocks(w.html).map(blockId)), extra=noteBlocks(l.html).filter(x=>{ const i=blockId(x); return i&&!have.has(i)&&!i.startsWith(NOTE_ALT); });
-  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+NOTE_ALT+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>").join(""):"");
+  const have=new Set(noteBlocks(w.html).map(blockId)), extra=noteBlocks(l.html).filter(x=>{ const i=blockId(x); return i&&!have.has(i)&&!NOTE_ALTS.test(i); });
+  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+(alt||NOTE_ALT)+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>").join(""):"");
   out.ink=uni(w.ink,l.ink); out.h=Math.max(w.h||0,l.h||0); out.ann={};
   for(const p of new Set([...Object.keys(w.ann||{}),...Object.keys(l.ann||{})])) out.ann[p]=uni((w.ann||{})[p],(l.ann||{})[p]);
   if(w.mm||l.mm) out.mm=Object.assign({},l.mm,w.mm);
