@@ -3,21 +3,62 @@
 <title>Pip 隱私權政策</title>
 <meta name="description" content="Pip 會收集哪些資料、文件存在哪裡、什麼時候會送給 AI 服務。">
 <link rel="canonical" href="https://readwithpip.pages.dev/privacy">
-<style>body{max-width:680px;margin:0 auto;padding:32px 18px;font:16px/1.8 "Noto Serif TC",serif;color:#1C1A19;background:#FCFAF6}h1{font-size:24px}h2{font-size:18px;margin-top:28px}</style>
+<style>
+body{max-width:720px;margin:0 auto;padding:32px 18px 64px;font:16px/1.8 "Noto Serif TC",serif;color:#1C1A19;background:#FCFAF6}
+h1{font-size:24px}h2{font-size:18px;margin-top:32px}a{color:#9B2F35}li{margin:4px 0}
+.key{background:#F1E6DA;border-radius:6px;padding:14px 18px}.key ul{margin:0;padding-left:20px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.7}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #D9CDBF}thead th{border-bottom-color:#2B2622}tbody th{width:25%}
+@media (max-width:560px){thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tbody,tr,th,td{display:block}tbody th{width:auto;border:0;padding:14px 0 0}td{border:0;padding:2px 0}td::before{content:attr(data-l) "：";font-weight:700}tr{border-bottom:1px solid #D9CDBF;padding-bottom:12px}}
+</style>
 </head><body>
 <h1>Pip 隱私權政策</h1>
-<p>Pip 是一個個人製作的英文文獻翻譯閱讀工具。最後更新：2026 年 12 月 25 日。</p>
-<h2>收集哪些資料</h2>
-<p>Pip 不設任何自己的資料庫。你開啟的文件、筆記、生字本與設定，都存在你自己的裝置瀏覽器裡。</p>
+<p>Pip 是一個個人製作的英文文獻翻譯閱讀工具。最後更新：2026 年 12 月 26 日。</p>
+<div class="key"><ul>
+<li>你的文件、筆記和生字本，預設只存在你自己的瀏覽器裡。Pip 沒有自己的資料庫。</li>
+<li>使用 AI 功能時，文件內容會送到你選的 AI 服務。還沒發表的研究，請先想一下再送出。</li>
+<li>Pip 不賣你的資料，沒有廣告，也沒有安裝流量分析工具。</li>
+</ul></div>
+
+<h2>存在你裝置上的資料</h2>
+<p>你開啟的文件、翻譯、重點、筆記、生字本、閱讀進度、設定，以及 AI 金鑰，都存在這台裝置的瀏覽器裡。能使用這個瀏覽器的人，也可能看得到這些資料。使用共用電腦時，請不要留下金鑰和文件。</p>
+
+<h2>哪些資料會離開你的裝置</h2>
+<p>下面列出 Pip 會連線的服務。和一般網站一樣，連線時對方會收到你的 IP 位址和瀏覽器資訊。</p>
+<table>
+<thead><tr><th>服務</th><th>什麼時候</th><th>會收到什麼</th></tr></thead>
+<tbody>
+<tr><th>Google Gemini 或 Claude（你自己選）</th><td data-l="什麼時候">你使用翻譯、摘要、問 Pip、心智圖、AI 單字解釋或引用格式等 AI 功能時</td><td data-l="會收到什麼">相關的文字和你的金鑰。摘要、問 Pip 和心智圖可能送出整份文件的文字；辨識掃描檔時，會送出整頁圖片。</td></tr>
+<tr><th>Jina Reader（r.jina.ai）</th><td data-l="什麼時候">你從網址匯入文章時（預設）</td><td data-l="會收到什麼">你貼上的完整網址。請不要貼上含有登入資訊或私人分享碼的網址。你也可以在設定改用自己的中繼服務。</td></tr>
+<tr><th>Google 登入與雲端硬碟</th><td data-l="什麼時候">你用 Google 登入後</td><td data-l="會收到什麼">要同步的資料，詳見下一節。沒有登入時，Pip 開啟後也會載入 Google 的登入元件，但不會送出你的文件或筆記。</td></tr>
+<tr><th>Pip 登入伺服器（Cloudflare Workers）</th><td data-l="什麼時候">你登入、續約或登出 Google 時</td><td data-l="會收到什麼">登入用的憑證。伺服器不儲存任何資料，續約用的憑證經過加密後只存在你的裝置上。</td></tr>
+<tr><th>Google 表單</th><td data-l="什麼時候">你在回饋頁按下「送出」時</td><td data-l="會收到什麼">你寫的內容、選的地方、瀏覽器種類和版本、裝置種類、畫面大小，以及你自己填的信箱（可以不填）。</td></tr>
+<tr><th>Google Fonts、cdnjs、jsDelivr</th><td data-l="什麼時候">載入字型，以及開啟、轉換或匯出文件的元件時</td><td data-l="會收到什麼">只有一般的連線資訊，不包含你的文件。</td></tr>
+<tr><th>Cloudflare Pages</th><td data-l="什麼時候">你打開 Pip 時</td><td data-l="會收到什麼">一般的連線資訊。Pip 的網頁放在這裡。</td></tr>
+</tbody></table>
+<p>這些服務如何保存和使用資料，依各自的隱私權政策。使用 Gemini 免費方案時，Google 會用你送出的內容改進產品。</p>
+<p>朗讀功能使用瀏覽器或系統提供的語音。有些語音需要連線，朗讀的文字可能會送到提供語音的廠商。</p>
+
 <h2>Google 帳號與雲端硬碟</h2>
-<p>如果你選擇用 Google 登入，Pip 只會讀取你的基本資料（姓名、電子郵件、大頭照）用來顯示登入狀態，並使用你雲端硬碟中 Pip 專用的隱藏資料夾（appDataFolder）同步你的筆記、生字本、設定與 API 金鑰。Pip 無法看到你雲端硬碟裡的其他檔案。</p>
-<p>為了讓登入不必每小時重新連線，Pip 透過一個小型伺服器（Cloudflare Workers）向 Google 續約登入。伺服器不儲存任何資料，續約用的憑證經過加密後只存在你的裝置上。</p>
-<h2>翻譯服務</h2>
-<p>你要求翻譯、摘要或提問時，相關文字會直接從你的裝置送到你自己設定的 AI 服務（例如 Google Gemini），並受該服務的隱私權政策規範。</p>
-<h2>意見回饋</h2>
-<p>你在回饋頁按下「送出」時，會透過 Google 表單把你寫的內容、選的頁面、瀏覽器種類和畫面大小交給開發者；信箱只有你自己填了才會送出。論文、筆記、生字本和金鑰都不會一起送。</p>
-<h2>分享與刪除</h2>
-<p>Pip 不會把你的資料賣給或分享給任何第三方。你可以隨時在 Pip 設定中登出，或到 Google 帳戶的「第三方應用程式」移除 Pip 的存取權；清除瀏覽器資料即可刪除裝置上的所有內容。</p>
+<p>登入是選用的。登入後，Pip 會讀取你的姓名、電子郵件和大頭照，用來顯示登入狀態，並把下列資料同步到你雲端硬碟裡 Pip 專用的隱藏資料夾（appDataFolder）：</p>
+<ul>
+<li>生字本和複習進度</li>
+<li>翻譯、重點、段落筆記、書籤和閱讀位置</li>
+<li>筆記本，包含手寫、擷取的畫面、摘要、心智圖和問 Pip 的對話</li>
+<li>文件清單，包含檔名、來源網址和資料夾</li>
+<li>AI 金鑰</li>
+<li>你自己按「上傳到雲端」的檔案</li>
+</ul>
+<p>主題、字體大小等偏好設定不會同步。Pip 只能使用這個專用資料夾，看不到你雲端硬碟裡的其他檔案。</p>
+
+<h2>如何刪除資料</h2>
+<ul>
+<li><b>這台裝置的閱讀紀錄：</b>到設定按「清除這台裝置的閱讀紀錄」。生字本、金鑰和筆記本會保留。</li>
+<li><b>這台裝置的全部資料：</b>在瀏覽器設定裡清除 Pip 的網站資料。</li>
+<li><b>雲端的全部資料：</b>用電腦打開 Google 雲端硬碟，到「設定」→「管理應用程式」，找到 Pip，選擇刪除隱藏的應用程式資料。</li>
+<li><b>停止 Pip 存取 Google：</b>到 Google 帳戶的第三方應用程式頁面，移除 Pip。</li>
+</ul>
+<p>請留意：在 Pip 裡按「登出」，不會刪除裝置上的資料和金鑰，也不會刪除雲端的資料。從文件清單移除已上傳的檔案，也不會刪除雲端的那一份；要刪除它，請用上面「雲端的全部資料」的方法。</p>
+
 <h2>聯絡方式</h2>
-<p>如有問題，請透過 GitHub（yuuu1223hmh-spec）聯絡開發者。</p>
+<p>有問題可以到 <a href="./#feedback">Pip 的回饋頁</a>告訴我們，想收到回覆請留下信箱。也可以透過 GitHub（yuuu1223hmh-spec）聯絡開發者。</p>
 </body></html>

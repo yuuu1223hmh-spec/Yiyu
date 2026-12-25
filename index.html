@@ -1188,7 +1188,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
       <li><b>3</b><div><h3>想用翻譯和摘要，再放一把 AI 金鑰</h3><p>到 Google AI Studio 免費申請，不用綁信用卡。設定一次就好。</p></div></li>
     </ol></section>
 <section id="lp-own"><i id="secWhere"></i><div><h2 class="lp-big">你的論文<br>留在你這邊。</h2></div><div><p>文件、筆記和生字本都存在你自己的瀏覽器裡，Pip 沒有自己的資料庫。想換裝置繼續讀，可以登入 Google，同步到你自己的雲端硬碟。</p>
-      <p>翻譯、摘要和提問時，相關文字會送到你選的 AI 服務。Google 免費方案會用這些內容改進產品，還沒發表的研究請先想一下再送出。</p>
+      <p>翻譯、摘要和提問時，相關文字會送到你選的 AI 服務，提問和摘要可能送出整份文件。Google 免費方案會用這些內容改進產品，還沒發表的研究請先想一下再送出。</p>
       <a href="privacy.html">看完整隱私權政策</a></div><i class="lp-lp" id="lp-l3"></i></section>
 <section id="lp-end"><svg id="lp-ep" viewBox="0 -46 200 271" style="overflow:visible" aria-hidden="true"><use href="#lp-body" width="200" height="225"/><use href="#lp-book" width="200" height="225"/><g transform="translate(102 24) rotate(12)"><use href="#lp-star" x="-25" y="-25" width="50" height="50"/></g></svg><div><h2 class="lp-big">今天那篇，<br>我陪你讀。</h2><div class="lp-bs"><a class="lp-go lp-lt" href="#desk">打開我的論文</a><a class="lp-go lp-ln" href="#story">認識 Pip</a></div></div></section>
 <footer class="lw lfoot">畫面中的論文為虛構示範內容。AI 的翻譯與回答可能出錯，重要的地方請對照原文。<br><a href="#feedback">哪裡不好用？告訴我們</a><a href="privacy.html">隱私權政策</a></footer>
@@ -1479,7 +1479,8 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 <div class="dlg" id="dlgUrl" hidden>
   <div class="dlgc" role="dialog" aria-label="從網址匯入">
     <h2>從網址匯入</h2>
-    <p>貼上文章網址，Pip會抓下內文讓你點選翻譯。</p>
+    <p>貼上文章網址，Pip 會抓下內文讓你點選翻譯。</p>
+    <p id="urlVia"></p>
     <input id="urlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
     <div class="row"><button data-close>取消</button><button class="primary" id="urlGo">匯入</button></div>
   </div>
@@ -5397,7 +5398,7 @@ $("#pasteGo").onclick=()=>{
   $("#dlgPaste").hidden=true; $("#pasteText").value="";
   openText(ps[0].t.slice(0,48)+(ps[0].t.length>48?"…":""),ps);
 };
-function openUrl(){ closePop(); $("#dlgUrl").hidden=false; $("#urlInput").focus(); }
+function openUrl(){ closePop(); $("#urlVia").textContent=S.reader==="proxy"?"網址會經過你在設定裡填的中繼服務。":"網址會經過公開讀取服務 r.jina.ai，請不要貼上含有登入資訊或私人分享碼的網址。"; $("#dlgUrl").hidden=false; $("#urlInput").focus(); }
 $("#tileUrl").onclick=openUrl;
 $("#urlGo").onclick=()=>{ const v=$("#urlInput").value; if(!v.trim()){ toast("請先貼上網址。"); return; } $("#dlgUrl").hidden=true; $("#urlInput").value=""; importUrl(v); };
 $("#urlInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#urlGo").click(); });
