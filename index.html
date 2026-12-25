@@ -898,38 +898,13 @@ body[data-view="land"] #viewer{padding:0}
 #landView{font-size:17px;line-height:1.75}
 #landView h1,#landView h2,#landView h3,#landView p,#landView ol{margin:0}
 .lw{max-width:1200px;margin:0 auto;box-sizing:border-box;padding-inline:clamp(20px,5vw,64px)}
-.lhero{padding-block:clamp(28px,5vw,60px) 92px}
-.lh{position:relative}
-.lh h1{font-size:clamp(40px,8.2vw,112px);line-height:1.14;font-weight:700;letter-spacing:-.01em}
-.lh h1 span{display:inline-block}
-.lh svg{position:absolute;right:0;bottom:0;width:clamp(44px,12vw,158px);height:auto;aspect-ratio:200/275}
-.lsub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 48px;margin-top:32px}
-.lsub p{flex:1 1 380px;max-width:560px;font-size:20px;color:var(--muted)}
 .lbs{display:flex;flex-wrap:wrap;gap:12px}
-.ldemo{display:flex;flex-wrap:wrap;margin-top:68px;overflow:hidden;background:var(--chrome);border:1.5px solid var(--line);border-radius:8px}
-.ldemo .en{flex:999 1 480px;min-width:0;box-sizing:border-box;padding:clamp(24px,4vw,52px)}
-.ldemo .en small{display:block;margin-bottom:16px;font-size:16px;color:var(--muted)}
-.ldemo .en p{font-family:var(--f-en);font-size:clamp(22px,2.5vw,31px)}
-.ldemo .en button{border:0;border-bottom:2px solid var(--accent);border-radius:3px;background:transparent;color:inherit;font:inherit;line-height:1.35;padding:0 2px;cursor:pointer}
-.ldemo .en button:hover{background:var(--hl)}.ldemo .en button[aria-pressed="true"]{background:#F6D23E;color:#1E1A17}
-.ldemo .nw{white-space:nowrap}
-.ldemo .zhc{flex:1 1 300px;min-height:220px;box-sizing:border-box;padding:clamp(24px,3vw,40px);background:#F6D23E;color:#1E1A17;display:flex;flex-direction:column;gap:8px}
-.zhc b{font-family:var(--f-en);font-size:38px;font-weight:600;line-height:1.15}.zhc strong{font-size:25px}.zhc span{max-width:22em}
-.lband{background:var(--chrome);border-block:1px solid color-mix(in srgb,var(--line) 18%,transparent)}
 .lsec{padding-block:92px}
-#landView h2{font-size:clamp(32px,4.4vw,56px);line-height:1.25;font-weight:700}
-.l3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:48px;margin-top:52px}
-.l3 .st{font-size:34px;font-weight:700;line-height:1.3;margin-bottom:18px}
-.l3 h3,.lsteps h3{font-size:21px;line-height:1.5}
-.l3 div div{padding:20px 0;border-top:1px solid color-mix(in srgb,var(--line) 28%,transparent)}
-.l3 div div p,.lsteps p{color:var(--muted);margin-top:6px}
+.lsteps h3{font-size:21px;line-height:1.5}
+.lsteps p{color:var(--muted);margin-top:6px}
 .lcol{display:flex;flex-wrap:wrap;gap:40px 80px}.lcol>h2{flex:1 1 300px}.lcol>:last-child{flex:2 1 420px}
 .lsteps{padding:0;list-style:none;display:flex;flex-direction:column;gap:34px}
 .lsteps li{display:flex;gap:20px}.lsteps li>b{flex:none;width:34px;font-family:var(--f-en);font-size:44px;line-height:1;font-weight:500;color:var(--accent)}
-.lpriv{background:#2B2622;color:#FFF6EC}.lpriv .tx{display:flex;flex-direction:column;gap:20px;max-width:40em;font-size:18px;line-height:1.85}.lpriv a{color:#F6D23E;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px}
-.lend{background:#9B2F35;color:#FFF6EC}.lend .lw{display:flex;flex-wrap:wrap;align-items:center;gap:36px 72px;padding-block:84px}
-.lend svg{width:160px;height:220px;flex:none}.lend .lw>div{flex:1 1 380px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
-.lend .lbtn{background:#FFF6EC;border-color:#FFF6EC;color:#7E232A}
 .lfoot{padding-block:26px 34px;font-size:15px;color:var(--muted)}.lfoot a{display:inline-flex;align-items:center;min-height:44px;margin-right:24px;color:var(--accent);font-size:16px;font-weight:700}
 
 /* 意見回饋 */
@@ -946,7 +921,7 @@ body[data-view="land"] #viewer{padding:0}
 .fbs{border-top:1px solid color-mix(in srgb,var(--line) 20%,transparent);padding-top:22px}.fbs p{margin:0 0 16px;font-size:16px;line-height:1.75;color:var(--muted)}
 .fbok{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;min-height:340px}.fbok h2{margin:0;font-size:32px}.fbok p{margin:0;font-size:19px;line-height:1.8}
 .tb a.brand{color:var(--ink);text-decoration:none}
-#landView .l3 .st{margin-bottom:18px}#landView .l3 div div p,#landView .lsteps p{margin-top:6px}
+#landView .lsteps p{margin-top:6px}
 body:not(.reading) .tb .grp:has(#syncChip[hidden]){display:none}
 @media (max-width:760px){
   #home,#libView,#dictView,#meView,#fbView{padding-top:6px}
@@ -957,10 +932,98 @@ body:not(.reading) .tb .grp:has(#syncChip[hidden]){display:none}
   .dk-top{gap:16px}.dk-rv{padding:22px}.dk-rv .wd{min-height:84px}
   .fbl{position:relative;gap:12px}.fbl svg{position:absolute;right:0;top:-6px;width:64px;height:88px}.fbl p{font-size:17px}
 }
-.lh h1 span{display:block;width:max-content;max-width:100%}
 @media (min-width:761px){#home,#libView,#dictView,#meView,#fbView{box-sizing:border-box;max-width:1236px;padding-inline:28px}#meView{max-width:1036px}}
 .wbar,.wlegend{display:none!important}
 #gIn,#gSync,#syncStatus{display:none!important}
+/* 首頁和「認識 Pip」：固定用日間配色，樣式只在 .lpv 裡面生效 */
+.lpv{--ink:#2B2622;--desk:#F4EEE2;--chrome:#FBF7EF;--line:#2B2622;--muted:#6B6055;--accent:#9B2F35;--accent-ink:#FFF6EC;--hl:#FBEFB9;--wine:#9B2F35;--mus:#F6D23E;--paper:#FFFDF8;--g:max(24px,calc(50vw - 600px));--zh:var(--f-ui);--en:var(--f-en);color-scheme:light;background:var(--desk);color:var(--ink);font-size:17px;line-height:1.75;overflow-x:clip}
+.lpv *{box-sizing:border-box;min-width:0}.lpv h1,.lpv h2,.lpv h3,.lpv p,.lpv ol{margin:0}.lpv a{color:inherit;text-decoration:none}
+.lpv button{height:auto;min-height:0;margin:0;font:inherit;color:inherit;box-shadow:none;cursor:pointer}
+.lpv :focus-visible{outline:3px solid #7DA0BE;outline-offset:3px}
+.lpv .lp-big{font-size:clamp(38px,6vw,86px);line-height:1.2;font-weight:700}
+.lpv .lp-big span{display:inline-block}
+.lpv .lp-sub{font-size:clamp(18px,1.6vw,22px)}
+.lpv .lp-go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border:0;border-radius:7px;background:var(--wine);color:#FFF6EC;font-weight:700;font-size:19px}
+.lpv .lp-go:hover{filter:brightness(1.12)}
+.lpv .lp-go.lp-lt{background:#FFF6EC;color:#7E232A}
+.lpv .lp-go.lp-ln{background:rgba(20,14,10,.4);border:1.5px solid #FFF6EC}
+.lpv .lp-abs{position:absolute;left:0;top:0;will-change:transform,opacity}
+.lpv .lp-st{position:sticky;top:0;height:var(--H,100vh);overflow:hidden}
+.lpv #lp-hero{position:relative;height:var(--H,100vh);min-height:560px;overflow:hidden;background:#17110D;color:#FFF6EC}
+.lpv #lp-ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lpv #lp-ht{position:absolute;z-index:2;left:var(--g);bottom:13%;max-width:min(520px,46vw)}
+.lpv #lp-ht .lp-big{font-size:clamp(40px,5vw,76px)}
+.lpv #lp-ht .lp-sub{margin:20px 0 30px}
+.lpv .lp-bs{display:flex;flex-wrap:wrap;gap:12px}
+.lpv #lp-pz{position:absolute;z-index:2;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,246,236,.7);background:rgba(20,14,10,.5);display:grid;place-items:center}
+@media(max-aspect-ratio:1/1){.lpv #lp-ht{top:92px;bottom:auto;right:24px;max-width:none}.lpv #lp-ht .lp-sub{margin:12px 0 20px}.lpv #lp-ht .lp-go{min-height:50px;padding:0 22px;font-size:17px}}
+@media(max-height:500px) and (min-aspect-ratio:1/1){.lpv #lp-hero{min-height:320px}.lpv #lp-ht{bottom:24px}.lpv #lp-ht .lp-big{font-size:38px}.lpv #lp-ht .lp-sub{margin:8px 0 16px}.lpv #lp-ht .lp-go{min-height:48px;font-size:17px;padding:0 20px}}
+.lpv #lp-try{padding:clamp(80px,11vw,150px) var(--g);position:relative}
+.lpv #lp-try .lp-hd{display:flex;flex-wrap:wrap;gap:18px 60px;align-items:end;justify-content:space-between}
+.lpv #lp-tw{display:flex;flex-wrap:wrap;margin-top:52px;background:var(--paper);border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.lpv #lp-ts{flex:999 1 520px;padding:clamp(24px,4.4vw,60px);display:flex;flex-direction:column;gap:28px}
+.lpv #lp-ts p{font:400 clamp(25px,3.3vw,45px)/1.62 var(--en)}
+.lpv #lp-ts p button{border:0;background:none;color:inherit;font:inherit;line-height:1.3;padding:0 .06em;border-radius:4px;border-bottom:2px solid transparent}
+.lpv #lp-ts p button:hover{border-color:var(--wine)}
+.lpv #lp-ts p button[aria-pressed=true]{background:var(--mus);border-color:var(--wine)}
+.lpv #lp-tc{flex:1 1 390px;min-height:250px;padding:clamp(26px,3vw,44px);background:var(--mus);color:#1E1A17;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.lpv #lp-tc i{font:600 clamp(36px,3.4vw,50px)/1.1 var(--en);overflow-wrap:anywhere}
+.lpv #lp-tc strong{font-size:27px;line-height:1.4}
+.lpv #lp-tc.lp-p strong{font-size:22px;font-weight:400;line-height:1.75}
+.lpv #lp-ts .lp-bs button{min-height:50px;padding:0 22px;border-radius:7px;border:1.5px solid var(--ink);background:none;font-weight:700}
+.lpv #lp-ts .lp-bs button:hover{background:#FBEFB9}
+.lpv #lp-mor{height:calc(var(--H,100vh)*5.6)}
+.lpv #lp-sm{background:var(--desk)}
+.lpv #lp-world{transform-origin:0 0}
+.lpv #lp-pap{background:var(--paper);border-radius:3px;box-shadow:0 18px 50px rgba(20,14,10,.2)}
+.lpv .lp-bk>*{position:absolute;inset:0}
+.lpv .lp-bk .lp-e{font-family:var(--en);line-height:1.42}
+.lpv .lp-bk .lp-z{line-height:1.62}
+.lpv .lp-bk b{display:block;font-size:1.12em}
+.lpv .lp-nd{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:7px;background:var(--paper);border:1.5px solid var(--ink);font-weight:700;line-height:1.35;padding:0 12px}
+.lpv .lp-nd.lp-t{background:var(--wine);border-color:var(--wine);color:#FFF6EC}
+.lpv .lp-rp{line-height:1.6}
+.lpv .lp-rp b{color:var(--wine)}
+.lpv #lp-lns path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1}
+.lpv .lp-cap{position:absolute;opacity:0}
+.lpv #lp-own{position:relative;background:#2B2622;color:#FFF6EC;padding:clamp(90px,12vw,170px) var(--g);display:flex;flex-wrap:wrap;gap:40px 90px;align-items:center}
+.lpv #lp-own>div{flex:1 1 340px}
+.lpv #lp-own p{font-size:19px;line-height:1.9;max-width:34em}
+.lpv #lp-own p+p{margin-top:18px}
+.lpv #lp-end{position:relative;background:var(--wine);color:#FFF6EC;padding:clamp(90px,11vw,150px) var(--g);display:flex;flex-wrap:wrap;gap:56px 90px;align-items:center}
+.lpv #lp-ep{width:clamp(170px,22vw,280px);flex:none}
+.lpv #lp-end>div{flex:1 1 340px}
+.lpv #lp-end .lp-bs{margin-top:30px}
+.lpv #lp-end .lp-go.lp-ln{background:none}
+.lpv .lp-lp{position:absolute;width:1px;height:1px}
+.lpv #lp-guide{position:fixed;z-index:20;left:0;top:0;width:84px;height:56px;padding:0;border:0;background:none;will-change:transform}
+.lpv #lp-guide svg{width:72px;display:block;margin:auto;overflow:visible}
+.lpv #lp-guide span{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;background:var(--paper);color:var(--ink);padding:3px 12px;border-radius:6px;font-size:15px;opacity:0;pointer-events:none;box-shadow:0 2px 10px rgba(20,14,10,.2)}
+.lpv #lp-guide:hover span,.lpv #lp-guide:focus-visible span{opacity:1}
+@media(prefers-reduced-motion:no-preference){.lpv #lp-guide svg{animation:lpbob 3.4s ease-in-out infinite}}
+@keyframes lpbob{50%{transform:translateY(-7px) rotate(7deg)}}
+.lpv #lp-dlg{border:0;padding:0;background:#17110D;width:min(1200px,94vw);border-radius:8px;overflow:hidden}
+.lpv #lp-dlg::backdrop{background:rgba(16,11,8,.82)}
+.lpv #lp-dlg video{display:block;width:100%}
+.lpv #lp-cl{position:absolute;z-index:2;right:12px;top:12px;min-height:44px;padding:0 18px;border:0;border-radius:7px;background:var(--paper);font-weight:700}
+#storyView{height:calc(var(--H,100vh)*7.6)}
+.lpv #lp-sb{background:#14213A}
+.lpv #lp-sb svg{display:block}
+.lpv .lp-txt{position:absolute;left:0;right:0;padding:0 24px;text-align:center;color:#FFF6EC;opacity:0}
+.lpv .lp-hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:16px}
+.lpv #lp-bk{position:fixed;z-index:9;left:var(--g);top:18px;min-height:44px;padding:0 18px;border:0;border-radius:7px;background:#FFF6EC;color:var(--ink);font-weight:700}
+.lpv .howh{display:flex;flex-direction:column;align-items:flex-start;gap:26px;flex:1 1 300px}.lpv .howh h2{line-height:1.2}
+.lpv .lbtn{color:var(--ink);background:transparent;border:1.5px solid var(--ink);min-height:50px;padding:0 22px;border-radius:7px;font-weight:700}.lpv .lbtn:hover{background:#FBEFB9}
+.lpv .lsec{max-width:none;padding:clamp(80px,11vw,150px) var(--g)}.lpv .lfoot{max-width:none;padding-inline:var(--g)}.lpv .howh h2,.lpv #lp-end h2,.lpv #lp-own h2{font-size:clamp(38px,5.6vw,80px)}
+#storyView #lp-bk{display:inline-flex;align-items:center;color:#2B2622}#storyView .lp-txt{pointer-events:none}#storyView #lp-gb{z-index:2}
+.lpv .lfoot a{color:var(--accent)}
+.lpv #lp-own a{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;color:#F6D23E;text-decoration:underline;text-underline-offset:5px}
+.lpv #secCan,.lpv #secWhere{position:absolute;left:0;top:0}.lpv #lp-mor{position:relative}
+.lpv #lp-fv{max-height:84vh}
+body[data-view="story"] #viewer{padding:0}body[data-view="story"] .tb{display:none}
+body[data-view="land"] .tb{position:absolute;z-index:22;left:0;right:0;top:env(safe-area-inset-top,0px);background:none;border:0;box-shadow:none;color:#FFF6EC;padding-inline:max(24px,calc(50vw - 600px))}
+body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{text-decoration:underline;text-underline-offset:6px}
+@media (max-width:760px){.landnav a.lkeep{display:inline-flex!important}}
 .fblink{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
 </style>
 </head>
@@ -981,9 +1044,15 @@ body:not(.reading) .tb .grp:has(#syncChip[hidden]){display:none}
     <circle cx="80" cy="114" r="4.5" fill="#1E1A17"/><circle cx="121" cy="116" r="4.5" fill="#1E1A17"/>
   </symbol>
 </svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lp-body" viewBox="0 0 200 225"><g stroke="#1E1A17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="82" cy="214" rx="13" ry="7" fill="#FBF0D6"/><ellipse cx="118" cy="214" rx="13" ry="7" fill="#FBF0D6"/><path d="M100 32C120 54 158 94 160 138C162 184 134 206 98 207C62 208 38 182 40 138C42 96 78 56 100 32Z" fill="#FBF0D6"/><path d="M94 131L106 131" fill="none" stroke-width="4"/></g><circle cx="80" cy="114" r="4.5" fill="#1E1A17"/><circle cx="121" cy="116" r="4.5" fill="#1E1A17"/></symbol>
+<symbol id="lp-book" viewBox="0 0 200 225"><g stroke="#1E1A17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M48 152Q55 164 68 165M152 152Q146 164 132 165"/><path d="M58 162Q80 155 100 167Q121 155 143 163L142 195Q121 188 100 199Q79 188 58 195Z" fill="#7DA0BE"/><path d="M100 167L100 199" stroke-width="3.5"/><path d="M68 173Q80 169 90 175M68 183Q80 179 90 185M110 175Q122 169 132 173M110 185Q122 179 132 183" stroke-width="3"/></g></symbol>
+<symbol id="lp-star" viewBox="-17 -17 34 34"><path d="M0-14L4-4.5L14-4L6.5 2.5L9 12.5L0 7L-9 12.5L-6.5 2.5L-14-4L-4-4.5Z" fill="#F6D23E" stroke="#1E1A17" stroke-width="3.3" stroke-linejoin="round"/></symbol>
+<symbol id="lp-leaf" viewBox="70 -44 66 34"><path d="M76-22C82-40 110-44 130-34C120-13 92-8 76-22Z" fill="#5DB35E" stroke="#1E1A17" stroke-width="4"/><path d="M84-22Q104-31 122-31" fill="none" stroke="#1E1A17" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</defs></svg>
 <header class="tb">
   <a class="brand" href="#home" lang="en" aria-label="Pip 首頁">Pip</a>
-  <nav class="webnav landnav" aria-label="主選單"><a href="#can">能做什麼</a><a href="#how">怎麼開始</a><a href="#where">資料放哪裡</a><a href="#desk" class="deskgo">我的書桌</a></nav>
+  <nav class="webnav landnav" aria-label="主選單"><a href="#can">能做什麼</a><a href="#how">怎麼開始</a><a href="#where">資料放哪裡</a><a href="#story" class="lkeep">認識 Pip</a><a href="#desk" class="deskgo">我的書桌</a></nav>
   <nav class="webnav appnav" aria-label="主選單"><a href="#desk" data-v="home">書桌</a><a href="#files" data-v="lib">文件</a><a href="#words" data-v="dict">生字本<span class="tbadge" id="rvBadge" hidden></span></a><a href="#settings" data-v="me">設定</a><a href="#read" id="navRead" hidden>正在讀</a></nav>
   <a class="backbtn" href="#desk">← 書桌</a>
   <div class="title"><b id="docTitle"></b><button type="button" class="docsub" id="docSub"></button></div>
@@ -1056,32 +1125,41 @@ body:not(.reading) .tb .grp:has(#syncChip[hidden]){display:none}
 <div id="viewer" tabindex="-1">
   <div id="loading" hidden>正在開啟…</div>
 
-  <div id="landView" hidden>
-    <section class="lw lhero">
-      <div class="lh"><h1><span>把讀不完的英文，</span><span>讀完。</span></h1><svg viewBox="0 0 200 275" aria-hidden="true"><use href="#pip"/></svg></div>
-      <div class="lsub"><p>在瀏覽器打開論文，點一個字查意思，點一段看翻譯。原本的版面不會動。</p>
-        <div class="lbs"><a class="lbtn pri" href="#desk">打開我的論文</a><button type="button" class="lbtn" data-sample>先試讀範例</button></div></div>
-      <div class="ldemo"><div class="en"><small>點點看，每個畫線的字都查得到</small>
-        <p lang="en">Early integration scholarship assumed a <button type="button" data-lw="0">permissive</button> <span class="nw"><button type="button" data-lw="1">consensus</button>,</span> deferred to <button type="button" data-lw="2">elite</button> bargaining over the direction of the European project. More recent work instead describes a <button type="button" data-lw="3">constraining</button> <span class="nw"><button type="button" data-lw="4">dissensus</button>.</span></p></div>
-        <div class="zhc" id="landCard" aria-live="polite"></div></div>
-    </section>
-    <section class="lband" id="secCan"><div class="lw lsec"><h2>從翻開到交報告，都在同一頁</h2><div class="l3">
-      <div><p class="st">讀之前</p><div><h3>全文摘要</h3><p>先看懂研究問題、方法、發現和限制，每個重點都能跳回原文。</p></div><div><h3>心智圖</h3><p>整篇攤成一張圖，點一個節點，再往下長。</p></div></div>
-      <div><p class="st">讀的時候</p><div><h3>點字、點段</h3><p>單字查內建的三萬字字典，段落用 AI 翻譯，還能「說白一點」。</p></div><div><h3>問 Pip</h3><p>只根據你手上這份文件回答，附上原文段落。</p></div></div>
-      <div><p class="st">讀完以後</p><div><h3>生字本</h3><p>查過的字自動收好，快忘記時再考你一次。</p></div><div><h3>匯出與引用</h3><p>整理成 Word、PPT、PDF 或 TXT，引用支援 APA、MLA、Chicago。</p></div></div>
-    </div></div></section>
-    <section class="lw lsec lcol" id="secHow"><h2>打開網址<br>就能開始</h2><ol class="lsteps">
+  <div id="landView" class="lpv" hidden>
+<section id="lp-hero"><video id="lp-ov" muted loop playsinline preload="auto"></video>
+ <div id="lp-ht"><h1 class="lp-big"><span>把讀不完的</span><span>英文，讀完。</span></h1><p class="lp-sub">點一個字查意思，點一段看翻譯。</p><div class="lp-bs"><a class="lp-go" href="#desk">打開我的論文</a><button type="button" class="lp-go lp-ln" id="lp-full">看完整影片</button></div></div>
+ <button id="lp-pz" aria-label="暫停開場影片"><svg width="16" height="16" viewBox="0 0 16 16" fill="#FFF6EC"><path id="lp-pzp" d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z"/></svg></button><i class="lp-lp" style="right:14%;bottom:12%"></i>
+</section>
+<section id="lp-try"><div class="lp-hd"><h2 class="lp-big"><span>現在就點</span><span>一個字。</span></h2><p class="lp-sub">不用註冊，每個字都能點。</p></div>
+ <div id="lp-tw"><div id="lp-ts"><p lang="en"><button type="button" data-z="早期的">Early</button> <button type="button" data-z="整合">integration</button> <button type="button" data-z="學術研究">scholarship</button> <button type="button" data-z="假定">assumed</button> <button type="button" data-z="一個">a</button> <button type="button" data-z="寬容的；放任的">permissive</button> <button type="button" data-z="共識；一致意見">consensus</button> <button type="button" data-z="在…之中">in</button> <button type="button" data-z="（指前面的共識）">which</button> <button type="button" data-z="公民">citizens</button> <button type="button" data-z="順從；聽從">deferred</button> <button type="button" data-z="向；對">to</button> <button type="button" data-z="菁英；掌權的少數人">elite</button> <button type="button" data-z="協商；討價還價">bargaining</button> <button type="button" data-z="關於">over</button> <button type="button" data-z="這個">the</button> <button type="button" data-z="方向">direction</button> <button type="button" data-z="的">of</button> <button type="button" data-z="這個">the</button> <button type="button" data-z="歐洲的">European</button> <button type="button" data-z="計畫">project</button>.</p><div class="lp-bs"><button type="button" id="lp-ta">翻整段</button><button type="button" id="lp-tb">說白一點</button></div></div><div id="lp-tc" aria-live="polite"><i lang="en">consensus</i><strong>共識；一致意見</strong></div></div><i class="lp-lp" id="lp-l1"></i>
+</section>
+<section id="lp-mor"><i id="secCan"></i><div class="lp-st" id="lp-sm"><div class="lp-abs" id="lp-world"><div class="lp-abs" id="lp-pap"></div><svg class="lp-abs" id="lp-lns" width="1" height="1" style="overflow:visible"></svg><div id="lp-bks"></div></div>
+ <div class="lp-cap" id="lp-c3"><h2 class="lp-big">整段變中文，<br>版面沒有動。</h2></div><div class="lp-cap" id="lp-c4"><h2 class="lp-big">整篇長成<br>一張圖。</h2></div><div class="lp-cap" id="lp-c5"><h2 class="lp-big">重點收進<br>你的報告。</h2></div><i class="lp-lp" id="lp-l2"></i></div></section>
+<section class="lw lsec lcol" id="secHow"><div class="howh"><h2>打開網址<br>就能開始</h2><button type="button" class="lbtn" data-sample>先試讀範例論文</button></div><ol class="lsteps">
       <li><b>1</b><div><h3>把檔案拖進來</h3><p>PDF、Word、文字檔，或貼上文章網址。不用安裝，也不用先註冊。</p></div></li>
       <li><b>2</b><div><h3>先點字，馬上能查</h3><p>字典內建在網站裡，不需要任何設定。</p></div></li>
       <li><b>3</b><div><h3>想用翻譯和摘要，再放一把 AI 金鑰</h3><p>到 Google AI Studio 免費申請，不用綁信用卡。設定一次就好。</p></div></li>
     </ol></section>
-    <section class="lpriv" id="secWhere"><div class="lw lsec lcol"><h2>你的論文<br>留在你這邊</h2><div class="tx">
-      <p>文件、筆記和生字本都存在你自己的瀏覽器裡，Pip 沒有自己的資料庫。想換裝置繼續讀，可以登入 Google，同步到你自己的雲端硬碟。</p>
+<section id="lp-own"><i id="secWhere"></i><div><h2 class="lp-big">你的論文<br>留在你這邊。</h2></div><div><p>文件、筆記和生字本都存在你自己的瀏覽器裡，Pip 沒有自己的資料庫。想換裝置繼續讀，可以登入 Google，同步到你自己的雲端硬碟。</p>
       <p>翻譯、摘要和提問時，相關文字會送到你選的 AI 服務。Google 免費方案會用這些內容改進產品，還沒發表的研究請先想一下再送出。</p>
-      <a href="privacy.html">看完整隱私權政策</a></div></div></section>
-    <section class="lend"><div class="lw"><svg viewBox="0 0 200 275" aria-hidden="true"><use href="#pip"/></svg><div><h2>今天那篇，我陪你讀。</h2><a class="lbtn" href="#desk">打開我的論文</a></div></div></section>
-    <footer class="lw lfoot">畫面中的論文為虛構示範內容。AI 的翻譯與回答可能出錯，重要的地方請對照原文。<br><a href="#feedback">哪裡不好用？告訴我們</a><a href="privacy.html">隱私權政策</a></footer>
+      <a href="privacy.html">看完整隱私權政策</a></div><i class="lp-lp" id="lp-l3"></i></section>
+<section id="lp-end"><svg id="lp-ep" viewBox="0 -46 200 271" style="overflow:visible" aria-hidden="true"><use href="#lp-body" width="200" height="225"/><use href="#lp-book" width="200" height="225"/><g transform="translate(102 24) rotate(12)"><use href="#lp-star" x="-25" y="-25" width="50" height="50"/></g></svg><div><h2 class="lp-big">今天那篇，<br>我陪你讀。</h2><div class="lp-bs"><a class="lp-go lp-lt" href="#desk">打開我的論文</a><a class="lp-go lp-ln" href="#story">認識 Pip</a></div></div></section>
+<footer class="lw lfoot">畫面中的論文為虛構示範內容。AI 的翻譯與回答可能出錯，重要的地方請對照原文。<br><a href="#feedback">哪裡不好用？告訴我們</a><a href="privacy.html">隱私權政策</a></footer>
+<a id="lp-guide" href="#story" aria-label="跟著葉子去認識 Pip"><svg viewBox="0 0 66 34" aria-hidden="true"><use href="#lp-leaf" width="66" height="34"/></svg><span>認識 Pip</span></a>
+<dialog id="lp-dlg" aria-label="Pip 介紹影片"><button type="button" id="lp-cl">關閉</button><video id="lp-fv" src="media/film.mp4" controls playsinline preload="none"></video></dialog>
   </div>
+  <div id="storyView" class="lpv" hidden><a id="lp-bk" href="#home">← 首頁</a><div class="lp-st" id="lp-sb">
+ <div class="lp-abs" id="lp-bw"></div>
+ <svg class="lp-abs" id="lp-pb" viewBox="0 0 200 225" aria-hidden="true"><use href="#lp-body"/><g id="lp-pbk"><use href="#lp-book"/></g></svg>
+ <svg class="lp-abs" id="lp-sr" viewBox="0 0 34 34" style="overflow:visible" aria-hidden="true"><use href="#lp-star"/></svg>
+ <svg class="lp-abs" id="lp-lb" viewBox="0 0 66 34" aria-hidden="true"><use href="#lp-leaf"/></svg>
+ <h1 class="lp-txt lp-big" id="lp-t1">聖誕樹的最上面，<br>有一顆星星。</h1>
+ <h2 class="lp-txt lp-big" id="lp-t2">有一天，<br>它被摘了下來。</h2>
+ <h2 class="lp-txt lp-big" id="lp-t3">落在一顆<br>種子頭上。</h2>
+ <h2 class="lp-txt lp-big" id="lp-t4">風送來一片葉子，<br>從此跟著它飄。</h2>
+ <div class="lp-txt" id="lp-t5"><h2 class="lp-big">它叫 Pip，<br>陪你把英文讀完。</h2></div><a class="lp-go" id="lp-gb" href="#desk" style="position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#FFF6EC;color:#7E232A">打開我的論文</a>
+ <p class="lp-hint" id="lp-hb" style="color:#CDD6E4">往下捲</p>
+</div></div>
 
   <div id="home" hidden>
     <div class="dk-top"><section class="dk-cont" id="contCard"></section><section class="dk-rv" id="deskRv" hidden></section></div>
@@ -1849,7 +1927,7 @@ function showView(v){
   if(reading()&&doc) doc.scroll=viewer.scrollTop;
   view=v;
   const dual=!!(doc&&doc.dual);
-  document.body.dataset.view=v; routeTo(v); $("#landView").hidden=v!=="land"; $("#fbView").hidden=v!=="fb"; $("#navRead").hidden=!doc;
+  document.body.dataset.view=v; routeTo(v); $("#landView").hidden=v!=="land"; $("#storyView").hidden=v!=="story"; $("#fbView").hidden=v!=="fb"; $("#navRead").hidden=!doc;
   homeEl.hidden=v!=="home"; $("#dictView").hidden=v!=="dict"; $("#libView").hidden=v!=="lib"; $("#meView").hidden=v!=="me"; pagesEl.hidden=!(v==="pdf"&&!dual); articleEl.hidden=!(v==="text"||(v==="pdf"&&dual));
   const r=reading();
   document.body.classList.toggle("reading",r); $("#focusExit").hidden=!(barsOff&&r);
@@ -1859,7 +1937,7 @@ function showView(v){
   $("#tocBtn").hidden=!(r&&isDesk()&&doc&&doc.type==="pdf"&&!doc.dual);
   $("#annBtn").hidden=!(r&&doc&&doc.type==="pdf"&&!doc.dual); if(annOn&&(!r||$("#annBtn").hidden)) setAnn(false);
   layoutSplit(); deskLayout();
-  updateSide();
+  updateSide(); LP.show(v);
 }
 function softReset(){ closePop(); hideSel(); $("#drawer").hidden=true; }
 function goHome(){
@@ -1879,15 +1957,17 @@ function goLib(){ softReset(); showView("lib"); setTitle("","我的文件"); vie
 function goMe(){ softReset(); showView("me"); setTitle("","設定"); viewer.scrollTop=0; renderSync(); }
 function goLand(sec){
   softReset(); hideLoading(); showView("land"); setTitle("",""); const t=sec&&$("#sec"+sec[0].toUpperCase()+sec.slice(1));
-  if(t) t.scrollIntoView(); else viewer.scrollTop=0;
+  if(t) t.scrollIntoView(); else viewer.scrollTop=sec===""&&landPos||0; landPos=0; LP.draw();
 }
+let landPos=0; /* 從「認識 Pip」回首頁時，回到剛才捲到的地方 */
+function goStory(){ if(view==="land") landPos=viewer.scrollTop; softReset(); hideLoading(); showView("story"); setTitle("","認識 Pip"); viewer.scrollTop=0; LP.draw(); }
 function goFeedback(from){
   softReset(); showView("fb"); setTitle("","意見回饋"); viewer.scrollTop=0; $("#fbForm").hidden=false; $("#fbOk").hidden=true; $("#fbEnv").textContent=envText();
   const guess={read:"閱讀",files:"書桌與文件",desk:"書桌與文件",words:"生字本",settings:"設定與金鑰"}[from];
   if(guess&&!fbPlace()) document.querySelectorAll("#fbPlace button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===guess)));
 }
 /* ---- 網址：每一頁都有自己的 #，上一頁和書籤都能用 ---- */
-const PAGE_OF={land:"home",home:"desk",lib:"files",dict:"words",me:"settings",fb:"feedback",pdf:"read",text:"read"}, LSEC=["can","how","where"];
+const PAGE_OF={land:"home",story:"story",home:"desk",lib:"files",dict:"words",me:"settings",fb:"feedback",pdf:"read",text:"read"}, LSEC=["can","how","where"];
 let lastPage="";
 const curHash=()=>location.hash.slice(1);
 function routeTo(v){
@@ -1898,7 +1978,7 @@ function routeTo(v){
 function route(){
   const h=curHash();
   if(h==="home"||LSEC.includes(h)) goLand(LSEC.includes(h)?h:"");
-  else if(h==="files") goLib(); else if(h==="words") goDict(); else if(h==="settings") goMe(); else if(h==="feedback") goFeedback(lastPage);
+  else if(h==="story") goStory(); else if(h==="files") goLib(); else if(h==="words") goDict(); else if(h==="settings") goMe(); else if(h==="feedback") goFeedback(lastPage);
   else if(h==="read"&&doc) goRead(); else goHome();
 }
 addEventListener("hashchange",route);
@@ -1908,11 +1988,90 @@ async function startRoute(){
   const used=matchMedia("(display-mode: standalone)").matches||navigator.standalone||activeKey()||store.get("yidu:gsigned")||Object.keys(dict).length||(await allDocs()).length;
   if(doc||curHash()) return; if(used) goHome(); else goLand();
 }
-/* ---- 首頁的示範句 ---- */
-const LANDW=[["permissive","寬容的；放任的","在這句裡：民眾不太過問，默許菁英去做決定。"],["consensus","共識；一致意見","在這句裡：民眾對菁英主導整合的默許，不是真的投票同意。"],["elite","菁英；掌權的少數人","在這句裡：替各國談判的政治領袖和官員。"],["constraining","約束的；限制的","在這句裡：民意會綁住政府，讓它不能隨意讓步。"],["dissensus","意見分歧","在這句裡：和前面的 consensus 相反，民眾不再默許。"]];
-function landWord(i){ const w=LANDW[i]; $("#landCard").innerHTML='<b lang="en">'+w[0]+"</b><strong>"+w[1]+"</strong><span>"+w[2]+"</span>"; document.querySelectorAll("[data-lw]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.lw===i))); }
-landWord(1);
-$("#landView").addEventListener("click",e=>{ const b=e.target.closest("[data-lw]"); if(b) landWord(+b.dataset.lw); });
+/* ---- 首頁和「認識 Pip」的捲動畫面 ---- */
+const LP=(()=>{
+const IDS={story:'storyView'},vw=()=>viewer.clientWidth,vh=()=>viewer.clientHeight;
+const $=i=>document.getElementById(IDS[i]||'lp-'+i),C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),L=(a,b,t)=>a+(b-a)*t;
+const E=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,S=(p,a,b)=>E(C((p-a)/(b-a))),IO=(p,a,b,c,d)=>Math.min(S(p,a,b),1-S(p,c,d));
+const T=(e,x,y,s=1,r=0)=>e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* 開場影片：直式螢幕用直式版本 */
+const ov=$('ov'),tall=matchMedia('(max-aspect-ratio:1/1)'),PLAY='M3 1l11 7-11 7z',PAUSE='M3 1h3.5v14H3zM9.5 1H13v14H9.5z';let want=!quiet&&!(navigator.connection&&navigator.connection.saveData),loaded=false;
+const mark=()=>{$('pzp').setAttribute('d',want?PAUSE:PLAY);$('pz').setAttribute('aria-label',want?'暫停開場影片':'播放開場影片')};
+const vid=()=>{const k=tall.matches?'v':'h';ov.poster=`media/open-${k}.jpg`;ov.src=`media/open-${k}.mp4`;if(want)ov.play().catch(()=>{});mark()};
+tall.addEventListener('change',()=>{if(loaded)vid()});$('pz').onclick=()=>{want=!want;want?ov.play().catch(()=>{}):ov.pause();mark()};
+/* 試試看 */
+const tc=$('tc'),ws=[...document.querySelectorAll('#lp-ts p button')],card=(a,b,p)=>{tc.className=p?'lp-p':'';const i=document.createElement('i'),s=document.createElement('strong');s.textContent=b;if(a){i.lang='en';i.textContent=a;tc.replaceChildren(i,s)}else tc.replaceChildren(s)};
+const pick=b=>ws.forEach(w=>w.setAttribute('aria-pressed',w===b));pick(ws[6]);
+$('ts').onclick=e=>{const b=e.target.closest('p button');if(b){pick(b);card(b.textContent,b.dataset.z)}else if(e.target.id=='lp-tb'){pick();card('','以前的研究認為，一般人不太過問歐洲整合的事，就放手讓少數掌權的人去談。',1)}else if(e.target.id=='lp-ta'||e.target.closest('p')){pick();card('','早期的整合研究假定存在一種寬容共識：公民對歐洲計畫的走向，順從菁英之間的協商。',1)}};
+/* 論文變形 */
+const BK=[['1. Introduction','Early integration scholarship assumed a permissive <span class="w">consensus</span> in which citizens deferred to elite bargaining over the direction of the European project. More recent work instead describes a constraining dissensus that limits what national governments can agree to in Brussels.','1. 緒論','早期的整合研究假定存在一種寬容共識：公民對歐洲計畫的走向，順從菁英之間的協商。較近期的研究改以「約束性異議」來描述，各國政府在布魯塞爾能同意的事，因此受到限制。','研究問題','為什麼有些人信任歐盟，有些人不信任？'],
+['2. Data and methods','We draw on pooled Eurobarometer waves covering all twenty-seven member states between 2010 and 2024. We estimate multilevel logistic regression models with respondents nested in country-years, controlling for income, education and age.','2. 資料與方法','我們使用 2010 至 2024 年間、涵蓋二十七個會員國的歐洲民意調查合併資料，以多層次邏輯迴歸進行估計，並控制收入、教育和年齡。','資料與方法','2010 到 2024 年，二十七國的民意調查。'],
+['3. Findings','Respondents who report greater familiarity with EU decision-making procedures are significantly more likely to express trust in the Commission, even after controlling for economic evaluations. The relationship is strongest where domestic institutions are weak.','3. 研究發現','自述較熟悉歐盟決策程序的受訪者，明顯更可能信任執委會，即使控制了經濟評價也一樣。在國內制度較弱的國家，這個關聯最強。','主要發現','越熟悉決策過程，越願意信任。'],
+['4. Conclusion','If distance, rather than policy outcomes, drives distrust, then reforms that increase transparency and visibility may do more to restore legitimacy than changes to the substance of EU policy.','4. 結論','如果造成不信任的是距離，而不是政策結果，那麼提高透明度和能見度，可能比改變政策內容更能恢復正當性。','政策意涵','讓過程看得見，比改政策更有用。']];
+const TT=['Trust, Distance, and Delegation','','信任、距離與委託','','信任與距離','讀書報告：信任與距離'];
+$('bks').innerHTML=[TT,...BK].map((b,i)=>i?`<div class="lp-abs lp-bk"><div class="lp-e" lang="en"><b>${b[0]}</b>${b[1]}</div><div class="lp-z"><b>${b[2]}</b>${b[3]}</div><div class="lp-nd">${b[4]}</div><div class="lp-rp"><b>${b[4]}</b>${b[5]}</div></div>`:`<div class="lp-abs lp-bk" style="text-align:center"><div class="lp-e" lang="en"><b>${b[0]}</b></div><div class="lp-z"><b>${b[2]}</b></div><div class="lp-nd lp-t">${b[4]}</div><div class="lp-rp" style="font-weight:700">${b[5]}</div></div>`).join('');
+const bk=[...document.querySelectorAll('.lp-bk')],caps=['c3','c4','c5'].map($);let G={};
+function layA(){const W=vw(),H=$('sm').clientHeight,ph=W<800||W<H,f=Math.min(W*.86/34,H*(ph?.56:.8)/50),pw=34*f,pad=2.6*f,g=[];let y=pad;
+ for(const h of [3.4*f,11.6*f,10.2*f,10.8*f,8.8*f]){g.push([pad,y,pw-2*pad,h]);y+=h}const pht=y+pad*.6,nw=ph?W*.36:200,nh=ph?54:68,dx=ph?W*.24:Math.min(W*.155,240),dy=ph?H*.17:H*.26,cx=pw/2,cy=pht/2,tw=ph?W*.42:220;
+ const map=[[cx-tw/2,cy-nh/2,tw,nh],...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+a*dx-nw/2,cy+b*dy-nh/2,nw,nh])],rep=[[pad,pad*1.2,pw-2*pad,4*f],...[0,1,2,3].map(i=>[pad,pad*1.2+(6+i*7.4)*f,pw-2*pad,6*f])];
+ G={...G,W,H,ph,pw,pht,g,map,rep,rh:pad*1.2+36.5*f};
+ bk.forEach((b,i)=>{b.style.fontSize=f+'px';if(!i)b.querySelectorAll('.lp-e,.lp-z').forEach(x=>x.style.fontSize=1.35*f+'px');b.querySelector('.lp-nd').style.fontSize=(ph?17:21)+'px';b.querySelector('.lp-rp').style.fontSize=(i?1.35:1.75)*f+'px'});
+ $('lns').innerHTML=map.slice(1).map(m=>{const x=m[0]+nw/2,y=m[1]+nh/2;return `<path pathLength="1" d="M${cx} ${cy}C${cx} ${L(cy,y,.7)} ${x} ${L(cy,y,.3)} ${x} ${y}"/>`}).join('');
+ caps.forEach(c=>{c.style.left=ph?'24px':Math.max(32,W/2-600)+'px';c.style.top=ph?'56px':'50%';c.style.transform=ph?'':'translateY(-50%)';c.querySelector('h2').style.fontSize=ph?'38px':Math.min(78,W*.053)+'px'});
+ const put=(i,x,y)=>{$(i).style.left=x+'px';$(i).style.top=y+'px'};
+ const t=$('tw');put('l1',ph?W-70:t.offsetLeft+t.offsetWidth-70,t.offsetTop-8);put('l2',ph?W-64:Math.max(32,W/2-600)+60,ph?H*.09:H*.24);put('l3',ph?W-66:Math.max(32,W/2-600)+70,ph?52:$('own').offsetHeight*.17)}
+const mix=(a,b,t)=>`rgb(${a.map((v,i)=>L(v,b[i],t)|0)})`;
+function drawA(p){const {W,H,ph,g,map,rep}=G,z=(p-.08)/.24,m=S(p,.38,.52),r=S(p,.68,.82);
+ $('sm').style.background=mix(mixA,mixB,m*(1-r));
+ const tx=ph?W/2:W*.7,ty=ph?H*.62:H/2;T($('world'),tx-G.pw/2,ty-L(G.pht,G.rh,r)/2);
+ const pp=$('pap');pp.style.width=G.pw+'px';pp.style.height=L(G.pht,G.rh,r)+'px';pp.style.opacity=Math.max(1-m,r);
+ bk.forEach((el,i)=>{const A=g[i],B=map[i],R=rep[i],q=j=>L(L(A[j],B[j],m),R[j],r);T(el,q(0),q(1));el.style.width=q(2)+'px';el.style.height=q(3)+'px';
+  const w=C(z*1.9-i*.22),[e,zz,n,o]=el.children;e.style.clipPath=`inset(${w*100}% 0 0 0)`;e.style.opacity=w>=1?0:1;zz.style.clipPath=`inset(0 0 ${100-w*100}% 0)`;zz.style.opacity=1-C(m*2.2);
+  n.style.opacity=C(m*2.2-1)*(1-C(r*6-4));o.style.opacity=C(r*6-4.6)});
+ document.querySelectorAll('#lp-lns path').forEach(x=>{x.style.strokeDashoffset=1-S(p,.46,.58);x.style.opacity=1-C(r*3)});
+ [[-1,-.5,.34,.4],[.44,.5,.64,.7],[.76,.82,2,3]].forEach((v,i)=>{const o=IO(p,...v);caps[i].style.opacity=o;caps[i].style.visibility=o<.01?'hidden':'visible'})}
+const mixA=[244,238,226],mixB=[125,160,190];
+/* 葉子帶路：每一段有一個停靠點，換段時飄到下一個 */
+const pts=[...document.querySelectorAll('.lp-lp')],gd=$('guide');
+function drawL(){const H=vh(),W=vw(),at=pts.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y]}),e=$('ep').getBoundingClientRect(),lw=e.width*.33,sc=lw/72;at.push([e.x+e.width*.52,e.y+e.height*.05]);
+ const secs=['try','mor','own','end'].map(i=>$(i).getBoundingClientRect().top);let x=at[0][0],y=at[0][1],k=1,sway=0;
+ secs.forEach((t,i)=>{const u=i==3?S(H*.55-(viewer.scrollHeight-H-viewer.scrollTop),0,H*.5):S(H*.72-t,0,H*.5);if(u>0){x=L(x,at[i+1][0],u);y=L(y,at[i+1][1],u);if(i==3)k=L(1,sc,u);sway=Math.sin(u*Math.PI)}});
+ const show=C(viewer.scrollTop/(H*.3));gd.style.opacity=show;gd.style.visibility=show<.05?'hidden':'visible';
+ x+=Math.sin(viewer.scrollTop/90)*26*sway;T(gd,C(x,40,W-46)-42,y-28,k,Math.sin(viewer.scrollTop/130)*30*sway)}
+/* Pip 的故事 */
+function layB(){const W=vw(),H=$('sb').clientHeight,w=Math.max(W,1),h=H*3,c=w/2,ph=W<800;G.b={W,H,h,ph};
+ const rnd=i=>{const v=Math.sin(i*91.7)*1e4;return v-Math.floor(v)};
+ let st='';for(let i=0;i<120;i++)st+=`<circle cx="${rnd(i)*w}" cy="${rnd(i+500)*H*1.9}" r="${.8+rnd(i+90)*1.7}" opacity="${.35+rnd(i+7)*.6}"/>`;
+ const tw=Math.min(w*.78,620),top=H*.56,tier=(y,wd,ht,f,sh)=>`<path d="M${c} ${y}C${c+wd*.12} ${y+ht*.5} ${c+wd*.34} ${y+ht*.86} ${c+wd/2} ${y+ht}Q${c+wd*.38} ${y+ht*1.07} ${c+wd*.25} ${y+ht}Q${c+wd*.12} ${y+ht*1.09} ${c} ${y+ht}Q${c-wd*.12} ${y+ht*1.09} ${c-wd*.25} ${y+ht}Q${c-wd*.38} ${y+ht*1.07} ${c-wd/2} ${y+ht}C${c-wd*.34} ${y+ht*.86} ${c-wd*.12} ${y+ht*.5} ${c} ${y}Z" fill="${f}"/><path d="M${c} ${y}C${c+wd*.12} ${y+ht*.5} ${c+wd*.34} ${y+ht*.86} ${c+wd/2} ${y+ht}Q${c+wd*.38} ${y+ht*1.07} ${c+wd*.25} ${y+ht}C${c+wd*.2} ${y+ht*.7} ${c+wd*.06} ${y+ht*.4} ${c} ${y}Z" fill="${sh}"/>`;
+ let balls='';[[-.06,.2],[.07,.3],[-.13,.43],[.02,.47],[.17,.56],[-.2,.68],[-.03,.73],[.13,.8],[.27,.86]].forEach(([x,y],i)=>balls+=`<circle cx="${c+x*tw}" cy="${top+y*H*.86}" r="${ph?8:12}" fill="${['#D9606A','#F6D23E','#F4EEE2'][i%3]}"/>`);
+ const gy=h-H*.2;G.b.top=top;$('t2').style.cssText=ph?'text-shadow:0 2px 14px #14213A,0 0 4px #14213A':'text-align:left;padding-left:max(32px,calc(50vw - 600px))';G.b.gy=gy;
+ $('bw').innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="lp-sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101B31"/><stop offset=".5" stop-color="#22395C"/><stop offset=".72" stop-color="#55789A"/><stop offset=".88" stop-color="#C9B7A0"/><stop offset="1" stop-color="#F3D9A8"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#lp-sk)"/><g fill="#FFF6EC">${st}</g>
+ <g><rect x="${c-tw*.05}" y="${top+H*.8}" width="${tw*.1}" height="${H*.2}" fill="#3A2A22"/>${tier(top+H*.4,tw,H*.46,'#2C5B45','#234A39')}${tier(top+H*.2,tw*.74,H*.36,'#34694F','#2A5742')}${tier(top,tw*.46,H*.3,'#3E795B','#32654C')}${balls}</g>
+ <path d="M0 ${top+H*.98}Q${w*.28} ${top+H*.86} ${w*.55} ${top+H*.96}T${w} ${top+H*.92}V${top+H*1.12}Q${w*.7} ${top+H*1.22} ${w*.4} ${top+H*1.1}T0 ${top+H*1.16}Z" fill="#E8EEF4"/>
+ <path d="M0 ${gy-H*.16}Q${w*.25} ${gy-H*.3} ${w*.5} ${gy-H*.15}T${w} ${gy-H*.2}V${h}H0Z" fill="#8FA36F"/><path d="M0 ${gy-H*.03}Q${w*.3} ${gy-H*.13} ${w*.62} ${gy-H*.03}T${w} ${gy-H*.08}V${h}H0Z" fill="#6E8A55"/><path d="M0 ${gy+H*.03}Q${w*.5} ${gy-H*.05} ${w} ${gy+H*.03}V${h}H0Z" fill="#4E6B41"/></svg>`;
+ ['t1','t2','t3','t4','t5'].forEach((t,i)=>{$(t).style.top=(i==0?.17:i==1?(ph?.7:.3):.15)*H+'px';$(t).querySelectorAll('.lp-big').forEach(x=>x.style.fontSize=(ph?34:Math.min(74,H*.085))+'px');if($(t).matches('.lp-big'))$(t).style.fontSize=(ph?34:Math.min(74,H*.085))+'px'})}
+function drawB(p){const {W,H,h,ph,top,gy}=G.b,pan=S(p,.2,.58)*(h-H),w=Math.min(ph?210:290,H*.34),px=W/2-w/2,sit=gy-w*1.1;
+ T($('bw'),0,-pan);
+ const P=$('pb');P.style.width=w+'px';const nod=IO(p,.56,.6,.6,.64)*10;T(P,px,sit-pan+nod);
+ const ss=ph?64:84,se=w*.27,sx=W/2-ss/2,s0=top-ss*.66,s1x=px+w*.51-se/2,u=S(p,.2,.6),sz=L(ss,se,u),sr=$('sr');sr.style.width=sz+'px';
+ const sy=L(s0,sit+w*.12-se/2,u)-pan,mid=L(sy,H*.4,IO(p,.24,.32,.44,.58));T(sr,L(sx,s1x,u)+Math.sin(u*Math.PI)*W*.1,mid+nod,1,L(0,372,u));
+ const l=$('lb'),lw=w*.33,v=S(p,.66,.82);l.style.width=lw+'px';l.style.opacity=v>0?1:0;T(l,L(W*1.05,px+w*.36,v)+Math.sin(v*11)*70*(1-v),L(H*.36,sit-pan-w*.17,v)+Math.sin(p*60)*(v>=1?0:16),1,Math.sin(v*12)*36*(1-v));
+ $('pbk').style.opacity=S(p,.85,.9);
+ [['t1',-1,-.5,.14,.2],['t2',.25,.3,.4,.45],['t3',.57,.61,.66,.69],['t4',.7,.74,.82,.85],['t5',.88,.93,2,3]].forEach(([t,...v])=>{const o=IO(p,...v);$(t).style.opacity=o;$(t).style.visibility=o<.01?'hidden':'visible'});
+ const go=S(p,.88,.93);$('gb').style.opacity=go;$('gb').style.visibility=go<.01?'hidden':'visible';$('hb').style.opacity=1-S(p,.01,.05)}
+
+let v='';const near=(p,a)=>quiet?a.reduce((x,y)=>Math.abs(y-p)<Math.abs(x-p)?y:x):p,top=viewer.getBoundingClientRect.bind(viewer);
+const pr=e=>C((top().top-e.getBoundingClientRect().top)/(e.offsetHeight-vh())),bar=document.querySelector('.tb');
+const draw=()=>{if(v=='land'){bar.style.transform=`translateY(${-Math.min(viewer.scrollTop,120)}px)`;drawA(near(pr($('mor')),[0,.35,.6,1]));drawL()}else if(v=='story')drawB(near(pr($('story')),[0,.35,.63,.78,1]))};
+const lay=()=>{if(!v)return;document.body.style.setProperty('--H',vh()+'px');v=='land'?layA():layB();draw()};
+/* showView 換頁時呼叫：影片只在首頁載入和播放 */
+function show(n){v=n=='land'||n=='story'?n:'';if(v!='land'){bar.style.transform='';ov.pause();if($('dlg').open)$('dlg').close()}else if(!loaded){loaded=true;vid()}else if(want)ov.play().catch(()=>{});lay()}
+$('full').onclick=()=>{$('dlg').showModal();ov.pause();$('fv').play().catch(()=>{})};$('cl').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('fv').pause();if(want&&v=='land')ov.play().catch(()=>{})};
+let lw=0,lh=0;new ResizeObserver(()=>{if(v&&(vw()!=lw||vh()!=lh)){lw=vw();lh=vh();lay()}}).observe(viewer);
+let q=0;viewer.addEventListener('scroll',()=>{if(v&&!q)q=requestAnimationFrame(()=>{q=0;draw()})},{passive:true});
+document.fonts.ready.then(lay);return {show,draw};
+})();
 document.addEventListener("click",e=>{ if(e.target.closest("[data-sample]")) openSample(); });
 /* ---- 意見回饋：送到 Google 表單。url 填表單的 formResponse 網址，其餘填各題的 entry 編號 ---- */
 const FBK={url:"https://docs.google.com/forms/d/e/1FAIpQLSet3_s_hsem6Ee1qw8VQ2Mp4UeLC4tCUGppc-Ayxi20zV09kw/formResponse",place:"entry.102903959",msg:"entry.385684258",mail:"entry.1702956642",env:"entry.910700098"};
