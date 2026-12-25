@@ -2428,8 +2428,8 @@ const origName=(rid,name)=>{ const m=/^text:([\s\S]+)$/.exec(rid||"")||/^pdf:([\
 const docKey=(rid,name,src,n)=>"yidu:doc:"+(src||origName(rid,name))+":"+n;
 /* 兩份不同的 PDF 可能檔名一樣（scan.pdf）。其中一份改過名，就表示是不同的文件，連檔案大小一起認 */
 async function pdfKey(rid,name,src,n){
-  const k=docKey(rid,name,src,n), own="yidu:doc:"+rid.slice(4)+":"+n; base=origName(rid,name); if(src||!rid.startsWith("pdf:")) return k;
-  try{ const all=await allDocs(), me=all.find(r=>r.id===rid); twins=all.filter(r=>r.id!==rid&&!r.src&&/^pdf:/.test(r.id)&&origName(r.id)===base);
+  const k=docKey(rid,name,src,n), own="yidu:doc:"+rid.slice(4)+":"+n, base=origName(rid,name); if(src||!rid.startsWith("pdf:")) return k;
+  try{ const all=await allDocs(), me=all.find(r=>r.id===rid), twins=all.filter(r=>r.id!==rid&&!r.src&&/^pdf:/.test(r.id)&&origName(r.id)===base);
     if(me&&me.key===own||(name!==base?twins.length:!me&&twins.some(r=>r.name!==base))) return own; }catch(e){}
   return k;
 }
