@@ -2422,28 +2422,32 @@ function fillZh(raw){ let a=null; try{ a=JSON.parse(raw); }catch(e){} if(Array.i
 /* 文件用「一開始的名字」來認，改名後重點和筆記才接得上。清單裡的編號（rid）一直留著原名 */
 function docBase(rid,name,src){ if(src) return src; const m=/^pdf:([\s\S]+):\d+$/.exec(rid||"")||/^text:([\s\S]+)$/.exec(rid||""); return m?m[1]:name; }
 /* 兩份不同的 PDF 可能檔名一樣（scan.pdf）。其中一份改過名，就表示是不同的文件，連檔案大小一起認 */
+const sizeKey=rid=>"yidu:doc:"+(rid||"").slice(4)+":";
 async function pdfKey(rid,name,src,n){
-  const base=docBase(rid,name,src), k="yidu:doc:"+base+":"+n, own="yidu:doc:"+(rid||"").slice(4)+":"+n; if(src||!/^pdf:/.test(rid||"")) return k;
+  const base=docBase(rid,name,src), k="yidu:doc:"+base+":"+n, own=sizeKey(rid)+n; if(src||!/^pdf:/.test(rid||"")) return k;
   try{ const all=await allDocs(), me=all.find(r=>r.id===rid), twins=all.filter(r=>r.id!==rid&&!r.src&&/^pdf:/.test(r.id)&&docBase(r.id,r.name)===base);
-    if(me&&me.key===own||(name!==base?twins.length:!me&&twins.some(r=>r.name!==base))) return own; }catch(e){}
+    const used=store.keys().concat(await DB.run("readonly",s=>s.getAllKeys(),"notes")), has=id=>used.some(x=>x&&x.replace(/^yidu:meta:/,"").startsWith(sizeKey(id)));   // 重點和筆記會同步，所以每台裝置都會選到同一個
+    if(has(rid)||me&&me.key&&me.key.startsWith(sizeKey(rid))||(name!==base?twins.some(r=>!has(r.id)):!me&&twins.some(r=>r.name!==base))) return own; }catch(e){}
   return k;
 }
 /* v48 以前改過名的文件，新名字底下另有一批重點和筆記：接回同一份。舊的那批不刪，還沒更新的裝置才讀得到 */
 /* 把另一個名字底下的筆記接進來。接過哪一版記在筆記裡（from），會跟著同步，刪掉的內容才不會在另一台又被接回來 */
 function addNote(cur,nt,k){
   if(((cur.from||{})[k]||0)>=(nt.t||1)) return null;
-  let y=mergeNote(cur,nt,"改名後的筆記（"); if(sameNote(y,cur)) y=Object.assign({},cur,{t:Math.max(Date.now(),(cur.t||0)+1)});
+  let y=mergeNote(cur,nt,"改名後的筆記（","改名前的筆記（"); if(sameNote(y,cur)) y=Object.assign({},cur,{t:Math.max(Date.now(),(cur.t||0)+1)});
   y.key=cur.key; y.name=cur.name; y.from=Object.assign({},cur.from,{[k]:nt.t||1}); return y;
 }
 async function adoptRenamed(d){
   if(!d.rid||d.src) return; let r=null; try{ r=await DB.get(d.rid); }catch(e){}
-  const c=getJSON("yidu:cloud",[]).find(x=>x.id===d.rid), n=d.paras.length, prev=r&&r.key||"", keys=new Set([d.name,r&&r.name,c&&c.name].filter(Boolean).map(x=>"yidu:doc:"+x+":"+n)); if(prev.endsWith(":"+n)) keys.add(prev); keys.delete(d.key);
+  const c=getJSON("yidu:cloud",[]).find(x=>x.id===d.rid), n=d.paras.length, prev=r&&r.key||"", keys=new Set([d.name,r&&r.name,c&&c.name].filter(Boolean).map(x=>"yidu:doc:"+x+":"+n)); if(prev.endsWith(":"+n)) keys.add(prev);
+  const org="yidu:doc:"+docBase(d.rid,d.name)+":"+n, split=d.key!==org&&d.name!==docBase(d.rid,d.name)&&!prev.startsWith(sizeKey(d.rid))&&!store.get("yidu:meta:"+d.key); if(split) keys.add(org);   // 剛和同名的那份分開：把原本共用的帶過來
+  keys.delete(d.key);
   let all=null, moved=0;
   for(const k of keys){
     let nt=null; try{ nt=await DB.nget(k); }catch(e){ continue; } const raw=store.get("yidu:meta:"+k), zh=store.get(k); if(!raw&&!zh&&!nt) continue;
     const mark="yidu:mig:"+k+">"+d.key, m=normMeta(getJSON("yidu:meta:"+k,{})), ver=(m.t||0)+"|"+(nt&&nt.t||0)+"|"+(zh||"").length; if(store.get(mark)===ver) continue;
     let useM=true, useN=!!nt;
-    if(k!==prev){ // 沒有用這個名字打開過的紀錄：只收改名之後才寫的；別份文件本來就叫這個名字的，不要拿
+    if(k!==prev&&!(split&&k===org)){ // 沒有用這個名字打開過的紀錄：只收改名之後才寫的；別份文件本來就叫這個名字的，不要拿
       const rt=Math.max(r&&r.nt||0,c&&c.nt||0); useM=!!rt&&(m.t||0)>=rt; useN=!!nt&&!!rt&&(nt.t||0)>=rt; if(!useM&&!useN) continue;
       if(!all) all=(await DB.all().catch(()=>[])).map(x=>({id:x.id,name:x.name,src:x.src,key:x.key})).concat(getJSON("yidu:cloud",[]));
       if(all.some(x=>x.id!==d.rid&&(x.key===k||"yidu:doc:"+docBase(x.id,x.name,x.src)+":"+n===k))) continue; }
@@ -4116,7 +4120,7 @@ $("#bkFile").addEventListener("change",async e=>{
     let j=JSON.parse(await f.text()); if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔"); j=cleanImport(j);
     await applyMerged(mergeSync(await collectLocal(),j));
     await flushNote();
-    for(const n of j.notesData){ await flushNote(); await DB.nmod(n.key,o=>{ let x=n; if(o){ x=mergeNote(o,n,"備份裡的筆記（"); if(sameNote(x,o)) return null; x.key=o.key; x.name=o.name||n.name; } showNote(n.key,x); return x; }); }   // 兩邊都有就合併，不管哪份比較新，也不整本蓋掉
+    for(const n of j.notesData){ await flushNote(); await DB.nmod(n.key,o=>{ let x=n; if(o){ x=mergeNote(o,n,"備份裡的筆記（","匯入前的筆記（"); if(sameNote(x,o)) return null; x.key=o.key; x.name=o.name||n.name; } showNote(n.key,x); return x; }); }   // 兩邊都有就合併，不管哪份比較新，也不整本蓋掉
     if(j.settings){ const st=j.settings; if(st.theme){ S.theme=st.theme; store.set("yidu:theme",st.theme); $("#theme").value=st.theme; } if(st.zhs){ S.zhs=+st.zhs; store.set("yidu:zhs",String(S.zhs)); $("#zhs").value=S.zhs; } if(st.pv){ Object.assign(PV,st.pv); savePV(); } if("focus" in st){ S.focus=st.focus; store.set("yidu:focus",S.focus?"1":"0"); $("#focusOn").checked=S.focus; } if("terms" in st){ S.termsEn=st.terms; store.set("yidu:terms",S.termsEn?"1":"0"); $("#termsOn").checked=S.termsEn; } applyLook(); }
     const lost=Object.keys(j.words).filter(k=>!dict[k]).length;
     syncSoon(); toast("已合併備份：生字本 "+(Object.keys(j.words).length-lost)+" 個字，"+Object.keys(j.docs).length+" 份文件的紀錄。"+(lost?"另外 "+lost+" 個字你在備份後刪掉了，沒有加回來。":""));
@@ -4519,17 +4523,18 @@ const noteBusy=k=>!!(nsT&&nsD&&nsD.key===k)||!!(askBusy&&doc&&doc.key===k);
 const sameNote=(a,b)=>["html","ink","ann","mm","sum","chat","h"].every(k=>JSON.stringify(a[k]||null)===JSON.stringify(b[k]||null));
 /* 別的分頁或同步換了資料庫裡的筆記：這個分頁沒有在打字就換成最新的；正在打字的話，存檔時會合併 */
 async function pullNote(k){
-  if(!doc||doc.key!==k||!doc.note) return; if(noteBusy(k)){ doc.noteStale=true; return; } const d=doc; let n=null; try{ n=await DB.nget(k); }catch(e){}
-  if(n&&doc===d&&d.note&&!noteBusy(k)&&(n.t||0)!==d.nBase) showNote(k,n);
+  if(!doc||doc.key!==k||!doc.note) return; const d=doc; d.noteStale=true; if(noteBusy(k)) return;   // 還沒換成新的一版之前，都不能直接蓋過去
+  let n=null; try{ n=await DB.nget(k); }catch(e){}
+  if(!n||doc!==d||!d.note) return; if((n.t||0)===d.nBase) d.noteStale=false; else if(!noteBusy(k)){ showNote(k,n); d.noteStale=false; }
 }
 /* nBase＝這個分頁最後看到的版本。資料庫裡的不是這一版，就是別人改過，兩份合併，不直接蓋掉。
    quick＝正要關掉，來不及先讀再寫：確定沒有別的分頁改過才直接寫 */
 async function writeNote(d,quick){
   nsT=null; nsF=0; if(!d.note) return; const was=d.nBase;
   try{ if(quick&&NCH&&!d.noteStale){ const n=d.note; n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; d.nBase=n.t; await DB.nput(n); }
-    else await DB.nmod(d.key,cur=>{ const n=d.note, ct=cur&&cur.t||0; n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
+    else await DB.nmod(d.key,cur=>{ d.noteStale=false; const n=d.note, ct=cur&&cur.t||0; n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
       if(ct&&ct!==d.nBase&&!sameNote(cur,n)){ const x=mergeNote(n,cur); if(!sameNote(x,n)){ x.key=d.key; x.name=d.name; if(doc===d) showNote(d.key,x); else{ d.note=normNote(x); d.nBase=x.t; } return x; } }
-      d.nBase=n.t; return n; }); if(!quick) d.noteStale=false; if(doc===d&&!nsT) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
+      d.nBase=n.t; return n; }); if(doc===d&&!nsT) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; d.noteStale=true; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
   syncSoon();
 }
 function flushNote(quick){ if(!nsT) return Promise.resolve(); clearTimeout(nsT); return writeNote(nsD,quick===true); }
@@ -4917,7 +4922,7 @@ $("#capLayer").addEventListener("pointerup",()=>{
 
 /* ---- note sync (one small file per document in your Drive app folder) ---- */
 /* 兩台都改過同一本筆記：另一台獨有的段落接在後面，手寫和畫線取聯集，兩邊都不丟 */
-const NOTE_ALT="另一台裝置的版本（", NOTE_ALTS=/^(另一台裝置的版本|另一個分頁的版本|改名後的筆記|備份裡的筆記)（/;
+const NOTE_ALT="另一台裝置的版本（", NOTE_ALTS=/^(另一台裝置的版本|改名[前後]的筆記|備份裡的筆記|匯入前的筆記)（[^（）]*）$/;   // 整行只有標題才算；同一行有打字就是內容
 function noteBlocks(h){ // 切成一段一段；template 裡的內容不會執行，也不會載入圖片
   const t=document.createElement("template"), out=[]; t.innerHTML=String(h||""); let run="";
   const push=x=>{ if(x) out.push(x); };
@@ -4925,11 +4930,11 @@ function noteBlocks(h){ // 切成一段一段；template 裡的內容不會執�
   push(run); return out;
 }
 const blockId=h=>h.replace(/<(?!img)[^>]*>/gi,"").replace(/&nbsp;|\s/g,"");
-function mergeNote(a,b,alt){
+function mergeNote(a,b,altB,altA){   // altB／altA：b 或 a 被接在後面時的標題
   const w=(a.t||0)>=(b.t||0)?a:b, l=w===a?b:a, out=Object.assign({},l,w);
   const uni=(x,y)=>{ x=x||[]; y=y||[]; const have=new Set(x.map(i=>JSON.stringify(i))); return x.concat(y.filter(i=>!have.has(JSON.stringify(i)))); };
   const have=new Set(noteBlocks(w.html).map(blockId)), extra=noteBlocks(l.html).filter(x=>{ const i=blockId(x); return i&&!have.has(i)&&!NOTE_ALTS.test(i); });
-  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+(alt||NOTE_ALT)+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>").join(""):"");
+  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+((l===b?altB:altA)||NOTE_ALT)+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>").join(""):"");
   out.ink=uni(w.ink,l.ink); out.h=Math.max(w.h||0,l.h||0); out.ann={};
   for(const p of new Set([...Object.keys(w.ann||{}),...Object.keys(l.ann||{})])) out.ann[p]=uni((w.ann||{})[p],(l.ann||{})[p]);
   if(w.mm||l.mm) out.mm=Object.assign({},l.mm,w.mm);
