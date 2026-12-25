@@ -1,7 +1,7 @@
 {
   "name": "Pip",
   "short_name": "Pip",
-  "description": "英文論文與網頁的翻譯閱讀器：保留原版面，點句子浮窗翻譯、查單字。",
+  "description": "英文論文與網頁的閱讀網站：點一個字查意思，點一段看翻譯，原本的版面不會動。",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
