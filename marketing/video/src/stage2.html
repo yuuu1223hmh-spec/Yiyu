@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>Pip film</title><link rel="stylesheet" href="/fonts/all.css">
+<style>
+:root{--desk:#F4EEE2;--chrome:#FBF7EF;--ink:#2B2622;--muted:#7A6E62;--line:#2B2622;--accent:#9B2F35;--accent-ink:#FFF6EC;--mustard:#F6D23E;--leaf:#5DB35E;--sky:#7DA0BE;--soft:#F1E6DA;--hl:rgba(246,210,62,.28);--sel:rgba(155,47,53,.25);--warn-bg:#FFE07A;--warn-ink:#1E1A17;--err:#B5281A;--hard:none;--hard-lg:0 12px 30px rgba(43,38,34,.16);
+--f-ui:"Chiron Sung HK",serif;--f-hand:"Chiron Sung HK",serif;--f-pip:"Iansui",serif;--f-en:"Newsreader",serif;--f-zh:var(--f-ui);--r1:6px;--r2:4px;--sideW:400px;--zhsize:17.5px}
+*{box-sizing:border-box}body{margin:0;background:#000}
+#stage{position:relative;overflow:hidden;background:var(--desk);font-family:var(--f-ui);color:var(--ink);perspective:3600px}
+.scene{position:absolute;inset:0;overflow:hidden;background:var(--desk);transform-origin:0 50%}
+.scene.cream{background:radial-gradient(80% 60% at 55% 42%,#FBF7EF,#F4EEE2 60%,#EADFCB)}.scene.wine{background:radial-gradient(90% 65% at 50% 42%,#A9383E,#9B2F35 45%,#7C2329)}.scene.dark{background:radial-gradient(90% 60% at 50% 45%,#332a23,#221C17 60%,#171310)}.scene.chrome{background:#FBF7EF}
+.abs{position:absolute;left:0;top:0}.head{font-weight:700;letter-spacing:.02em;line-height:1.28;white-space:nowrap}.hl{display:block;height:1.34em}.m{display:inline-block;overflow:hidden;height:1.34em;vertical-align:top}.g{display:inline-block}.sub{line-height:1.6;letter-spacing:.02em;white-space:nowrap}
+.en{font-family:var(--f-en)}.tapr{width:120px;height:120px;border-radius:50%;border:5px solid var(--accent)}.tapd{width:68px;height:68px;border-radius:50%;background:rgba(43,38,34,.38);border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#grain{position:absolute;inset:0;background:url(img/grain.png);z-index:190;pointer-events:none}.shade{position:absolute;inset:0;z-index:80;opacity:0;background:linear-gradient(90deg,rgba(30,20,12,.55),rgba(30,20,12,.12) 40%,rgba(30,20,12,.5))}
+.dev{background:#15110f;box-shadow:0 60px 120px rgba(60,35,20,.35),0 14px 30px rgba(60,35,20,.2),inset 0 0 0 2px #3a332d}.ipad{border-radius:44px;background:#15110f;padding:22px;box-shadow:0 60px 120px rgba(60,35,20,.35)}
+.sh{box-shadow:0 34px 80px rgba(60,35,20,.24),0 6px 16px rgba(60,35,20,.12)}
+</style><body><svg width="0" height="0" style="position:absolute"><filter id="boil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg><div id="stage"><div id="grain"></div></div>
+<script>const Q=new URLSearchParams(location.search),FILM=Q.get('f'),V0=!FILM.startsWith('h');const W=V0?1080:1920,H=V0?1920:1080;const st0=document.getElementById('stage').style;st0.width=W+'px';st0.height=H+'px'</script>
+<script src="appdata.js"></script><script src="appdata2.js"></script><script src="engine.js"></script><script src="kit.js"></script>
+<script>document.write('<script src="films/'+FILM+'.js"><\/script>')</script>
+<script>F(0,1e6,(_,t)=>document.getElementById('turb').setAttribute('seed',1+Math.floor(t*7)%5));link();ready();
+window.BOOT=Promise.all([['400','讀'],['600','讀'],['700','讀']].map(([w,c])=>document.fonts.load(w+' 40px "Chiron Sung HK"',c)).concat(['400 40px Newsreader','600 40px Newsreader','italic 40px Newsreader','40px Iansui'].map(f=>document.fonts.load(f,'重a'))).concat([...document.images].map(i=>i.decode()))).then(()=>{seek(0);LATE.forEach(f=>f());link();ready();seek(0)});
+if(location.hash==='#play')BOOT.then(()=>{const t0=performance.now();(function f(){seek(((performance.now()-t0)/1000)%SCORE.dur);requestAnimationFrame(f)})()});</script></body></html>
