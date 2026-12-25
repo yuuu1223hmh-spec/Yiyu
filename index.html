@@ -1915,7 +1915,7 @@ landWord(1);
 $("#landView").addEventListener("click",e=>{ const b=e.target.closest("[data-lw]"); if(b) landWord(+b.dataset.lw); });
 document.addEventListener("click",e=>{ if(e.target.closest("[data-sample]")) openSample(); });
 /* ---- 意見回饋：送到 Google 表單。url 填表單的 formResponse 網址，其餘填各題的 entry 編號 ---- */
-const FBK={url:"",place:"",msg:"",mail:"",env:""};
+const FBK={url:"https://docs.google.com/forms/d/e/1FAIpQLSet3_s_hsem6Ee1qw8VQ2Mp4UeLC4tCUGppc-Ayxi20zV09kw/formResponse",place:"entry.102903959",msg:"entry.385684258",mail:"entry.1702956642",env:"entry.910700098"};
 function envText(){
   const u=navigator.userAgent, m=/Edg\/(\d+)/.exec(u)||/OPR\/(\d+)/.exec(u)||/Firefox\/(\d+)/.exec(u)||/(?:Chrome|CriOS)\/(\d+)/.exec(u)||/Version\/(\d+)/.exec(u);
   const n=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Firefox\//.test(u)?"Firefox":/Chrome|CriOS/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"其他瀏覽器";
