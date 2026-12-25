@@ -1,0 +1,12 @@
+const L=require('./lib.js');L.run(async b=>{const A=await L.dev(b,L.P);
+await A.evaluate(()=>localStorage.setItem('yidu:ocr:pdf:legacy',JSON.stringify({0:[['hello',1,1,1,1]]})));await A.reload();await A.waitForTimeout(3300);
+const ocr=()=>A.evaluate(()=>new Promise(r=>{const q=indexedDB.open('yidu-ocr',1);q.onsuccess=()=>{const g=q.result.transaction('ocr').objectStore('ocr').getAll();g.onsuccess=()=>{q.result.close();r(g.result)}}}));
+L.ok('舊辨識結果搬家',(await ocr()).length==1&&!await A.evaluate(()=>localStorage.getItem('yidu:ocr:pdf:legacy')));
+await L.open(A,'long.txt');await L.mark(A,1);await L.type(A,'<div>keep me</div>');
+await A.evaluate(()=>location.hash='#settings');await A.waitForTimeout(700);await A.click('#wipe');await A.waitForTimeout(300);await A.screenshot({path:L.T+'/wipe.png'});console.log(await A.innerText('#dlgWipe'));
+await A.click('#dlgWipe [data-close]');L.ok('取消不刪',await A.evaluate(()=>Object.keys(localStorage).some(k=>/^yidu:meta:/.test(k))));
+await A.click('#wipe');await A.waitForTimeout(200);await A.click('#wipeGo');await A.waitForTimeout(2500);
+L.ok('清除完整',!(await A.evaluate(()=>Object.keys(localStorage).some(k=>/^yidu:(doc|meta|ocr|mig):/.test(k))))&&!(await ocr()).length);
+const n=await A.evaluate(()=>new Promise(r=>{const q=indexedDB.open('yidu',2);q.onsuccess=()=>{const g=q.result.transaction('notes').objectStore('notes').getAll();g.onsuccess=()=>r(g.result.map(x=>x.html))}}));L.ok('筆記本保留',n.some(x=>/keep me/.test(x)),n);
+await L.open(A,'two-col.pdf');L.ok('PDF 仍可開啟',await A.evaluate(()=>__pip.doc.paras.length)>20);await A.setInputFiles('#file',L.R+'/docs/scan.pdf');await A.waitForTimeout(2500);L.ok('掃描檔提示仍正常',await A.evaluate(()=>!document.querySelector('#ocrBar').hidden));
+console.log('errs',A.errs)});

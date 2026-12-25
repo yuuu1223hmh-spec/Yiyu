@@ -1,0 +1,13 @@
+const L=require('./lib.js');const port=L.P;L.run(async b=>{const c=L.drive();const A=await L.dev(b,port,c),B=await L.dev(b,port,c);
+await L.open(A,'long.txt');await L.open(B,'long.txt');
+await L.mark(A,1);await L.note(A,2,'A note');await L.sync(A);
+await B.waitForTimeout(50);await B.evaluate(()=>{const v=document.querySelector('#viewer');v.scrollTop=v.scrollHeight*.5});await B.waitForTimeout(1900);
+await L.sync(B);await L.sync(A);let a=await L.meta(A);L.ok('捲動不會蓋掉另一台的重點和筆記',a.hl.includes(1)&&a.notes[2]=='A note',a);
+await L.mark(A,3);await L.mark(B,4);await L.sync(A);await L.sync(B);await L.sync(A);a=await L.meta(A);let d=await L.meta(B);L.ok('兩台各畫重點都保留',[1,3,4].every(x=>a.hl.includes(x)&&d.hl.includes(x)),{a:a.hl,b:d.hl});
+await L.unmark(A,1);await L.sync(A);await L.sync(B);await L.sync(A);a=await L.meta(A);d=await L.meta(B);L.ok('刪除會同步，不會復活',!a.hl.includes(1)&&!d.hl.includes(1),{a:a.hl,b:d.hl});
+await L.type(A,'<div>base</div>');await L.sync(A);await L.sync(B);
+await L.type(A,'<div>base</div><div>from A</div>');await L.type(B,'<div>base</div><div>from B</div>');await L.sync(A);await L.sync(B);await L.sync(A);
+const h=p=>p.evaluate(()=>__pip.doc.note.html);const x=await h(A),y=await h(B);L.ok('筆記本衝突兩份都留',[x,y].every(z=>z.includes('from A')&&z.includes('from B')),y);
+await L.sync(B);await L.sync(A);const x2=await h(A);L.ok('再同步不會重複',x2===y&&x2.split('from A').length===2);
+await A.reload();await A.waitForTimeout(1200);const st=await A.evaluate(()=>Object.keys(localStorage).filter(k=>/^yidu:meta:/.test(k)).map(k=>Object.keys(JSON.parse(localStorage[k]).hl)));L.ok('重新載入後仍在',st.some(k=>k.includes('3')&&k.includes('4')),st);
+console.log('errs',A.errs,B.errs)});
