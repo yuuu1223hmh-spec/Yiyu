@@ -969,7 +969,7 @@ body:not(.reading) .tb .grp:has(#syncChip[hidden]){display:none}
 .lpv .lp-go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border:0;border-radius:7px;background:var(--wine);color:#FFF6EC;font-weight:700;font-size:19px}
 .lpv .lp-go:hover{filter:brightness(1.12)}
 .lpv .lp-go.lp-lt{background:#FFF6EC;color:#7E232A}
-.lpv .lp-go.lp-ln{background:rgba(20,14,10,.4);border:1.5px solid #FFF6EC}
+.lpv .lp-go.lp-ln{background:rgba(20,14,10,.4);border:1.5px solid #FFF6EC}#lp-ht button.lp-ln:focus-visible{background-color:rgba(20,14,10,.7);border-color:#FFF6EC}
 .lpv .lp-abs{position:absolute;left:0;top:0;will-change:transform,opacity}
 .lpv .lp-st{position:sticky;top:0;height:var(--H,100vh);overflow:hidden}
 .lpv #lp-hero{position:relative;height:var(--H,100vh);min-height:560px;overflow:hidden;background:#17110D;color:#FFF6EC}
@@ -1470,7 +1470,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
       </div></div>
       <div class="sgrp" id="setHow"><h2>操作說明</h2><div class="sb">
       <section>
-        <p>點單字：標出那個字並查離線字典，可聽發音、看片語。<br>點句子的空白或標點：翻譯整段，還能說白一點、朗讀、畫重點、寫筆記、加書籤。<br>選取幾個字：查片語；選取一段：只翻那部分。<br>「工具」裡有全文翻譯對照、摘要、問 Pip、搜尋和引用格式。</p>
+        <p>點單字：標出那個字並查離線字典，可聽發音、看片語。<br>點標點或段落空白處：翻譯整段，還能說白一點、朗讀、畫重點、寫筆記、加書籤。<br>選取幾個字：查片語；選取一段：只翻那部分。<br>「工具」裡有全文翻譯對照、摘要、問 Pip、搜尋和引用格式。</p>
       </section>
       </div></div>
     </div>
@@ -1617,7 +1617,7 @@ setTimeout(()=>{ loadDict(); loadCC(); },1200);
 /* ================= Settings ================= */
 const S={engine:store.get("yidu:engine")||"gemini",gkey:store.get("yidu:gkey")||"",key:store.get("yidu:key")||"",model:store.get("yidu:model")||"claude-haiku-5-5",reader:store.get("yidu:reader")||"jina",proxy:store.get("yidu:proxy")||""};
 const activeKey=()=>S.engine==="gemini"?S.gkey:S.key;
-function refreshKeyBanner(){ $("#keyBanner").hidden=!!activeKey(); const t=$("#keyBannerTx"); if(t) t.textContent=store.get("yidu:gsigned")?"還沒設定 API 金鑰。連上 Google 同步後會自動補回，或到設定貼上。":"還沒設定 API 金鑰。如果之前設定過，用 Google 登入就能自動補回。"; }
+function refreshKeyBanner(){ $("#keyBanner").hidden=!!activeKey(); const t=$("#keyBannerTx"); if(t) t.textContent=store.get("yidu:gsigned")?"還沒設定 API 金鑰。連上 Google 同步後會自動補回，或到設定貼上。":"查單字不用設定。想翻譯整段或做摘要，要先放一把 AI 金鑰，可以免費申請。"; $("#keyBannerBtn").textContent=store.get("yidu:gsigned")?"前往設定":"看怎麼申請"; }
 function showEngine(){ $("#engine").value=S.engine; $("#gemSec").hidden=S.engine!=="gemini"; $("#claSec").hidden=S.engine!=="claude"; refreshKeyBanner(); }
 /* 金鑰欄位永遠是空的，只顯示「已儲存」，不把金鑰秀在畫面上 */
 function keyUI(){
@@ -1714,7 +1714,7 @@ async function claudeCall(prompt,{max=2000,onText,signal}={}){
 function errMsg(e){
   const c=e&&e.code, s=e&&e.status, m=(e&&e.message)||"";
   if(c==="offline") return "目前離線：已下載的文件、翻譯紀錄和離線字典都能用，AI 翻譯要等連上網路。";
-  if(c==="no_key") return "請先到「設定」貼上 API 金鑰。";
+  if(c==="no_key") return "翻譯和摘要需要你自己的 AI 金鑰。Google 有免費方案，不用綁信用卡；查單字不需要金鑰。";
   if(c==="net") return "連不上網路，請檢查連線後再試。";
   if(e&&e.gem){
     if(s===400&&/key/i.test(m)) return "Gemini 金鑰無效，請到「設定」重新貼上。";
@@ -1819,7 +1819,7 @@ function rowHTML(r,showFolder){
 async function renderRecent(){
   const rows=(await allDocs()).sort((a,b)=>(b.time||0)-(a.time||0)), first=rows.find(r=>!r.cloudOnly), PIPS='<div class="dk-pip"><svg viewBox="0 0 200 275" aria-hidden="true"><use href="#pip"/></svg></div>';
   renderDeskRv();
-  if(!first) $("#contCard").innerHTML='<div class="dk-ct"><h1>第一篇，從這裡開始</h1><p class="nm">先用範例論文試試看</p><ol><li>點一下單字，看中文意思</li><li>點段落空白處，翻譯整段</li><li>查過的字會自動收進生字本</li></ol><button class="lbtn dark" data-sample>試讀範例</button></div>'+PIPS;
+  if(!first) $("#contCard").innerHTML='<div class="dk-ct"><h1>第一篇，從這裡開始</h1><p class="nm">先用範例論文試試看</p><ol><li>點一下單字，看中文意思</li><li>點標點或段落空白處，翻譯整段</li><li>查過的字會自動收進生字本</li></ol><button class="lbtn dark" data-sample>試讀範例</button></div>'+PIPS;
   else {
     const g=docProg(first), tx=(first.texts||first.paras||[]).map(p=>typeof p==="string"?p:(p&&p.t)||"");
     let k=g.page>1&&Array.isArray(first.pp)?first.pp.findIndex(x=>x===g.page-1):0; if(k<0) k=0;
@@ -1958,13 +1958,13 @@ async function pickFolder(id){
 $("#flist").addEventListener("click",async e=>{ const b=e.target.closest("[data-pf]"); if(!b||!pickId) return; $("#dlgFolder").hidden=true; await libUpdate(pickId,{folder:b.dataset.pf,ft:Date.now()}); toast(b.dataset.pf?"已移到「"+folderName(b.dataset.pf)+"」":"已移到未分類"); refreshLists(); });
 $("#fNew").onclick=async()=>{ const id=pickId; $("#dlgFolder").hidden=true; const f=await newFolder(); if(f&&id){ await libUpdate(id,{folder:f,ft:Date.now()}); toast("已移到「"+folderName(f)+"」"); refreshLists(); } };
 /* generic text prompt */
-function askText(title,hint,val){
+function askText(title,hint,val,pw){
   return new Promise(res=>{
     const d=$("#dlgAsk"), inp=$("#askVal"); $("#askTitle").textContent=title; $("#askHint").textContent=hint||""; $("#askHint").hidden=!hint;
-    inp.value=val||""; inp.type="text"; inp.inputMode=""; d.hidden=false; setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} },50);
-    const done=v=>{ d.hidden=true; $("#askOk").onclick=null; inp.onkeydown=null; mo.disconnect(); res(v); };
-    $("#askOk").onclick=()=>done(inp.value.trim()||null);
-    inp.onkeydown=e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); done(inp.value.trim()||null); } };
+    inp.value=val||""; inp.type=pw?"password":"text"; const get=()=>(pw?inp.value:inp.value.trim())||null; inp.inputMode=""; d.hidden=false; setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} },50);
+    const done=v=>{ if(pw){ inp.value=""; inp.type="text"; } d.hidden=true; $("#askOk").onclick=null; inp.onkeydown=null; mo.disconnect(); res(v); };
+    $("#askOk").onclick=()=>done(get());
+    inp.onkeydown=e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); done(get()); } };
     const mo=new MutationObserver(()=>{ if(d.hidden) done(null); }); mo.observe(d,{attributes:true,attributeFilter:["hidden"]});
   });
 }
@@ -2562,7 +2562,22 @@ async function openPdf(buf,name,meta){
   if(!window.pdfjsLib) throw new Error("PDF 元件沒有載入，請確認網路後重新開啟");
   const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showView("pdf"); pagesEl.replaceChildren(); showLoading("正在開啟…");
   const keep=buf.slice(0);
-  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;
+  const task=pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"});
+  let pdf, noPw=false;
+  /* 有密碼的檔案：當場問密碼。密碼只留在記憶體，不會存起來 */
+  const ask=meta.pw; let tried=false;
+  task.onPassword=async(upd,why)=>{
+    if(ask&&!tried){ tried=true; upd(ask); return; }
+    const p=await askText("這份 PDF 有密碼",why===2?"密碼不對，請再試一次。":"輸入密碼就能打開。Pip 不會儲存密碼。","",true);
+    if(p===null||myGen!==gen){ noPw=true; upd(new Error("cancel")); return; }
+    meta.pw=p; upd(p);
+  };
+  try{ pdf=await task.promise; }
+  catch(e){
+    if(myGen!==gen) return;
+    goHome(); const n=e&&e.name;
+    throw new Error(noPw?"這份 PDF 需要密碼":n==="InvalidPDFException"?"檔案已損壞，或不是真正的 PDF。請重新下載一次再試":"這份 PDF 讀不出來，請重新下載一次，或換一個檔案");
+  }
   const pages=[]; let all=[]; refMode=false; let fontWatch=false;
   const rid0=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength)), ocr=rid0?await OCRC.get("yidu:ocr:"+rid0):null; if(myGen!==gen) return;
   for(let n=1;n<=pdf.numPages;n++){
@@ -3222,6 +3237,8 @@ function wordAt(x,y){
   else if(document.caretPositionFromPoint){ const p=document.caretPositionFromPoint(x,y); if(p){ node=p.offsetNode; off=p.offset; } }
   if(!node||node.nodeType!==3) return null;
   const t=node.textContent, isW=c=>/[A-Za-z'’-]/.test(c||""); let a=off,b=off;
+  /* 正好點在標點上：不當成單字，翻譯整段 */
+  for(const i of [off-1,off]) if(/[^\sA-Za-z0-9'’-]/.test(t[i]||"")){ try{ const g=document.createRange(); g.setStart(node,i); g.setEnd(node,i+1); const q=g.getBoundingClientRect(); if(x>=q.left&&x<=q.right&&y>=q.top-4&&y<=q.bottom+4) return null; }catch(e){} }
   while(a>0&&isW(t[a-1])) a--; while(b<t.length&&isW(t[b])) b++;
   if(a===b) return null;
   let rect=null; try{ const rg=document.createRange(); rg.setStart(node,a); rg.setEnd(node,b); rect=rg.getBoundingClientRect(); }catch(e){}
@@ -3282,14 +3299,14 @@ function openSel(text,rect,ctx){
   pop=Object.assign(base,{view:"main"}); drawPop(true); translateSel();
 }
 function closePop(){ selCtl&&selCtl.abort(); pop=null; $("#pop").hidden=true; setHL(-1); showMark(null); stopSpeak(); if(sideOn()) drawPop(); }
-function errBlock(e){ return '<div class="err">'+esc(errMsg(e))+"</div>"+(e&&e.code==="no_key"?'<div class="pf"><button class="lk" data-a="settings">開啟設定</button></div>':""); }
+function errBlock(e){ return '<div class="err">'+esc(errMsg(e))+"</div>"+(e&&e.code==="no_key"?'<div class="pf"><button class="lk" data-a="settings">看怎麼免費申請</button></div>':""); }
 const act=(a,label,on)=>'<button class="act'+(on?" on":"")+'" data-a="'+a+'">'+label+"</button>";
 
 function drawPop(fresh){
   const el=$("#pop");
   const ta=el.querySelector("textarea"); if(ta&&pop) pop.noteDraft=ta.value;
   if(!pop){
-    if(sideOn()){ el.innerHTML='<div class="sidempty"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(ZH()?"點段落看這段重點，選取一個詞<br>可以請 AI 解釋它的意思。":"點單字查字典，點句子的空白處翻譯整段。<br>翻過的段落會留在下面，方便回頭看。")+'</span></div>'+histHTML(); el.hidden=false; placeSide(el); }
+    if(sideOn()){ el.innerHTML='<div class="sidempty"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(ZH()?"點段落看這段重點，選取一個詞<br>可以請 AI 解釋它的意思。":"點單字查字典，點標點或段落空白處翻譯整段。<br>翻過的段落會留在下面，方便回頭看。")+'</span></div>'+histHTML(); el.hidden=false; placeSide(el); }
     else el.hidden=true;
     return;
   }
@@ -3530,7 +3547,7 @@ function exitDual(){
 }
 async function runFull(){
   if(fullCtl||!doc) return; const d=doc;
-  if(!activeKey()){ fullState.msg="請先到設定貼上金鑰"; drawDualBar(); return; }
+  if(!activeKey()){ fullState.msg="需要 AI 金鑰，到設定可以看怎麼免費申請"; drawDualBar(); return; }
   const ctl=fullCtl=new AbortController(); fullState.msg=ZH()?"整理中…":"翻譯中…"; drawDualBar();
   try{
     while(!ctl.signal.aborted&&doc===d&&d.dual){
@@ -3835,11 +3852,11 @@ function renderMarks(){
   const m=doc.meta, sn=i=>{ const t=(doc.paras[i]||{t:""}).t; return esc(t.slice(0,90))+(t.length>90?"…":""); };
   const num=o=>Object.keys(o).map(Number).sort((a,b)=>a-b);
   const bm=m.bm.slice().sort((a,b)=>a-b), hl=num(m.hl), nt=num(m.notes);
-  let h='<h3>書籤</h3>'+(bm.length?bm.map(i=>'<button class="sres" data-pid="'+i+'">'+sn(i)+"</button>").join(""):'<p class="hintline">點段落空白處，再按「加書籤」。</p>');
+  let h='<h3>書籤</h3>'+(bm.length?bm.map(i=>'<button class="sres" data-pid="'+i+'">'+sn(i)+"</button>").join(""):'<p class="hintline">點標點或段落空白處，再按「加書籤」。</p>');
   const hlF=hl.filter(i=>!marksF||hlCol(m.hl[i])===marksF);
   h+='<h3 style="margin-top:20px">重點</h3>'+(hl.length?'<div class="mfilter"><button data-mf=""'+(!marksF?' class="on"':"")+'>全部 '+hl.length+"</button>"+Object.keys(MKN).map(c=>{ const n=hl.filter(i=>hlCol(m.hl[i])===c).length; return n?'<button data-mf="'+c+'"'+(marksF===c?' class="on"':"")+'><span class="cdot '+c+'"></span>'+MKN[c]+" "+n+"</button>":""; }).join("")+"</div>":"")
-    +(hlF.length?hlF.map(i=>'<button class="sres" data-pid="'+i+'"><span class="cdot '+hlCol(m.hl[i])+'"></span>'+sn(i)+"</button>").join(""):'<p class="hintline">點段落空白處，再按「畫重點」選顏色：黃＝重要、藍＝定義、綠＝例子、紅＝疑問。</p>');
-  h+='<h3 style="margin-top:20px">筆記</h3>'+(nt.length?nt.map(i=>'<button class="sres" data-pid="'+i+'"><span class="nq">'+esc(m.notes[i])+"</span><small>"+sn(i)+"</small></button>").join(""):'<p class="hintline">點段落空白處，再按「寫筆記」。</p>');
+    +(hlF.length?hlF.map(i=>'<button class="sres" data-pid="'+i+'"><span class="cdot '+hlCol(m.hl[i])+'"></span>'+sn(i)+"</button>").join(""):'<p class="hintline">點標點或段落空白處，再按「畫重點」選顏色：黃＝重要、藍＝定義、綠＝例子、紅＝疑問。</p>');
+  h+='<h3 style="margin-top:20px">筆記</h3>'+(nt.length?nt.map(i=>'<button class="sres" data-pid="'+i+'"><span class="nq">'+esc(m.notes[i])+"</span><small>"+sn(i)+"</small></button>").join(""):'<p class="hintline">點標點或段落空白處，再按「寫筆記」。</p>');
   o.innerHTML=h;
 }
 
@@ -5152,7 +5169,7 @@ $("#ecAI").onclick=async()=>{
   const head=doc.paras.slice(0,30).map(p=>p.t).join("\n").slice(0,4000)+(doc.type==="pdf"?"\n\n頁首頁尾："+doc.pages.slice(0,6).map(pg=>pg.items.filter(it=>it.edge||it.hf).map(it=>it.s).join(" ")).join(" ｜ ").slice(0,800):"");
   try{ const t=await claude(P_BIB(head),{max:600}); const j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1)); const m=bibOf();
     ["authors","year","title","journal","vol","pages","doi"].forEach(k=>{ if(j[k]) m[k]=String(j[k]).trim(); }); saveMeta(); $("#ecMsg").textContent="已填入，請確認。"; syncExpCite(); }
-  catch(e){ $("#ecMsg").textContent=e&&e.code==="no_key"?"請先到設定貼上金鑰。":"讀取失敗，可以自己填。"; }
+  catch(e){ $("#ecMsg").textContent=e&&e.code==="no_key"?"需要 AI 金鑰，到設定可以看怎麼免費申請。":"讀取失敗，可以自己填。"; }
   b.disabled=false;
 };
 $("#ecCopy").onclick=()=>{ try{ navigator.clipboard.writeText(citeText_()).then(()=>toast("已複製，可以直接貼進報告"),()=>toast("無法複製，請手動選取。")); }catch(e){ toast("無法複製，請手動選取。"); } };
@@ -5455,7 +5472,7 @@ async function openFile(f){
   const ext=(f.name.split(".").pop()||"").toLowerCase();
   try{
     if(ext==="pdf") await openPdf(await f.arrayBuffer(),f.name);
-    else if(ext==="docx"){ if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    else if(ext==="docx"){ if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else if(ext==="txt"||ext==="md"){ const ps=textParas(await f.text()); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else toast("目前支援 PDF、Word（.docx）和純文字檔。");
   }catch(e){ hideLoading(); toast("開啟失敗："+((e&&e.message)||"檔案可能有密碼或已損壞")); }
