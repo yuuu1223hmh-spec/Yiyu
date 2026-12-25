@@ -51,25 +51,27 @@ function addLeaf(d,size,dy=-76){const k=size/250,lf=svg(d,80,50,`<g filter="url(
  A(L.g,11.3,1.2,{y:-40},'in');
  A(s,12,.01,{},'lin');
 }
-/* ── 3+4 iPad → word → paragraph ─────────────────────────────── 12–26.4 */
+/* the browser window Pip runs in */
+const WW=1240,WH=760,WB=56;
+function web(p,img,dark,st){const w=el(p,'abs web'+(dark?' dk':''),`<div class="wbar"><i></i><i></i><i></i><span>readwithpip.pages.dev</span></div>`,st);const c=el(w,'wscr',`<img src="img/${img}">`);return[w,c]}
+/* ── 3+4 browser → word → paragraph ─────────────────────────────── 12–26.4 */
 {const s=scene('s3',11.85,27.1,'cream');zTop(s,25);iris(s,11.85,960,560,.85);
- const K=3.35,fx=225,fy=413; // focus point in app css px
+ const K=3.095,fx=242.2,fy=441.6; // focus point in app css px
  const cam=el(s,'abs',null,{left:'960px',top:'540px',width:'0',height:'0',transformStyle:'preserve-3d'});cam._pre='perspective(2600px) ';
- const pad=el(cam,'abs ipad',null,{left:'-612px',top:'-432px'});const scr=el(pad,'');
- scr.innerHTML=`<img src="img/read.png">`;
- const px=(x,y)=>[x-(590),y-(410)]; // css px rel. to screen centre
+ const [pad,scr]=web(cam,'web_read.png',0,{left:-WW/2+'px',top:-WH/2-WB+'px'});
+ const px=(x,y)=>[x-WW/2,y-WH/2]; // css px rel. to screen centre
  const [cx,cy]=px(fx,fy);
- A(cam,11.95,1.5,{y:78,rx:0,ry:0,s:.9},'out5',{y:760,rx:34,ry:-16,s:.86});
- A(cam,13.5,.9,{ry:4,s:.915},'sine');
+ A(cam,11.95,1.5,{y:98,rx:0,ry:0,s:.96},'out5',{y:760,rx:34,ry:-16,s:.86});
+ A(cam,13.5,.9,{ry:4,s:.975},'sine');
  const tx=600-960-cx*K,ty=395-540-cy*K;
  A(cam,14.4,1.25,{s:K,x:tx,y:ty,ry:0},'io5');S(14.55,'whoosh',.9);
  A(cam,15.8,3.4,{x:tx-16,s:K*1.015},'sine');
  A(cam,19.2,1.1,{x:tx-10,y:ty+40,s:K},'io');A(cam,20.4,6,{y:ty+22,s:K*1.02},'sine');
  head(s,'打開 PDF，直接讀。',0,52,68,12.75,14.35,{w:1920,align:'center'});
  // highlights inside the page
- const wm=el(scr,'abs',null,{left:'86.5px',top:'374.6px',width:'50px',height:'16.2px',background:'rgba(246,210,62,.42)',boxShadow:'inset 0 -2.5px 0 var(--accent)',transformOrigin:'0 50%',mixBlendMode:'multiply'});
+ const wm=el(scr,'abs',null,{left:'92.5px',top:'400.2px',width:'53.5px',height:'17.4px',background:'rgba(246,210,62,.42)',boxShadow:'inset 0 -2.5px 0 var(--accent)',transformOrigin:'0 50%',mixBlendMode:'multiply'});
  A(wm,16.0,.28,{sx:1},'out',{sx:0});A(wm,19.3,.25,{o:0},'out');
- DOM.hl.forEach((r,i)=>{const h=el(scr,'abs',null,{left:r[0]-1+'px',top:r[1]-1.6+'px',width:r[2]+2+'px',height:r[3]+3.6+'px',background:'rgba(246,210,62,.40)',transformOrigin:'0 50%',mixBlendMode:'multiply'});A(h,19.85+i*.075,.32,{sx:1},'io',{sx:0})});
+ [[108.7,384.3,282],[93.3,401,297.4],[93.3,417.8,297.4],[93.3,434.5,297.4],[93.3,451.2,297.4],[93.3,468,297.4],[93.3,484.7,198.8]].map(q=>[...q,12.9]).forEach((r,i)=>{const h=el(scr,'abs',null,{left:r[0]-1+'px',top:r[1]-1.6+'px',width:r[2]+2+'px',height:r[3]+3.6+'px',background:'rgba(246,210,62,.40)',transformOrigin:'0 50%',mixBlendMode:'multiply'});A(h,19.85+i*.075,.32,{sx:1},'io',{sx:0})});
  S(19.85,'marker',.8,-.3);
  const fog=el(s,'abs',null,{top:'0',left:'0',width:'1920px',height:'1080px',background:'linear-gradient(180deg,rgba(251,247,239,0) 56%,rgba(251,247,239,.97) 74%,#FBF7EF)'});A(fog,14.7,.8,{o:1},'out',{o:0});
  const fogr=el(s,'abs',null,{left:'0',top:'0',width:'1920px',height:'1080px',background:'linear-gradient(90deg,rgba(251,247,239,0) 55%,rgba(251,247,239,.9) 72%)'});A(fogr,14.9,.7,{o:1},'out',{o:0});
@@ -225,7 +227,7 @@ function addLeaf(d,size,dy=-76){const k=size/250,lf=svg(d,80,50,`<g filter="url(
   [['Word','#27496D'],['PPT','#B8642A'],['PDF','#9B2F35'],['TXT','#3C6E4F']].forEach(([n,cl],i)=>{const d=svg(s,260,320,`<g filter="url(#boil)"><path d="M18 16 L176 14 L244 84 L242 304 L16 306 Z" fill="#FBF7EF" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M176 14 L178 84 L244 84" fill="#EADFCB" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M50 122 H150 M50 156 H206" stroke="${INK}" stroke-width="7" stroke-linecap="round" opacity=".35"/></g><text x="130" y="254" font-family="Newsreader" font-size="68" font-weight="600" text-anchor="middle" fill="${cl}">${n}</text>`,{left:1080+(i%2)*330+'px',top:170+((i/2)|0)*380+'px'});A(d,t+.08+i*.15,.45,{s:1,r:[-5,4,3,-4][i],o:1},'back',{s:.3,r:-30,o:0});S(t+.08+i*.15,'pop',.7,i%2?.5:.1)});}
  {const[s,t]=cut(3,'dark');S(t,'hit',.8);
   head(s,'深夜，\n也不刺眼。',120,370,112,t+.02,null,{st:.02,color:'#FFF2DA'});
-  const w=el(s,'abs',null,{left:'800px',top:'70px'});w._pre='perspective(2400px) ';const p=el(w,'ipad');el(p,'','<img src="img/dk_para.png">');A(w,t,1.5,{ry:-14,rx:5,x:0,s:1},'out5',{ry:-40,rx:12,x:420,s:.92});
+  const w=el(s,'abs',null,{left:'800px',top:'118px'});w._pre='perspective(2400px) ';web(w,'web_dark.png',1,{position:'relative'});A(w,t,1.5,{ry:-14,rx:5,x:0,s:1},'out5',{ry:-40,rx:12,x:420,s:.92});
   const moon=svg(s,150,150,`<g filter="url(#boil)"><path d="M96 16 C40 20 18 70 40 108 C62 142 116 140 134 104 C96 116 66 72 96 16 Z" fill="#F6D23E" stroke="#FFF2DA" stroke-width="6" stroke-linejoin="round"/></g>`,{left:'120px',top:'170px'});A(moon,t+.15,.6,{s:1,r:0,o:1},'back',{s:.2,r:-60,o:0});
   flip(s,69.35,.9);}
 }
@@ -236,14 +238,16 @@ function addLeaf(d,size,dy=-76){const k=size/250,lf=svg(d,80,50,`<g filter="url(
  const L=lockup(g,t,960,470,1.75);addLeaf(L.p,250,-62);A(bk,t-.3,.8,{y:0},'back',{y:560});
  A(L.pw,t+.45,.8,{y:0},'back',{y:330});L.pw.style.transformOrigin='125px 270px';S(t+.45,'pop',.8);S(t-.25,'land',.6);
  draw(L.l.querySelector('path'),t+.85,.4);draw(L.r.querySelector('path'),t+1.1,.4);S(t+.85,'brush',.6,-.4);S(t+1.1,'brush',.6,.4);
- // collapse into the app icon
- const T0=72.45;const card=el(s,'abs',null,{left:'0',top:'0',width:'1920px',height:'1080px',background:'radial-gradient(1400px 950px at 50% 42%,#FBF7EF,#F4EEE2 55%,#EADFCB)'});F(T0,T0+.75,p=>{const q=E.io5(p);const w=lerp(1920,340,q),h=lerp(1080,340,q),x=960-w/2,y=lerp(0,190,q),r=lerp(0,76,q);
-   card.style.visibility=p>0?'visible':'hidden';card.style.clipPath=`path(evenodd,"M0 0H1920V1080H0Z M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z")`});
- A(g,T0,.75,{s:.262,y:-110+0},'io5');S(T0,'whooshdown',.8);
- const ic=el(s,'abs',`<img src="img/icon.png" width="340" height="340" style="display:block;border-radius:76px;box-shadow:0 40px 90px rgba(80,25,25,.35),0 8px 20px rgba(80,25,25,.2)">`,{left:'790px',top:'190px'});A(ic,T0+.62,.2,{o:1},'out',{o:0});A(ic,T0+.75,.12,{s:1.07},'out');A(ic,T0+.87,.6,{s:1},'spring');S(T0+.75,'pop',1);S(T0+.75,'final',1);
- head(s,'Pip',0,556,150,T0+1.0,null,{w:1920,align:'center',font:'Newsreader',st:.09});
- head(s,'把讀不完的英文，讀完。',0,762,68,T0+1.55,null,{w:1920,align:'center',st:.05});
- sub(s,'畫面為功能示意，論文與譯文為虛構示範內容；AI 回答請對照原文確認。',0,984,25,T0+2.3,null,{w:1920,align:'center',color:'#85776a'});
+ // the whole scene shrinks into a browser window; the address follows
+ const T0=72.45,wx=560,wy=146,ww=800,wh=450;const card=el(s,'abs',null,{left:'0',top:'0',width:'1920px',height:'1080px',background:'radial-gradient(1400px 950px at 50% 42%,#FBF7EF,#F4EEE2 55%,#EADFCB)',zIndex:5});F(T0,T0+.75,p=>{const q=E.io5(p),w=lerp(1920,ww,q),h=lerp(1080,wh,q),x=lerp(0,wx,q),y=lerp(0,wy,q),r=lerp(0,16,q);
+   card.style.visibility=p>0?'visible':'hidden';card.style.clipPath=`path(evenodd,"M0 0H1920V1080H0Z M${x} ${y}H${x+w}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}Z")`});
+ A(g,T0,.75,{s:ww/1920,y:wy+470*ww/1920-470},'io5');S(T0,'whooshdown',.8);
+ const fr=el(s,'abs web',`<div class="wbar"><i></i><i></i><i></i><span>readwithpip.pages.dev</span></div>`,{left:wx+'px',top:wy-WB+'px',width:ww+'px',height:wh+WB+'px',background:'none',zIndex:6});A(fr,T0+.6,.35,{o:1},'out',{o:0});S(T0+.75,'pop',1);S(T0+.75,'final',1);
+ const tx=el(s,'abs',null,{left:'0',top:'0',width:'1920px',height:'1080px',zIndex:7});
+ head(tx,'把讀不完的英文，讀完。',0,642,66,T0+1.0,null,{w:1920,align:'center',st:.045});
+ head(tx,'readwithpip.pages.dev',0,752,108,T0+1.55,null,{w:1920,align:'center',font:'Newsreader',color:'#9B2F35',st:.025});
+ sub(tx,'打開瀏覽器就能用，不用安裝。',0,902,38,T0+2.15,null,{w:1920,align:'center',color:'#5c5047'});
+ sub(tx,'畫面為功能示意，論文與譯文為虛構示範內容；AI 回答請對照原文確認。',0,1000,24,T0+2.5,null,{w:1920,align:'center',color:'#85776a'});
  const blk=el(s,'abs',null,{width:'1920px',height:'1080px',background:'#F4EEE2',zIndex:50});A(blk,DUR-.7,.65,{o:1},'io',{o:0});
 }
 /* boil */

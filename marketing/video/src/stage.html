@@ -20,9 +20,12 @@
 .tapd{width:68px;height:68px;border-radius:50%;background:rgba(43,38,34,.38);border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #grain{position:absolute;inset:0;background:url(img/grain.png);z-index:90;pointer-events:none}
 .shade{position:absolute;inset:0;z-index:80;opacity:0;background:linear-gradient(90deg,rgba(30,20,12,.55),rgba(30,20,12,.12) 40%,rgba(30,20,12,.5))}
-.ipad{border-radius:44px;background:#15110f;padding:22px;box-shadow:0 60px 120px rgba(60,35,20,.35),0 14px 30px rgba(60,35,20,.2),inset 0 0 0 2px #3a332d}
-.ipad>div{position:relative;overflow:hidden;border-radius:24px;width:1180px;height:820px}
-.ipad img{display:block;width:1180px;height:820px}
+.web{width:1240px;border-radius:16px;background:#FBF7EF;overflow:hidden;box-shadow:0 60px 120px rgba(60,35,20,.32),0 14px 30px rgba(60,35,20,.18),0 0 0 2px #2B2622}
+.wbar{position:relative;height:56px;background:#EADFCB;border-bottom:2px solid #2B2622;display:flex;align-items:center;gap:10px;padding:0 22px}
+.wbar i{width:14px;height:14px;border-radius:50%;border:2px solid #2B2622;background:#9B2F35}.wbar i:nth-child(2){background:#F6D23E}.wbar i:nth-child(3){background:#5DB35E}
+.wbar span{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:440px;height:36px;border-radius:18px;background:#FBF7EF;text-align:center;font:500 21px/35px Newsreader,serif;color:#2B2622}
+.wscr{position:relative;overflow:hidden;width:1240px;height:760px}.wscr img{display:block;width:1240px;height:760px}
+.web.dk{background:#221C17;box-shadow:0 60px 120px rgba(0,0,0,.5),0 0 0 2px #8b7d6d}.dk .wbar{background:#3A3028;border-color:#8b7d6d}.dk .wbar span{background:#221C17;color:#FFF2DA}
 .sh{box-shadow:0 34px 80px rgba(60,35,20,.24),0 6px 16px rgba(60,35,20,.12)}
 </style><body><svg width="0" height="0" style="position:absolute"><filter id="boil" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
 <div id="stage"><div id="grain"></div></div>
