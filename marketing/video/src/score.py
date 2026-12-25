@@ -3,7 +3,7 @@ film.json = {sfx:[...], score:{dur, bars:[style per 2.4s bar], final, tr, quiet:
 import json,sys,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-J=json.load(open(sys.argv[1]));SC=J['score'];TR={'lofi':-3,'noir':1,'folk':-2,'garden':3,'uke':5,'chip':0,'bossa':-1,'pop4':2,'east':-2,'waltz':0}.get(SC.get('song'),0);SR=48000;DUR=SC['dur'];N=int(SR*(DUR+3));BAR=2.4;B=.6;rng=np.random.default_rng(11)
+J=json.load(open(sys.argv[1]));SC=J['score'];TR={'salon':2,'lofi':-3,'noir':1,'folk':-2,'garden':3,'uke':5,'chip':0,'bossa':-1,'pop4':2,'east':-2,'waltz':0}.get(SC.get('song'),0);SR=48000;DUR=SC['dur'];N=int(SR*(DUR+3));BAR=SC.get('bar',2.4);B=BAR/4;rng=np.random.default_rng(11)
 def tt(d):return np.arange(int(d*SR))/SR
 def filt(x,k,f,o=2):return sosfilt(butter(o,np.array(f)/(SR/2),k,output='sos'),x)
 def nz(d):return rng.standard_normal(int(d*SR))

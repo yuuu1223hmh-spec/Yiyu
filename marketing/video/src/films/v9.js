@@ -1,5 +1,5 @@
 // 09 把 Pip 放到手機主畫面 52.8s
-window.SCORE={song:'salon',dur:52.8,bars:['sparse','half','half','groove','groove','groove','hook','hook','groove','groove','hook','hook','sparse','box','groove','groove','hook','hook','hook','hook','box','sparse'],final:49.2,rise:[],quiet:[]};
+window.SCORE={song:'salon',dur:52.8,bar:1.8923076923,bars:['sparse', 'half', 'half', 'groove', 'groove', 'groove', 'groove', 'groove', 'hook', 'hook', 'hook', 'hook', 'groove', 'groove', 'sparse', 'box', 'groove', 'groove', 'hook', 'hook', 'hook', 'hook', 'hook', 'hook', 'box', 'box'],final:49.2,rise:[],quiet:[]};
 const SF="'Chiron Sung HK',serif",BL='#0A6CFF';
 const skel=(w,h=10,c='#DAD5CC')=>`<i style="display:inline-block;width:${w}px;height:${h}px;border-radius:${h/2}px;background:${c}"></i>`;
 const ICON=(z,r=.23)=>`<img src="img/hs_icon.png" style="width:${z}px;height:${z}px;border-radius:${z*r}px;display:block">`;

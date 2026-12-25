@@ -254,21 +254,20 @@ def waltz():
             for q in(1,2,4,5):P('perc',t+q*U,hat(.04),.8,.3)
     each(pr,f_)
 # ---------------------------------------------------------------- 9 salon: piano, strings and flute, light and elegant (nothing plucked)
-def salon():
+def salon():   # 127 bpm: skipping melody, low note on the beat, light chord off the beat
     pr=['D','A','Bm','F#m','G','D/F#','Em','A7']
-    M=[[(0,81,1.5),(1.5,78,.5),(2,81),(3,86)],[(0,85,1.5),(1.5,81,.5),(2,76,2)],[(0,78),(1,83),(2,86,1.5),(3.5,83,.5)],[(0,81,2),(2,78),(3,73)],[(0,79,1.5),(1.5,83,.5),(2,86),(3,83)],[(0,81,1.5),(1.5,78,.5),(2,74,2)],[(0,76),(1,79),(2,83,1.5),(3.5,81,.5)],[(0,81),(1,79,.5),(1.5,78,.5),(2,76,2)]]
-    lh=lambda m:piano(m,.95,.6)
+    M=[[(0,78,.5),(.5,81,.5),(1,86),(2,85,.5),(2.5,83,.5),(3,81)],[(0,76,.5),(.5,81,.5),(1,85),(2,83,.5),(2.5,81,.5),(3,76)],[(0,78,.5),(.5,83,.5),(1,86),(2,85,.5),(2.5,86,.5),(3,83)],[(0,81,1.5),(1.5,78,.5),(2,73),(3,78)],
+       [(0,79,.5),(.5,83,.5),(1,86),(2,88,.5),(2.5,86,.5),(3,83)],[(0,81,.5),(.5,78,.5),(1,74),(2,78,.5),(2.5,81,.5),(3,86)],[(0,83,.5),(.5,79,.5),(1,76),(2,79,.5),(2.5,83,.5),(3,88)],[(0,85,1.5),(1.5,83,.5),(2,81),(3,79,.5),(3.5,76,.5)]]
     def f_(b,t,ch,L,pv):
         r,v=C[ch];r+=12 if r<38 else 0
-        P('bass',t,sbass(r,1.5),1);P('bass',t+2*B,sbass(r+(7 if r<43 else -5),1.3),.7)
-        pat=[None,v[1],v[2],v[1],None,v[2],v[3],v[2]] if L>1 else [None,None,v[1],None,None,None,v[2],None]
-        for i,m in enumerate(pat):
-            if m:P('chord',t+i*B/2,lh(m),[1,.7,.9,.65][i%4],.25*(-1)**i)
-        P('pad',t,strings(v[:3],BAR+.8,.8),.5 if L<3 else .85)
-        if L>=2 or b%2==0:line('lead',t,M[b%8],lambda m,d:piano(m,max(1.3,d+.7),.85),p=-.1)
-        if L>=4:line('arp',t,[(q,m-12,d[0] if d else 1) for q,m,*d in M[b%8]],flute,p=.3)
+        P('bass',t,sbass(r,.7),1);P('bass',t+2*B,sbass(r+(7 if r<43 else -5),.6),.75)
+        for q,g in(((.5,.7),(1,1),(2.5,.7),(3,.95)) if L>1 else ((1,1),(3,.8))):
+            for k,m in enumerate(v[1:4]):P('chord',t+q*B+k*.004,piano(m,.42,.6),g*.7,(k-1)*.3)
+        P('pad',t,strings(v[:3],BAR+.6,.5),.4 if L<3 else .8)
+        if L>=2 or b%2==0:line('lead',t,M[b%8],lambda m,d:piano(m,max(.75,d+.35),.9),p=-.1)
+        if L>=4:line('arp',t,[(0,M[b%8][0][1]-12,2),(2,v[2],2)],flute,p=.3)
         if L>=3:
-            for q in(1,3):P('perc',t+q*B,hat(.03),.7,.3)
+            for q in(.5,1.5,2.5,3.5):P('perc',t+q*B,hat(.03),.7,.3)
     each(pr,f_)
 SONGS={'salon':(salon,{'lead':-20,'chord':-25,'arp':-29,'bass':-28,'pad':-29,'perc':-44}),'lofi':(lofi,{'arp':-24,'drum':-34}),'noir':(noir,{'perc':-37,'bass':-24,'chord':-24}),'folk':(folk,{'chord':-19}),'garden':(garden,{'chord':-18,'pad':-28,'bass':-31}),'uke':(uke,{'chord':-20,'drum':-31}),'chip':(chip,{'arp':-26,'lead':-22}),'bossa':(bossa,{'chord':-20,'drum':-34,'perc':-38}),'pop4':(pop4,{'arp':-24}),'east':(east,{'chord':-20,'arp':-27,'drum':-29}),'waltz':(waltz,{'kick':-36,'bass':-28,'perc':-35})}
 LEVEL={'lead':-21,'chord':-21,'arp':-25,'bass':-26,'kick':-30,'drum':-32,'perc':-36,'pad':-31};LEVEL_R={'lead':.8,'chord':.4,'arp':.7,'pad':.5,'drum':.18,'perc':.1}
