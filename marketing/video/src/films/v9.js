@@ -1,5 +1,5 @@
 // 09 把 Pip 放到手機主畫面 52.8s
-window.SCORE={song:'garden',dur:52.8,bars:['night','night','sparse','sparse','arp','arp','arp','arp','arpk','arpk','arp','arpk','break','sparse','arp','arp','arp','arpk','arpk','arpk','break','break'],final:49.2,rise:[],quiet:[]};
+window.SCORE={song:'salon',dur:52.8,bars:['sparse','half','half','groove','groove','groove','hook','hook','groove','groove','hook','hook','sparse','box','groove','groove','hook','hook','hook','hook','box','sparse'],final:49.2,rise:[],quiet:[]};
 const SF="'Chiron Sung HK',serif",BL='#0A6CFF';
 const skel=(w,h=10,c='#DAD5CC')=>`<i style="display:inline-block;width:${w}px;height:${h}px;border-radius:${h/2}px;background:${c}"></i>`;
 const ICON=(z,r=.23)=>`<img src="img/hs_icon.png" style="width:${z}px;height:${z}px;border-radius:${z*r}px;display:block">`;
@@ -69,4 +69,4 @@ const chip=(s,txt,x)=>el(s,'abs',txt,{left:x+'px',top:'130px',fontSize:'38px',fo
  const dm=P.lay('',{background:'rgba(20,14,10,.45)',zIndex:33});A(dm,45,.3,{o:1},'out',{o:0});const dl=el(P.scr,'abs',`<div style="font:600 20px ${SF};color:#1E1A17">安裝應用程式</div><div style="display:flex;gap:14px;align-items:center;margin:18px 0 20px">${ICON(52)}<div style="font:500 18px/1.4 ${SF};color:#1E1A17">Pip<br><span style="font-size:14px;color:#7A6E62;font-weight:400">readwithpip.pages.dev</span></div></div><div style="display:flex;justify-content:flex-end;gap:26px;font:600 18px/40px ${SF};color:${BL}"><span>取消</span><span>安裝</span></div>`,{left:'36px',top:'190px',width:'321px',padding:'24px 26px 18px',borderRadius:'26px',background:'#FBFAF7',zIndex:34});A(dl,45,.4,{s:1,o:1},'back',{s:.8,o:0});S(45,'pop',.5);P.box(276,324,72,46,45.7,46.9,14);P.tap(312,347,46.6);
  A(s,47.0,.01,{},'lin');flip(s,47.0,.8);}
 {const s=endcard(46.9,52.8,'下次讀論文，\n點一下就開。',{z:12});[...s.querySelectorAll('.sub')].at(-1).innerHTML='手機畫面為示意，<br>選項名稱可能因系統版本略有不同。';const u=el(s,'abs en','readwithpip.pages.dev',{left:'190px',top:'1500px',width:'700px',textAlign:'center',fontSize:'56px',fontWeight:600,color:INK,background:'#F6D23E',borderRadius:'14px',padding:'18px 0'});A(u,49.4,.6,{y:0,o:1},'back',{y:60,o:0});}
-SFX.forEach(q=>q[2]*=.55); // 音效放輕，配合柔和的音樂
+SFX.forEach(q=>q[2]*=.55); // 音效放輕，讓音樂在前面

@@ -253,17 +253,34 @@ def waltz():
         elif L>=3:
             for q in(1,2,4,5):P('perc',t+q*U,hat(.04),.8,.3)
     each(pr,f_)
-SONGS={'lofi':(lofi,{'arp':-24,'drum':-34}),'noir':(noir,{'perc':-37,'bass':-24,'chord':-24}),'folk':(folk,{'chord':-19}),'garden':(garden,{'chord':-18,'pad':-28,'bass':-31}),'uke':(uke,{'chord':-20,'drum':-31}),'chip':(chip,{'arp':-26,'lead':-22}),'bossa':(bossa,{'chord':-20,'drum':-34,'perc':-38}),'pop4':(pop4,{'arp':-24}),'east':(east,{'chord':-20,'arp':-27,'drum':-29}),'waltz':(waltz,{'kick':-36,'bass':-28,'perc':-35})}
+# ---------------------------------------------------------------- 9 salon: pizzicato & piano, light and elegant
+def salon():
+    pr=['D','A','Bm','F#m','G','D/F#','Em','A7']
+    M=[[(0,81,1.5),(1.5,78,.5),(2,81),(3,86)],[(0,85,1.5),(1.5,81,.5),(2,76,2)],[(0,78),(1,83),(2,86,1.5),(3.5,83,.5)],[(0,81,2),(2,78),(3,73)],[(0,79,1.5),(1.5,83,.5),(2,86),(3,83)],[(0,81,1.5),(1.5,78,.5),(2,74,2)],[(0,76),(1,79),(2,83,1.5),(3.5,81,.5)],[(0,81),(1,79,.5),(1.5,78,.5),(2,76,2)]]
+    pz=lambda m,d=.42:ks(m,d,2300,.018)
+    def f_(b,t,ch,L,pv):
+        r,v=C[ch];r+=12 if r<38 else 0
+        P('bass',t,pz(r,.7),1);P('bass',t+2*B,pz(r+(7 if r<43 else -5),.7),.75)
+        pat=[None,v[1],v[2],v[1],None,v[2],v[3],v[2]] if L>1 else [None,None,v[1],None,None,None,v[2],None]
+        for i,m in enumerate(pat):
+            if m:P('chord',t+i*B/2,pz(m+12),[1,.75,.95,.7][i%4],.45*(-1)**i)
+        P('pad',t,strings(v[:3],BAR+.8,.8),.5 if L<3 else .85)
+        if L>=2 or b%2==0:line('lead',t,M[b%8],lambda m,d:piano(m,max(1.3,d+.7),.85),p=-.1)
+        if L>=4:line('arp',t,[(q,m-12,d[0] if d else 1) for q,m,*d in M[b%8]],flute,p=.3)
+        if L>=3:
+            for q in(1,3):P('perc',t+q*B,hat(.03),.7,.3)
+    each(pr,f_)
+SONGS={'salon':(salon,{'lead':-20.5,'chord':-22,'arp':-29,'bass':-27,'pad':-31,'perc':-42}),'lofi':(lofi,{'arp':-24,'drum':-34}),'noir':(noir,{'perc':-37,'bass':-24,'chord':-24}),'folk':(folk,{'chord':-19}),'garden':(garden,{'chord':-18,'pad':-28,'bass':-31}),'uke':(uke,{'chord':-20,'drum':-31}),'chip':(chip,{'arp':-26,'lead':-22}),'bossa':(bossa,{'chord':-20,'drum':-34,'perc':-38}),'pop4':(pop4,{'arp':-24}),'east':(east,{'chord':-20,'arp':-27,'drum':-29}),'waltz':(waltz,{'kick':-36,'bass':-28,'perc':-35})}
 LEVEL={'lead':-21,'chord':-21,'arp':-25,'bass':-26,'kick':-30,'drum':-32,'perc':-36,'pad':-31};LEVEL_R={'lead':.8,'chord':.4,'arp':.7,'pad':.5,'drum':.18,'perc':.1}
 fn,ov=SONGS[SC['song']];fn()
-END={'lofi':lambda m:ep(m,4.5,1),'noir':lambda m:vib(m,4.5),'folk':lambda m:ks(m,4.5,4200,.4),'garden':lambda m:ks(m,4.8,5200,.5),'uke':lambda m:ks(m+12 if m<60 else m,2.5,6500,.15),'chip':lambda m:bell(m,2.6),'bossa':lambda m:ks(m,4,2100,.3),'pop4':lambda m:ep(m,4.5,1.2),'east':lambda m:ks(m,4.8,7500,.4),'waltz':lambda m:bell(m+12,4)}[SC['song']]
+END={'salon':lambda m:piano(m,4.5,.7)*.22,'lofi':lambda m:ep(m,4.5,1),'noir':lambda m:vib(m,4.5),'folk':lambda m:ks(m,4.5,4200,.4),'garden':lambda m:ks(m,4.8,5200,.5),'uke':lambda m:ks(m+12 if m<60 else m,2.5,6500,.15),'chip':lambda m:bell(m,2.6),'bossa':lambda m:ks(m,4,2100,.3),'pop4':lambda m:ep(m,4.5,1.2),'east':lambda m:ks(m,4.8,7500,.4),'waltz':lambda m:bell(m+12,4)}[SC['song']]
 tf=SC['final']
 for s in STEM.values(): # everything lands together: earlier notes let go at the last chord
     i=int(tf*SR);w=int(.25*SR);s[i:i+w]*=np.linspace(1,0,w)[:,None];s[i+w:]=0
 CHD=[50,57,62,66,69,74] if SC['song']!='east' else [50,57,62,64,69,74,76,81]
-sp_={'chip':.07,'garden':.09,'east':.08,'waltz':.1}.get(SC['song'],.03)
+sp_={'salon':.1,'chip':.07,'garden':.09,'east':.08,'waltz':.1}.get(SC['song'],.03)
 for j,m in enumerate(CHD):P('chord',tf+j*sp_,END(m),.9,(j-3)*.15)
-P('bass',tf,sbass(38,3.2),1);P('pad',tf,strings([57,62,66] if SC['song']!='east' else [57,62,69],4.4),.9)
+P('bass',tf,sbass(38,3.2),.35 if SC['song']=='salon' else 1);P('pad',tf,strings([57,62,66] if SC['song']!='east' else [57,62,69],4.4),.9)
 def rmsw(x,w):
     c=np.cumsum(np.pad((x**2).mean(1),(w,0)));return np.sqrt(np.maximum(c[w:]-c[:-w],0)/w)
 def lvl(x): # loud-passage level of a stem
