@@ -25,7 +25,7 @@
 
 ## 測試
 - `node _test/check.js`：快速檢查，約 1 秒。改網站檔案後會自動跑。
-- `node _test/run.js`：完整測試 28 組，約 1 分鐘。只跑幾組：`node _test/run.js sync note`。
+- `node _test/run.js`：完整測試 33 組，約 1 分鐘。只跑幾組：`node _test/run.js sync note`。
 - `node _test/look.js`：手機和電腦截圖，並量開啟速度，約半分鐘。加上 `live` 是看正式網站。
 - 測試用的是模擬雲端。真實 Google 帳號、iPhone Safari 和 AI 翻譯品質測不到，回報時要說清楚。
 - 修 bug 時，先寫出會失敗的測試，再修程式。測試失敗要查原因，不要直接重跑到過。
