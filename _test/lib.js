@@ -18,6 +18,7 @@ exports.mark=async(p,i)=>{await exports.pop(p,i);await p.locator('#pop [data-a=m
 exports.unmark=async(p,i)=>{await exports.pop(p,i);await p.locator('#pop [data-a=mk]').click();await p.locator('#pop [data-a=mkc][data-c=""]').first().click();await p.waitForTimeout(150);await p.keyboard.press('Escape')};
 exports.note=async(p,i,t)=>{await exports.pop(p,i);await p.locator('#pop [data-a=note]').click();await p.fill('#noteIn',t);await p.locator('#pop [data-a=notesave]').click();await p.waitForTimeout(150);await p.keyboard.press('Escape')};
 exports.type=async(p,h)=>{await p.evaluate(h=>{const n=document.querySelector('#nText');n.innerHTML=h;n.dispatchEvent(new Event('input'))},h);await p.waitForTimeout(900)};
-exports.sync=async p=>{const t=await p.evaluate(()=>{const t=localStorage.getItem('yidu:lastsync');document.querySelector('#gSync').click();return t});await p.waitForFunction(t=>localStorage.getItem('yidu:lastsync')!==t,t);await p.waitForTimeout(200)};
+// 前一次同步還沒結束時，網站會略過這一下，所以等它結束再按
+exports.sync=async p=>{const h=await p.waitForFunction(()=>{if(/同步中/.test(document.querySelector('#syncStatus').textContent))return null;const t=localStorage.getItem('yidu:lastsync');document.querySelector('#gSync').click();return{t}},null,{polling:50});const {t}=await h.jsonValue();await p.waitForFunction(t=>localStorage.getItem('yidu:lastsync')!==t,t);await p.waitForTimeout(200)};
 exports.meta=p=>p.evaluate(()=>{const m=__pip.doc.meta;return{hl:Object.keys(m.hl).map(Number),notes:m.notes,bm:m.bm}});
 exports.toast=p=>p.evaluate(()=>{const t=document.querySelector('#toast');return t.hidden?null:t.textContent});

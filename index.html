@@ -1789,12 +1789,17 @@ const saveDict=()=>{ store.set("yidu:dict",JSON.stringify(dict)); $("#dictCount"
 $("#dictCount").textContent=Object.keys(dict).length;
 
 /* ================= Recent documents (IndexedDB) ================= */
+/* 同一個瀏覽器開了好幾個 Pip 分頁時，筆記一存好就通知其他分頁 */
+let NCH=null; try{ NCH=new BroadcastChannel("pip-notes"); NCH.onmessage=e=>{ if(e.data) pullNote(e.data); }; }catch(e){}
+const tellNote=k=>{ try{ NCH&&NCH.postMessage(k); }catch(e){} };
 const DB={
   _db:null,
   open(){ if(this._db) return this._db; this._db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("yidu",2); r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains("docs")) db.createObjectStore("docs",{keyPath:"id"}); if(!db.objectStoreNames.contains("notes")) db.createObjectStore("notes",{keyPath:"key"}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); return this._db; },
   async run(mode,fn,st){ st=st||"docs"; const db=await this.open(); if(mode==="readwrite"&&stale()) throw new Error("stale"); return new Promise((res,rej)=>{ const t=db.transaction(st,mode), s=t.objectStore(st); const req=fn(s); t.oncomplete=()=>res(req&&req.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
   nget(k){ return this.run("readonly",s=>s.get(k),"notes"); },
-  nput(n){ return this.run("readwrite",s=>s.put(n),"notes"); },
+  nput(n){ return this.run("readwrite",s=>s.put(n),"notes").then(r=>{ tellNote(n.key); return r; }); },
+  /* 讀最新的一版、改、存回，中間不會被別的分頁或打字插隊；fn 回傳 null 就不存 */
+  nmod(k,fn){ let out=null; return this.run("readwrite",s=>{ const q=s.get(k); q.onsuccess=()=>{ out=fn(q.result)||null; if(out) s.put(out); }; return null; },"notes").then(()=>{ if(out) tellNote(k); return out; }); },
   nall(){ return this.run("readonly",s=>s.getAll(),"notes"); },
   put(r){ return this.run("readwrite",s=>s.put(r)); },
   get(id){ return this.run("readonly",s=>s.get(id)); },
@@ -2410,14 +2415,39 @@ document.addEventListener("keydown",e=>{
   else if(RV.flip&&/^[123]$/.test(e.key)) gradeRv(+e.key-1);
 });
 $("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}); b.dataset.keys.split(",").forEach(k=>{ delete dict[k]; wd[k]=Date.now(); }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords(); });
-function save(){ if(!doc) return true; store.set(doc.key, JSON.stringify(doc.paras.map(p=>p.zh||""))); return saveMeta(); }
+function save(){ if(!doc) return true;
+  const raw=store.get(doc.key); if(raw&&raw!==doc.zhRaw&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(raw);   // 別的分頁剛翻好的段落也留著
+  doc.zhRaw=JSON.stringify(doc.paras.map(p=>p.zh||"")); store.set(doc.key,doc.zhRaw); return saveMeta(); }
+function fillZh(raw){ let a=null; try{ a=JSON.parse(raw); }catch(e){} if(Array.isArray(a)) a.forEach((z,i)=>{ const p=doc.paras[i]; if(z&&p&&!p.zh){ p.zh=z; if(doc.dual) updDz(i); } }); }
+/* 文件用「一開始的名字」來認，改名後重點和筆記才接得上。清單裡的編號（rid）一直留著原名 */
+function docBase(rid,name,src){ if(src) return src; const m=/^pdf:([\s\S]+):\d+$/.exec(rid||"")||/^text:([\s\S]+)$/.exec(rid||""); return m?m[1]:name; }
+/* v48 以前改過名的文件，新名字底下另有一批重點和筆記：接回同一份。舊的那批不刪，還沒更新的裝置才讀得到 */
+async function adoptRenamed(d){
+  if(!d.rid||d.src) return; let r=null; try{ r=await DB.get(d.rid); }catch(e){}
+  const c=getJSON("yidu:cloud",[]).find(x=>x.id===d.rid), n=d.paras.length, prev=r&&r.key||"", keys=new Set([d.name,r&&r.name,c&&c.name].filter(Boolean).map(x=>"yidu:doc:"+x+":"+n)); if(prev.endsWith(":"+n)) keys.add(prev); keys.delete(d.key);
+  let all=null, moved=0;
+  for(const k of keys){
+    let nt=null; try{ nt=await DB.nget(k); }catch(e){ continue; } const raw=store.get("yidu:meta:"+k), zh=store.get(k); if(!raw&&!zh&&!nt) continue;
+    const mark="yidu:mig:"+k+">"+d.key, m=normMeta(getJSON("yidu:meta:"+k,{})), ver=(m.t||0)+"|"+(nt&&nt.t||0)+"|"+(zh||"").length; if(store.get(mark)===ver) continue;
+    if(k!==prev){ // 別份文件本來就叫這個名字：那是它的筆記，不要拿
+      if(!all) all=(await DB.all().catch(()=>[])).map(x=>({id:x.id,name:x.name,src:x.src,key:x.key})).concat(getJSON("yidu:cloud",[]));
+      if(all.some(x=>x.id!==d.rid&&(x.key===k||"yidu:doc:"+docBase(x.id,x.name,x.src)+":"+n===k))) continue; }
+    const x=normMeta(mergeMeta(d.meta,m)); if(JSON.stringify(metaItems(x))!==JSON.stringify(metaItems(d.meta))) moved++; if(x.lang===d.meta.lang||!d.paras.some(p=>p.zh)) (getJSON(k,[])||[]).forEach((z,i)=>{ if(z&&d.paras[i]&&!d.paras[i].zh){ d.paras[i].zh=z; moved++; } });
+    d.meta=x; snapMeta(d);
+    if(nt) try{ await DB.nmod(d.key,cur=>{ if(!cur){ moved++; return Object.assign({},nt,{key:d.key}); } const y=mergeNote(cur,nt); if(sameNote(y,cur)) return null; moved++; y.key=d.key; y.name=d.name; return y; }); }catch(e){ continue; }
+    if(doc===d) save(); store.set(mark,ver);
+  }
+  if(moved&&doc===d){ applyLang(); applyMarks(); if(d.dual) d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件改名前後的重點和筆記接在一起"); }
+}
 const normT=t=>String(t||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,"");
 /* 文件的段落切法改變時（例如 PDF 解析改進），用段落內容把舊的翻譯、螢光筆、段落筆記和手寫筆記接回來 */
 async function migrateKey(d){
+  try{ if(d&&d.key) await adoptRenamed(d); }catch(e){}
   try{
     if(!d||!d.key||store.get("yidu:mig:"+d.key)) return;
     const pre=d.key.replace(/:\d+$/,"")+":", olds=[];
     for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k!==d.key&&k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))) olds.push(k); }
+    try{ const r=d.rid&&await DB.get(d.rid); if(r&&r.key&&r.key!==d.key&&!olds.includes(r.key)&&!r.key.endsWith(":"+d.paras.length)) olds.push(r.key); }catch(e){}   // 改過名、段落切法也變過的
     if(!olds.length){ store.set("yidu:mig:"+d.key,"1"); return; }
     const T={}; (await DB.all()).forEach(r=>{ if(!r||!r.key) return; const tx=Array.isArray(r.texts)?r.texts:Array.isArray(r.paras)?r.paras.map(p=>typeof p==="string"?p:(p&&p.t)||""):null; if(tx) T[r.key]=tx; });
     const idx={}; d.paras.forEach((p,i)=>{ const k=normT(p.t); if(k&&idx[k]==null) idx[k]=i; });
@@ -2437,7 +2467,17 @@ async function migrateKey(d){
   }catch(e){}
 }
 function normMeta(m){ m=m||{}; m.bm=Array.isArray(m.bm)?m.bm:[]; m.hl=m.hl&&typeof m.hl==="object"?m.hl:{}; m.notes=m.notes&&typeof m.notes==="object"?m.notes:{}; return m; }
-function loadMeta(){ doc.meta=normMeta(getJSON("yidu:meta:"+doc.key,{})); snapMeta(doc); }
+function loadMeta(){ doc.metaRaw=store.get("yidu:meta:"+doc.key); doc.meta=normMeta(getJSON("yidu:meta:"+doc.key,{})); snapMeta(doc); }
+/* 別的分頁改過同一份文件的重點：先合併再存，不整份蓋掉 */
+function pullMeta(){
+  const raw=store.get("yidu:meta:"+doc.key); if(!raw||raw===doc.metaRaw) return; let o=null; try{ o=JSON.parse(raw); }catch(e){} if(!o) return;
+  const was=JSON.stringify(metaItems(doc.meta)), d=doc; doc.meta=normMeta(mergeMeta(doc.meta,o)); snapMeta(doc); doc.metaRaw=raw;
+  if(JSON.stringify(metaItems(doc.meta))!==was) setTimeout(()=>{ if(doc===d) applyMarks(); });
+}
+addEventListener("storage",e=>{ if(LOCK||!e.newValue) return;
+  if(e.key==="yidu:dict"){ const o=getJSON("yidu:dict",null); if(o){ dict=o; $("#dictCount").textContent=Object.keys(dict).length; if(view==="dict") renderWords(); } return; }
+  if(e.key==="yidu:srs"){ srs=getJSON("yidu:srs",srs); return; }
+  if(!doc) return; if(e.key==="yidu:meta:"+doc.key) pullMeta(); else if(e.key===doc.key&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(e.newValue); });
 /* 每個重點、段落筆記、書籤各記自己的修改時間（mt），閱讀位置另外記（pt），同步時才能逐項合併。
    mt 的鍵：h:段＝重點、n:段＝段落筆記、b:段＝書籤、lang＝語言、bib＝文件資訊；刪除也會留下時間。 */
 function metaItems(m){ const o={}; for(const [k,v] of Object.entries(m.hl||{})) o["h:"+k]=v; for(const [k,v] of Object.entries(m.notes||{})) o["n:"+k]=v; for(const i of m.bm||[]) o["b:"+i]=1;
@@ -2467,7 +2507,7 @@ function mergeMeta(a,b){
   out.t=Math.max(a.t||0,b.t||0); if(!out.t) delete out.t;
   return out;
 }
-function saveMeta(){ if(!doc) return true; stampMeta(doc); store.set("yidu:meta:"+doc.key,JSON.stringify(doc.meta)); if(!store.get(doc.key)) store.set(doc.key,"[]"); syncSoon(); return !PEND.has(doc.key)&&!PEND.has("yidu:meta:"+doc.key); }
+function saveMeta(){ if(!doc) return true; stampMeta(doc); pullMeta(); doc.metaRaw=JSON.stringify(doc.meta); store.set("yidu:meta:"+doc.key,doc.metaRaw); if(!store.get(doc.key)) store.set(doc.key,"[]"); syncSoon(); return !PEND.has(doc.key)&&!PEND.has("yidu:meta:"+doc.key); }
 let posT=null;
 function savePos(){
   if(!doc||!reading()||doc.dual) return; clearTimeout(posT);
@@ -2482,7 +2522,7 @@ function restorePos(){
     if(ps.p&&d.pages&&d.pages[ps.p-1]&&ps.p>1){ gotoPage(ps.p,true); toast("已跳到上次讀到的第 "+ps.p+" 頁"); }
     else if(ps.f&&ps.f>0.02){ viewer.scrollTop=ps.f*viewer.scrollHeight; toast("已跳到上次讀到的位置"); } });
 }
-function restore(){ try{ const s=JSON.parse(store.get(doc.key)||"null"); if(Array.isArray(s)) s.forEach((z,i)=>{ if(doc.paras[i]&&z) doc.paras[i].zh=z; }); }catch(e){} }
+function restore(){ doc.zhRaw=store.get(doc.key); try{ const s=JSON.parse(doc.zhRaw||"null"); if(Array.isArray(s)) s.forEach((z,i)=>{ if(doc.paras[i]&&z) doc.paras[i].zh=z; }); }catch(e){} }
 function resetUI(){ $("#ocrBar").hidden=true; closePop(); hideSel(); sumCtl&&sumCtl.abort(); fullCtl&&fullCtl.abort(); fullState.msg=""; $("#sumOut").innerHTML=""; $("#sumGo").textContent="產生摘要"; $("#citeOut").innerHTML=""; $("#citeCopy").hidden=true; $("#drawer").hidden=true; articleEl.classList.remove("dual"); }
 function showLoading(t){ const l=$("#loading"); l.textContent=t; l.hidden=false; }
 function hideLoading(){ $("#loading").hidden=true; }
@@ -2708,7 +2748,7 @@ async function openPdf(buf,name,meta){
   all=all.filter(p=>big(p)||(!hdr2(p)&&!(exact[p.t]>=3&&(p.items.every(i=>i.edge||i.hf)||p.t.replace(/\s/g,"").length<=6))&&!(rep(norm(p.t))&&(p.items.every(i=>i.edge)||count[norm(p.t)]>=pdf.numPages*0.3))&&!/^[\d\s\-–—]{1,9}$/.test(p.t)&&p.t.length>1));
   const paras=all.map((p,i)=>{ p.items.forEach(it=>it.para=i); return {t:stripFnNum(fixCJK(p.t)),zh:"",busy:false}; });
   const rid=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength));
-  doc={type:"pdf",name,src:meta.src||"",rid,key:"yidu:doc:"+(meta.src||name)+":"+paras.length,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
+  doc={type:"pdf",name,src:meta.src||"",rid,key:"yidu:doc:"+docBase(rid,name,meta.src)+":"+paras.length,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
   doc.col=scanCols(pages); doc.head=!!(doc.col&&doc.col.two&&pages[0].span&&PV.col!==false&&PV.fit==="width"); restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("pdf");
   buildPages(); hideLoading(); viewer.scrollTop=0; if(colOn()) viewer.scrollLeft=colLeft(pages[0],0); showColHint();
   doc.sub=pdf.numPages+" 頁"+(doc.zh?" · 中文文件":""); setTitle(name, doc.sub); updatePageNum(); restorePos();
@@ -3051,7 +3091,7 @@ function openText(name,ps,meta){
   meta=meta||{};
   ++gen; resetUI(); io&&io.disconnect();
   const rid=meta.id||((meta.src?"url:":"text:")+(meta.src||name));
-  doc={type:"text",name,src:meta.src||"",rid,key:"yidu:doc:"+(meta.src||name)+":"+ps.length,paras:ps.map(p=>({t:p.t,h:!!p.h,zh:"",busy:false})),pages:[]};
+  doc={type:"text",name,src:meta.src||"",rid,key:"yidu:doc:"+docBase(rid,name,meta.src)+":"+ps.length,paras:ps.map(p=>({t:p.t,h:!!p.h,zh:"",busy:false})),pages:[]};
   restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("text"); pagesEl.replaceChildren();
   $("#zoomVal").textContent=Math.round(zoom*100)+"%"; renderArticle();
   hideLoading(); viewer.scrollTop=0;
@@ -4255,27 +4295,32 @@ async function applyMerged(M){
   if(view==="home") renderRecent(); if(view==="dict") renderWords(); if(view==="lib") renderLib();
 }
 let syncing=false, syncT=null, syncQuiet=false, syncAcct=null;
-function syncSoon(){ if(!store.get("yidu:gsigned")) return; store.set("yidu:dirty","1"); clearTimeout(syncT); syncT=setTimeout(()=>{ if(gValid()) syncNow(true); else renderSync(); },6000); }
+function syncSoon(){ if(!store.get("yidu:gsigned")) return; store.set("yidu:dirty",Date.now()+"-"+Math.random().toString(36).slice(2,8)); syncLater(6000); }   // 每次修改都換一個記號，才看得出同步途中又改過
+function syncLater(ms){ clearTimeout(syncT); syncT=setTimeout(()=>{ if(gValid()) syncNow(true); else renderSync(); },ms); }
 async function syncNow(quiet){
   if(syncing) return;
   if(!gValid()) await gRefresh();
   if(!gValid()){ renderSync(); if(!quiet){ toast("請先連線 Google。"); openDrawer("set"); } return; }
   if(!(await acctOK(quiet))||syncing||!acctSame()) return;
-  syncing=true; syncQuiet=!!quiet; syncAcct=G.acct; renderSync();
+  syncing=true; syncQuiet=!!quiet; syncAcct=G.acct; renderSync(); let again=0;
   try{
+    await flushNote();
     const f=await driveFind("pip-sync.json");
     const remote=f?await (await driveGet(f.id)).json():null; if(!acctSame()&&!(await acctOK(quiet))||syncAcct!==G.acct) throw {code:"gacct"};
+    const mark=store.get("yidu:dirty");
     const merged=mergeSync(await collectLocal(),remote);
     await applyMerged(merged);
-    await syncNotes(merged);
+    const nr=await syncNotes(merged);
     await driveUpload("pip-sync.json",new Blob([JSON.stringify(merged)],{type:"application/json"}),f&&f.id);
     try{ await syncKeys(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; }
-    store.set("yidu:lastsync",String(Date.now())); store.del("yidu:dirty"); if(!quiet) toast("已同步");
+    // 有筆記沒同步到，或途中又有修改，就留著「未同步」的記號，等一下再同步一次
+    if(nr.fail||nr.wait||store.get("yidu:dirty")!==mark){ again=nr.fail?60000:6000; if(!store.get("yidu:dirty")) store.set("yidu:dirty","1"); } else store.del("yidu:dirty");
+    if(!nr.fail) store.set("yidu:lastsync",String(Date.now())); if(!quiet) toast(nr.fail?"有 "+nr.fail+" 本筆記這次沒同步到，內容還在這台裝置，稍後會再試。":"已同步");
   }catch(e){
     if(e&&e.code==="gauth"){ if(!quiet) toast("Google 連線過期了，請重新連線。"); }
     else if(e&&e.code==="gacct"){}
     else if(!quiet) toast("同步失敗："+((e&&e.message)||(e&&e.status)||"請稍後再試"));
-  }finally{ syncing=false; syncQuiet=false; syncAcct=null; renderSync(); }
+  }finally{ syncing=false; syncQuiet=false; syncAcct=null; renderSync(); if(again) syncLater(again); }
 }
 async function syncKeys(){
   const f=await driveFind("pip-keys.json");
@@ -4302,7 +4347,7 @@ function renderSync(){
   $("#meName").textContent=signed?(pf&&pf.name||"已登入 Google"):"尚未登入";
   $("#meEmail").textContent=signed&&pf&&pf.email?pf.email:"";
   $("#meEmail").hidden=!$("#meEmail").textContent;
-  $("#meSync").textContent=syncing?"同步中…":!signed?"登入後，生字本、翻譯、筆記、資料夾和閱讀進度會存到你自己的 Google 雲端硬碟。":ok?(last?"已同步 · "+fmtT(last):"已連線"):(store.get("yidu:dirty")?"有變更還沒同步。":"")+"Google 登入每小時會到期，按「重新連線」就會接著同步，資料都先存在這台裝置上";
+  $("#meSync").textContent=syncing?"同步中…":!signed?"登入後，生字本、翻譯、筆記、資料夾和閱讀進度會存到你自己的 Google 雲端硬碟。":ok?(store.get("yidu:dirty")?"有變更還沒同步，等一下會自動同步。":last?"已同步 · "+fmtT(last):"已連線"):(store.get("yidu:dirty")?"有變更還沒同步。":"")+"Google 登入每小時會到期，按「重新連線」就會接著同步，資料都先存在這台裝置上";
   const av=$("#meAvatar"); if(signed&&pf&&pf.picture){ if(av.getAttribute("src")!==pf.picture) av.src=pf.picture; av.hidden=false; $("#mePip").style.display="none"; } else { av.hidden=true; $("#mePip").style.display=""; }
   $("#meIn").textContent=signed?"重新連線":"用 Google 登入"; $("#meIn").hidden=signed&&ok; $("#meSyncBtn").hidden=!ok;
 }
@@ -4347,6 +4392,7 @@ async function eraseAll(next){
   location.reload();
 }
 $("#gOut").onclick=async()=>{
+  await flushNote();
   const rec=await DB.all().catch(()=>[]), only=rec.filter(r=>!r.cloudId).length, w=[];
   if(store.get("yidu:dirty")) w.push("還有變更沒同步到雲端。");
   if(only) w.push("有 "+only+" 份檔案沒有上傳到雲端。");
@@ -4424,7 +4470,7 @@ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persiste
 if(store.get("yidu:gsigned")&&gValid()) setTimeout(()=>syncNow(true),2500);
 setInterval(()=>{ if(!store.get("yidu:gsigned")) return; if(store.get("yidu:grt")&&G.exp-Date.now()<5*60000) gRefresh(); else renderSync(); },60000);
 if(store.get("yidu:gsigned")&&!gValid()&&store.get("yidu:grt")) gRefresh().then(ok=>{ if(ok) syncNow(true); });
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&store.get("yidu:gsigned")){ renderSync(); if(store.get("yidu:dirty")||G.exp-Date.now()<5*60000) (gValid()?Promise.resolve(true):gRefresh()).then(ok=>{ if(ok&&store.get("yidu:dirty")) syncNow(true); }); } });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&doc&&doc.note) pullNote(doc.key); if(document.visibilityState==="visible"&&store.get("yidu:gsigned")){ renderSync(); if(store.get("yidu:dirty")||G.exp-Date.now()<5*60000) (gValid()?Promise.resolve(true):gRefresh()).then(ok=>{ if(ok&&store.get("yidu:dirty")) syncNow(true); }); } });
 
 
 /* ================= Notes, handwriting, PDF annotation ================= */
@@ -4438,15 +4484,26 @@ let npOpen=false, npTab="note", noteMode=store.get("yidu:nmode")==="ink"?"ink":"
 function normNote(n){ n=n||{}; n.html=n.html||""; n.ink=Array.isArray(n.ink)?n.ink:[]; n.ann=n.ann&&typeof n.ann==="object"?n.ann:{}; n.t=n.t||0; n.h=n.h||0; return n; }
 async function loadNote(d){
   let n=null; try{ n=await DB.nget(d.key); }catch(e){}
-  if(doc!==d) return;
-  d.note=normNote(n||{key:d.key}); d.note.key=d.key; if(!d.chat&&Array.isArray(d.note.chat)) d.chat=d.note.chat.slice();
+  if(doc!==d||(d.note&&noteBusy(d.key))) return;
+  d.nBase=n&&n.t||0; d.note=normNote(n||{key:d.key}); d.note.key=d.key; if(!d.chat&&Array.isArray(d.note.chat)) d.chat=d.note.chat.slice();
   refreshNoteUI(); paintPages();
 }
 function paintPages(){ if(doc&&doc.pages) doc.pages.forEach(pg=>pg.inkS&&paintSurface(pg.inkS)); }
 let nsT=null, nsD=null;
+const noteBusy=k=>!!(nsT&&nsD&&nsD.key===k)||!!(askBusy&&doc&&doc.key===k);
+/* 內容一樣就不算改過（時間不算） */
+const sameNote=(a,b)=>["html","ink","ann","mm","sum","chat","h"].every(k=>JSON.stringify(a[k]||null)===JSON.stringify(b[k]||null));
+/* 別的分頁或同步換了資料庫裡的筆記：這個分頁沒有在打字就換成最新的；正在打字的話，存檔時會合併 */
+async function pullNote(k){
+  if(!doc||doc.key!==k||!doc.note||noteBusy(k)) return; const d=doc; let n=null; try{ n=await DB.nget(k); }catch(e){}
+  if(n&&doc===d&&d.note&&!noteBusy(k)&&(n.t||0)!==d.nBase) showNote(k,n);
+}
+/* nBase＝這個分頁最後看到的版本。資料庫裡的不是這一版，就是別人改過，兩份合併，不直接蓋掉 */
 async function writeNote(d){
-  nsT=null; const n=d.note; if(!n) return; n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name;
-  try{ await DB.nput(n); if(doc===d) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ if(doc===d) $("#npSaved").textContent="儲存失敗"; }
+  nsT=null; if(!d.note) return; const was=d.nBase;
+  try{ await DB.nmod(d.key,cur=>{ const n=d.note, ct=cur&&cur.t||0; n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
+      if(ct&&ct!==d.nBase&&!sameNote(cur,n)){ const x=mergeNote(n,cur); if(!sameNote(x,n)){ x.key=d.key; x.name=d.name; if(doc===d) showNote(d.key,x); else{ d.note=normNote(x); d.nBase=x.t; } return x; } }
+      d.nBase=n.t; return n; }); if(doc===d) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
   syncSoon();
 }
 function flushNote(){ if(!nsT) return Promise.resolve(); clearTimeout(nsT); return writeNote(nsD); }
@@ -4848,7 +4905,7 @@ function mergeNote(a,b){
 }
 /* 換掉筆記內容；游標停在筆記框時也要更新畫面，不然下一次打字會用舊畫面蓋掉新內容 */
 function showNote(k,n){
-  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); if(Array.isArray(n.chat)) doc.chat=doc.note.chat.slice();
+  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); doc.nBase=n.t||0; if(Array.isArray(n.chat)&&!askBusy) doc.chat=doc.note.chat.slice();
   const t=$("#nText"), on=document.activeElement===t; let line=null, at=0;
   if(on){ const f=getSelection(); if(f.focusNode&&f.focusNode.nodeType===3&&t.contains(f.focusNode)){ line=f.focusNode.data; at=f.focusOffset; } t.blur(); }
   refreshNoteUI(); paintPages();
@@ -4859,27 +4916,30 @@ function showNote(k,n){
   }
 }
 async function syncNotes(M){
-  M.notes=M.notes||{}; await flushNote(); let local=[]; try{ local=await DB.nall(); }catch(e){ return; }
+  M.notes=M.notes||{}; await flushNote(); let local=[], fail=0, wait=0; try{ local=await DB.nall(); }catch(e){ return {fail:1,wait}; }
   // base＝這台上次同步到的版本，用來分辨「只有一邊改過」和「兩邊都改過」
   const L=new Map(local.map(n=>[n.key,n])), base=getJSON("yidu:nidx",{}), have=Object.assign({},base); let both=0;
-  const file=k=>"note-"+hashS(k)+".json", busy=k=>(nsT&&nsD&&nsD.key===k)||(askBusy&&doc&&doc.key===k);
+  const file=k=>"note-"+hashS(k)+".json";
   const up=async(k,n,id)=>{ const t=n.t, body=JSON.stringify(n), nid=await driveUpload(file(k),new Blob([body],{type:"application/json"}),id); M.notes[k]=have[k]={t,id:nid}; };
   for(const k of new Set([...L.keys(),...Object.keys(M.notes)])){
     const n=L.get(k), r=M.notes[k], nt=n&&n.t||0, bt=(base[k]||{}).t||0; let id=r&&r.id;
     if(nt===(id&&r.t||0)){ if(nt) have[k]=r; continue; }
     // 以雲端檔案本身為準，不只看索引：另一台可能剛上傳、索引還沒更新
     let j=null; if(!id&&nt){ const f=await driveFind(file(k)); id=f&&f.id; }
-    if(id){ try{ j=await (await driveGet(id)).json(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; if(!(e&&e.status===404)) continue; id=null; } if(j&&j.key!==k){ if(r&&r.id) continue; j=null; id=null; } }
-    if(busy(k)) continue; // 正在打字或等 Pip 回答，下一次同步再處理
+    if(id){ try{ j=await (await driveGet(id)).json(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; if(!(e&&e.status===404)){ fail++; continue; } id=null; } if(j&&j.key!==k){ if(r&&r.id){ fail++; continue; } j=null; id=null; } }
+    if(noteBusy(k)){ wait++; continue; } // 正在打字或等 Pip 回答，下一次同步再處理
     const jt=j&&j.t||0;
     if(!nt&&!jt) continue;
     if(jt===nt) M.notes[k]=have[k]={t:jt,id};
     else if(!jt||(nt!==bt&&jt===bt)) await up(k,n,id);
-    else if(!nt||nt===bt){ await DB.nput(j); M.notes[k]=have[k]={t:jt,id}; showNote(k,j); }
-    else { const x=mergeNote(n,j); await DB.nput(x); showNote(k,x); both++; await up(k,x,id); }
+    else { // 下載要花時間，途中可能又打了字：存之前重新讀這台最新的一版，有改過就合併
+      let skip=false, mix=false; const x=await DB.nmod(k,cur=>{ if(noteBusy(k)){ skip=true; return null; } const ct=cur&&cur.t||0; let y=j; if(ct&&ct!==bt){ y=mergeNote(cur,j); y.key=k; mix=true; } showNote(k,y); return y; });
+      if(skip){ wait++; continue; }
+      if(mix){ both++; await up(k,x,id); } else M.notes[k]=have[k]={t:jt,id}; }
   }
   store.set("yidu:nidx",JSON.stringify(have));
   if(both) toast("有 "+both+" 本筆記在兩台裝置都改過，兩份內容都留下來了");
+  return {fail,wait};
 }
 
 /* ---- search across the whole library ---- */

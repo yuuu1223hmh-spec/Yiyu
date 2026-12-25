@@ -1,0 +1,58 @@
+// 內容不能不見：改名、同步時打字、兩個分頁、同步沒完成
+const M=require('./m.js'),L=M.L,m=process.argv[2];const W=(p,t)=>p.waitForTimeout(t),H={'access-control-allow-origin':'*'};
+const note=p=>p.evaluate(()=>__pip.doc.note.html),hl=async p=>(await L.meta(p)).hl;
+const db=p=>p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('yidu',2);q.onsuccess=()=>{const g=q.result.transaction('notes').objectStore('notes').getAll();g.onsuccess=()=>{r(g.result.map(x=>({key:x.key,html:x.html,t:x.t})));q.result.close()}}}));
+const cloud=w=>Object.values(w.acc.A.files).filter(f=>/^note-/.test(f.name)).map(f=>JSON.parse(f.body).html).join('\n');
+const dirty=p=>p.evaluate(()=>!!localStorage['yidu:dirty']);
+const dev=async(b,w,a)=>{const c=await M.ctx(b,w),p=await M.page(c);if(a){await M.signin(p,a,true);await p.reload();await W(p,300)}return p};
+const files=async p=>{await p.evaluate(()=>location.hash='#files');await W(p,400)};
+const openRow=async p=>{await files(p);await p.click('#libList .rrow');await p.waitForFunction(()=>__pip.view!=='lib'&&__pip.doc&&__pip.doc.note);await W(p,400)};
+const ren=async(p,n)=>{await files(p);await p.click('#libList [data-menu]');await W(p,150);await p.click('#rowMenu [data-m=ren]');await p.fill('#askVal',n);await p.click('#askOk');await W(p,400)};
+const has=(s,...x)=>x.every(k=>String(s).includes(k)),count=(s,k)=>String(s).split(k).length-1;
+const out=async p=>{await p.evaluate(()=>document.querySelector('#gOut').click());await W(p,400);return p.evaluate(()=>{const o=document.querySelector('#outWarn');return o.hidden?'':o.textContent})};
+const pair=async(b,w)=>{const A=await dev(b,w,'A'),B=await dev(b,w,'A');for(const p of [A,B])await L.open(p,'long.txt');await L.type(A,'<div>base</div>');await L.sync(A);await L.sync(B);return[A,B]};
+const T={
+rename:async b=>{for(const f of ['long.txt','two-col.pdf']){const p=await dev(b,M.world());await L.open(p,f);await p.evaluate(()=>{const k='yidu:meta:'+__pip.doc.key;localStorage[k]=JSON.stringify({hl:{1:'y'},notes:{2:'PARA'},bm:[1],mt:{'h:1':1,'n:2':1,'b:1':1},t:1})});await p.reload();await W(p,300);await L.open(p,f);await L.type(p,'<div>BOOK</div>');
+ await ren(p,'我的新名字');await openRow(p);const x=await L.meta(p);L.ok(f+' 改名後重點、段落筆記、書籤、筆記本都在',x.hl.includes(1)&&x.notes[2]=='PARA'&&x.bm.includes(1)&&has(await note(p),'BOOK'),[x,await note(p)]);
+ L.ok(f+' 顯示新名字',/我的新名字/.test(await p.innerText('#docTitle')));await L.type(p,'<div>BOOK</div><div>MORE</div>');await ren(p,'再改一次');await openRow(p);L.ok(f+' 再改名、再打開還在',has(await note(p),'BOOK','MORE'));
+ await L.open(p,f);L.ok(f+' 用原檔重新開也在',has(await note(p),'MORE'));L.ok(f+' 無程式錯誤',!p.errs.length,p.errs);await p.context().close()}},
+// 以前改過名的人：新名字底下已經有另一批重點和筆記，要接回同一份
+renold:async b=>{const p=await dev(b,M.world());await L.open(p,'long.txt');await L.mark(p,1);await L.type(p,'<div>BEFORE_RENAME</div>');await ren(p,'NEW');
+ await p.evaluate(async()=>{const o=Object.keys(localStorage).find(k=>/^yidu:doc:long/.test(k)),n=o.replace('long.txt','NEW');localStorage[n]=JSON.stringify(['','','','譯文']);localStorage['yidu:meta:'+n]=JSON.stringify({hl:{3:'y'},notes:{4:'AFTER'},bm:[],mt:{'h:3':Date.now(),'n:4':Date.now()},t:Date.now()});
+  await new Promise(r=>{const q=indexedDB.open('yidu',2);q.onsuccess=()=>{const t=q.result.transaction(['docs','notes'],'readwrite'),d=t.objectStore('docs');t.objectStore('notes').put({key:n,html:'<div>AFTER_RENAME</div>',t:Date.now(),ink:[],ann:{}});const g=d.getAll();g.onsuccess=()=>{const r=g.result[0];r.key=n;d.put(r)};t.oncomplete=()=>{q.result.close();r()}}})});
+ await p.reload();await W(p,400);await openRow(p);let x=await L.meta(p),h=await note(p);L.ok('改名前後的重點都在',x.hl.includes(1)&&x.hl.includes(3)&&x.notes[4]=='AFTER',x);L.ok('改名前後的筆記都在',has(h,'BEFORE_RENAME','AFTER_RENAME'),h);L.ok('改名後的譯文也在',await p.evaluate(()=>__pip.doc.paras[3].zh==='譯文'));
+ await L.unmark(p,3);await L.type(p,'<div>BEFORE_RENAME</div>');await openRow(p);await openRow(p);x=await L.meta(p);h=await note(p);L.ok('之後刪掉的不會跑回來，內容不重複',!x.hl.includes(3)&&x.hl.includes(1)&&!has(h,'AFTER_RENAME')&&count(h,'BEFORE_RENAME')==1,[x.hl,h]);L.ok('無程式錯誤',!p.errs.length,p.errs)},
+// 兩份不同的文件：一份改成另一份的名字，內容不能混
+renmix:async b=>{const p=await dev(b,M.world());const f=(n,t)=>p.setInputFiles('#file',{name:n,mimeType:'text/plain',buffer:Buffer.from(t)}).then(()=>p.waitForFunction(n=>__pip.doc&&__pip.doc.name===n&&__pip.doc.note,n)).then(()=>W(p,400));
+ await f('one.txt','Apples grow on trees.\n\nRivers run to the sea.');await L.type(p,'<div>NOTE_ONE</div>');await f('two.txt','Totally different text.\n\nNothing alike here.');await L.type(p,'<div>NOTE_TWO</div>');await ren(p,'one.txt');await openRow(p);const h=await note(p);L.ok('改成同名也不會混到別份的筆記',has(h,'NOTE_TWO')&&!has(h,'NOTE_ONE'),h)},
+// 同步正在下載筆記時打的字
+typing:async b=>{for(const wait of [900,0]){const w=M.world(),[A,B]=await pair(b,w);await L.type(A,'<div>base</div><div>FROM_PC</div>');await L.sync(A);
+ let hit=0,go;const gate=new Promise(r=>go=r),seen=new Promise(r=>{B.context().route(/drive\/v3\/files\/[^?]+\?alt=media/,async q=>{const id=new URL(q.request().url()).pathname.split('/files/')[1];if(!hit&&/^note-/.test(w.acc.A.files[id].name)){hit=1;r();await gate}return q.fallback()})});
+ const s=L.sync(B);await seen;await B.evaluate(()=>{const n=document.querySelector('#nText');n.innerHTML='<div>base</div><div>TYPED</div>';n.dispatchEvent(new Event('input'))});await W(B,wait);go();await s;await W(B,1200);const n=wait?'已存好':'還沒存好';
+ L.ok('同步途中打的字還在（'+n+'）',has((await db(B)).map(x=>x.html).join(),'TYPED')&&has(await note(B),'TYPED'),await note(B));await L.sync(B);await L.sync(A);await L.sync(B);const x=await note(A),y=await note(B);L.ok('兩台和雲端都有兩份內容（'+n+'）',[x,y,cloud(w)].every(z=>has(z,'FROM_PC','TYPED')),{x,y});await A.context().close();await B.context().close()}},
+// 同一份文件開兩個分頁
+tabs:async b=>{const c=await M.ctx(b,M.world()),p=await M.page(c),q=await M.page(c);await L.open(p,'long.txt');await L.open(q,'long.txt');
+ await L.mark(p,1);await L.type(p,'<div>TAB1</div>');await W(q,300);L.ok('另一個分頁馬上看到',(await hl(q)).includes(1)&&has(await note(q),'TAB1'),await note(q));await L.mark(q,3);await L.unmark(q,1);await L.type(q,(await note(q))+'<div>TAB2</div>');await W(p,300);
+ let x=await hl(p),h=await note(p);L.ok('兩個分頁輪流改，都是最新的',x.includes(3)&&!x.includes(1)&&has(h,'TAB1','TAB2'),[x,h]);
+ // 兩邊同時打字：都還沒存就各自改
+ await Promise.all([p,q].map((t,i)=>t.evaluate(i=>{const n=document.querySelector('#nText');n.innerHTML+='<div>SAME_TIME_'+i+'</div>';n.dispatchEvent(new Event('input'))},i)));await W(p,1600);h=(await db(p)).map(x=>x.html).join();L.ok('同時打字兩份都留',has(h,'SAME_TIME_0','SAME_TIME_1','TAB1','TAB2'),h);L.ok('共同內容不重複',count(h,'TAB1')==1,h);
+ await p.reload();await L.open(p,'long.txt');L.ok('重開後都在',has(await note(p),'SAME_TIME_0','SAME_TIME_1')&&(await hl(p)).includes(3));
+ const add=(t,k)=>t.evaluate(k=>{const d=JSON.parse(localStorage['yidu:dict']||'{}');d[k]={lemma:k,senses:['字'],t:Date.now()};localStorage['yidu:dict']=JSON.stringify(d)},k);
+ await add(p,'alpha');await add(p,'beta');await q.evaluate(()=>location.hash='#words');await W(q,400);L.ok('另一個分頁的生字本有新字',has(await q.innerText('#words'),'alpha','beta'));L.ok('無程式錯誤',!p.errs.length&&!q.errs.length,[p.errs,q.errs])},
+// 電腦開兩個分頁，另一個分頁把手機的筆記同步進來
+tabsync:async b=>{const w=M.world(),c=await M.ctx(b,w),p=await c.newPage();p.setDefaultTimeout(7000);
+ // 這個分頁收不到通知（例如被瀏覽器暫停），一直停在舊畫面
+ await p.addInitScript(()=>{delete window.BroadcastChannel;window.BroadcastChannel=undefined});await p.goto('http://localhost:'+M.P+'/#desk');await M.signin(p,'A',true);await p.reload();const ph=await dev(b,w,'A');await L.open(p,'long.txt');await L.type(p,'<div>base</div>');await L.sync(p);await L.open(ph,'long.txt');await L.sync(ph);
+ const q=await M.page(c);await L.open(q,'paper.txt');await L.type(ph,'<div>base</div><div>FROM_PHONE</div>');await L.sync(ph);await L.sync(q);L.ok('舊分頁還停在舊畫面',!has(await note(p),'FROM_PHONE'));
+ await L.type(p,'<div>base</div><div>PC_MORE</div>');await L.sync(p);await L.sync(ph);await L.sync(p);const x=[await note(p),await note(ph),cloud(w)];L.ok('手機的筆記沒被舊分頁蓋掉',x.every(z=>has(z,'FROM_PHONE','PC_MORE')),x)},
+// 同步途中又改了東西
+late:async b=>{const w=M.world(),p=await dev(b,w,'A');await L.open(p,'long.txt');await L.mark(p,1);await L.sync(p);await W(p,300);let go,hit=0;const gate=new Promise(r=>go=r),seen=new Promise(r=>{p.context().route(/upload\/drive/,async q=>{if(!hit){hit=1;r();await gate}return q.fallback()})});
+ const s=L.sync(p);await seen;await L.mark(p,3);go();await s;L.ok('同步途中的修改仍標示未同步',await dirty(p));L.ok('登出會警告',/還有變更沒同步/.test(await out(p)));await p.click('#dlgOut [data-close]');await W(p,8500);
+ L.ok('會自己再同步一次',!(await dirty(p))&&Object.values(M.sj(w,'A').docs).some(d=>d.meta.hl[3]));L.ok('都同步好就不警告',!/還有變更沒同步/.test(await out(p)));w.log.length=0;await W(p,7000);L.ok('沒有修改就不會一直同步',!w.log.length,w.log)},
+// 筆記下載失敗
+fail:async b=>{const w=M.world(),[A,B]=await pair(b,w);await L.type(A,'<div>base</div><div>ON_A</div>');await L.sync(A);await L.type(B,'<div>base</div><div>ONLY_B</div>');let on=true;
+ await B.context().route(/drive\/v3\/files\/[^?]+\?alt=media/,async r=>{const id=new URL(r.request().url()).pathname.split('/files/')[1];if(on&&/^note-/.test(w.acc.A.files[id].name))return r.fulfill({status:500,headers:H,body:'{}'});return r.fallback()});
+ await B.evaluate(()=>document.querySelector('#gSync').click());await W(B,1500);const t=await L.toast(B);L.ok('沒同步到就不說已同步',!/^已同步/.test(t||''),t);L.ok('畫面寫還沒同步',await dirty(B)&&/還沒同步|沒同步/.test(await B.textContent('#meSync')),await B.textContent('#meSync'));L.ok('登出會警告',/還有變更沒同步/.test(await out(B)));await B.click('#dlgOut [data-close]');
+ on=false;await L.sync(B);await L.sync(A);L.ok('恢復後補上，兩份都在',[cloud(w),await note(A),await note(B)].every(z=>has(z,'ON_A','ONLY_B')),cloud(w))}
+};
+L.run(async b=>{await T[m](b)});
