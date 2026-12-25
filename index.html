@@ -2415,13 +2415,19 @@ document.addEventListener("keydown",e=>{
   else if(RV.flip&&/^[123]$/.test(e.key)) gradeRv(+e.key-1);
 });
 $("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}); b.dataset.keys.split(",").forEach(k=>{ delete dict[k]; wd[k]=Date.now(); }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords(); });
-function save(){ if(!doc) return true;
+function save(){ if(!doc) return true; stampMeta(doc); pullMeta();
   const raw=store.get(doc.key); if(raw&&raw!==doc.zhRaw&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(raw);   // 別的分頁剛翻好的段落也留著
   doc.zhRaw=JSON.stringify(doc.paras.map(p=>p.zh||"")); store.set(doc.key,doc.zhRaw); return saveMeta(); }
 function fillZh(raw){ let a=null; try{ a=JSON.parse(raw); }catch(e){} if(Array.isArray(a)) a.forEach((z,i)=>{ const p=doc.paras[i]; if(z&&p&&!p.zh){ p.zh=z; if(doc.dual) updDz(i); } }); }
 /* 文件用「一開始的名字」來認，改名後重點和筆記才接得上。清單裡的編號（rid）一直留著原名 */
 function docBase(rid,name,src){ if(src) return src; const m=/^pdf:([\s\S]+):\d+$/.exec(rid||"")||/^text:([\s\S]+)$/.exec(rid||""); return m?m[1]:name; }
 /* v48 以前改過名的文件，新名字底下另有一批重點和筆記：接回同一份。舊的那批不刪，還沒更新的裝置才讀得到 */
+/* 把另一個名字底下的筆記接進來。接過哪一版記在筆記裡（from），會跟著同步，刪掉的內容才不會在另一台又被接回來 */
+function addNote(cur,nt,k){
+  if(((cur.from||{})[k]||0)>=(nt.t||1)) return null;
+  let y=mergeNote(cur,nt); if(sameNote(y,cur)) y=Object.assign({},cur,{t:Math.max(Date.now(),(cur.t||0)+1)});
+  y.key=cur.key; y.name=cur.name; y.from=Object.assign({},cur.from,{[k]:nt.t||1}); return y;
+}
 async function adoptRenamed(d){
   if(!d.rid||d.src) return; let r=null; try{ r=await DB.get(d.rid); }catch(e){}
   const c=getJSON("yidu:cloud",[]).find(x=>x.id===d.rid), n=d.paras.length, prev=r&&r.key||"", keys=new Set([d.name,r&&r.name,c&&c.name].filter(Boolean).map(x=>"yidu:doc:"+x+":"+n)); if(prev.endsWith(":"+n)) keys.add(prev); keys.delete(d.key);
@@ -2429,13 +2435,19 @@ async function adoptRenamed(d){
   for(const k of keys){
     let nt=null; try{ nt=await DB.nget(k); }catch(e){ continue; } const raw=store.get("yidu:meta:"+k), zh=store.get(k); if(!raw&&!zh&&!nt) continue;
     const mark="yidu:mig:"+k+">"+d.key, m=normMeta(getJSON("yidu:meta:"+k,{})), ver=(m.t||0)+"|"+(nt&&nt.t||0)+"|"+(zh||"").length; if(store.get(mark)===ver) continue;
-    if(k!==prev){ // 別份文件本來就叫這個名字：那是它的筆記，不要拿
+    let useM=true, useN=!!nt;
+    if(k!==prev){ // 沒有用這個名字打開過的紀錄：只收改名之後才寫的；別份文件本來就叫這個名字的，不要拿
+      const rt=Math.max(r&&r.nt||0,c&&c.nt||0); useM=!!rt&&(m.t||0)>=rt; useN=!!nt&&!!rt&&(nt.t||0)>=rt; if(!useM&&!useN) continue;
       if(!all) all=(await DB.all().catch(()=>[])).map(x=>({id:x.id,name:x.name,src:x.src,key:x.key})).concat(getJSON("yidu:cloud",[]));
       if(all.some(x=>x.id!==d.rid&&(x.key===k||"yidu:doc:"+docBase(x.id,x.name,x.src)+":"+n===k))) continue; }
-    const x=normMeta(mergeMeta(d.meta,m)); if(JSON.stringify(metaItems(x))!==JSON.stringify(metaItems(d.meta))) moved++; if(x.lang===d.meta.lang||!d.paras.some(p=>p.zh)) (getJSON(k,[])||[]).forEach((z,i)=>{ if(z&&d.paras[i]&&!d.paras[i].zh){ d.paras[i].zh=z; moved++; } });
-    d.meta=x; snapMeta(d);
-    if(nt) try{ await DB.nmod(d.key,cur=>{ if(!cur){ moved++; return Object.assign({},nt,{key:d.key}); } const y=mergeNote(cur,nt); if(sameNote(y,cur)) return null; moved++; y.key=d.key; y.name=d.name; return y; }); }catch(e){ continue; }
-    if(doc===d) save(); store.set(mark,ver);
+    if(useN) try{ await DB.nmod(d.key,cur=>{ if(!cur){ moved++; return Object.assign({},nt,{key:d.key,from:{[k]:nt.t||1}}); } const y=addNote(cur,nt,k); if(y&&!sameNote(y,cur)) moved++; return y; }); }catch(e){ continue; }
+    if(doc!==d) return;   // 途中換了別份文件：不做記號，下次打開再接
+    if(useM){
+      const x=normMeta(mergeMeta(d.meta,m)), lx=x.lang||"", items=v=>JSON.stringify(metaItems(v)); if(items(x)!==items(d.meta)) moved++;
+      if(lx!==(d.meta.lang||"")) d.paras.forEach(p=>{ p.zh=""; });   // 譯文和重點整理不能混在一起
+      if((m.lang||"")===lx) (getJSON(k,[])||[]).forEach((z,i)=>{ if(z&&d.paras[i]&&!d.paras[i].zh){ d.paras[i].zh=z; moved++; } });
+      d.meta=x; snapMeta(d); save(); }
+    store.set(mark,ver);
   }
   if(moved&&doc===d){ applyLang(); applyMarks(); if(d.dual) d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件改名前後的重點和筆記接在一起"); }
 }
@@ -2452,7 +2464,7 @@ async function migrateKey(d){
     const T={}; (await DB.all()).forEach(r=>{ if(!r||!r.key) return; const tx=Array.isArray(r.texts)?r.texts:Array.isArray(r.paras)?r.paras.map(p=>typeof p==="string"?p:(p&&p.t)||""):null; if(tx) T[r.key]=tx; });
     const idx={}; d.paras.forEach((p,i)=>{ const k=normT(p.t); if(k&&idx[k]==null) idx[k]=i; });
     olds.sort((a,b)=>((getJSON("yidu:meta:"+b,{}).t)||0)-((getJSON("yidu:meta:"+a,{}).t)||0));
-    let moved=0; const cur=d.meta||normMeta({});
+    let moved=0; const cur=d.meta||normMeta({}), rk=olds.find(k=>k!==d.key&&!k.startsWith(pre));
     for(const ok of olds){
       const tx=T[ok], zh=getJSON(ok,[]), m=normMeta(getJSON("yidu:meta:"+ok,{}));
       if(Array.isArray(tx)) tx.forEach((t,i)=>{ const j=idx[normT(t)]; if(j==null) return;
@@ -2460,7 +2472,7 @@ async function migrateKey(d){
         if(m.hl[i]!=null&&cur.hl[j]==null){ cur.hl[j]=m.hl[i]; moved++; }
         if(m.notes[i]!=null&&cur.notes[j]==null){ cur.notes[j]=m.notes[i]; moved++; }
         if(m.bm.includes(i)&&!cur.bm.includes(j)){ cur.bm.push(j); moved++; } });
-      try{ const n=await DB.nget(ok), here=await DB.nget(d.key); if(n&&!here){ n.key=d.key; await DB.nput(n); moved++; } }catch(e){}
+      try{ const n=await DB.nget(ok), here=await DB.nget(d.key); if(n&&!here){ n.key=d.key; await DB.nput(n); moved++; } else if(n&&rk&&!noteBusy(d.key)) await DB.nmod(d.key,c=>{ const y=addNote(c,n,ok); if(y&&!sameNote(y,c)) moved++; return y; }); }catch(e){}
     }
     store.set("yidu:mig:"+d.key,"1");
     if(moved&&doc===d){ if(d.meta!==cur) d.meta=normMeta(mergeMeta(d.meta,cur)); save(); applyMarks(); if(d.dual&&typeof updDz==="function") d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件之前的翻譯和筆記接回來"); }
@@ -2471,7 +2483,9 @@ function loadMeta(){ doc.metaRaw=store.get("yidu:meta:"+doc.key); doc.meta=normM
 /* 別的分頁改過同一份文件的重點：先合併再存，不整份蓋掉 */
 function pullMeta(){
   const raw=store.get("yidu:meta:"+doc.key); if(!raw||raw===doc.metaRaw) return; let o=null; try{ o=JSON.parse(raw); }catch(e){} if(!o) return;
-  const was=JSON.stringify(metaItems(doc.meta)), d=doc; doc.meta=normMeta(mergeMeta(doc.meta,o)); snapMeta(doc); doc.metaRaw=raw;
+  const was=JSON.stringify(metaItems(doc.meta)), d=doc, lang=doc.meta.lang||""; doc.meta=normMeta(mergeMeta(doc.meta,o)); snapMeta(doc); doc.metaRaw=raw;
+  if((doc.meta.lang||"")!==lang){ // 別的分頁切換了中文／英文文件：譯文也換成那一邊的
+    doc.paras.forEach(p=>{ p.zh=""; }); doc.zhRaw=store.get(doc.key); fillZh(doc.zhRaw||"[]"); applyLang(); setTimeout(()=>{ if(doc===d&&doc.dual) renderArticle(); }); }
   if(JSON.stringify(metaItems(doc.meta))!==was) setTimeout(()=>{ if(doc===d) applyMarks(); });
 }
 addEventListener("storage",e=>{ if(LOCK||!e.newValue) return;
@@ -3962,7 +3976,9 @@ async function askGo(){
   const full=refText(80000);
   try{ await claude(P_ASK(full,hist,q),{max:2000,onText:t=>{ a.t=t; renderAsk(); }}); }
   catch(e){ a.t=a.t||errMsg(e); }
-  askBusy=false; renderAsk(); if(doc&&doc.note){ doc.note.chat=doc.chat.filter(m=>m.t).slice(-40); saveNote(); }
+  askBusy=false; renderAsk(); if(doc&&doc.note){ // 等回答時，別的分頁可能也問了問題：兩邊都留
+    const now=doc.chat.filter(m=>m.t), have=new Set(now.map(m=>JSON.stringify(m))), more=(doc.note.chat||[]).filter(m=>!have.has(JSON.stringify(m)));
+    if(more.length){ doc.chat=more.concat(now); renderAsk(); } doc.note.chat=doc.chat.filter(m=>m.t).slice(-40); saveNote(); }
 }
 $("#askGo").onclick=askGo;
 $("#askIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); askGo(); } });
@@ -4294,7 +4310,7 @@ async function applyMerged(M){
   }
   if(view==="home") renderRecent(); if(view==="dict") renderWords(); if(view==="lib") renderLib();
 }
-let syncing=false, syncT=null, syncQuiet=false, syncAcct=null;
+let syncing=false, syncFails=0, syncT=null, syncQuiet=false, syncAcct=null;
 function syncSoon(){ if(!store.get("yidu:gsigned")) return; store.set("yidu:dirty",Date.now()+"-"+Math.random().toString(36).slice(2,8)); syncLater(6000); }   // 每次修改都換一個記號，才看得出同步途中又改過
 function syncLater(ms){ clearTimeout(syncT); syncT=setTimeout(()=>{ if(gValid()) syncNow(true); else renderSync(); },ms); }
 async function syncNow(quiet){
@@ -4314,8 +4330,8 @@ async function syncNow(quiet){
     await driveUpload("pip-sync.json",new Blob([JSON.stringify(merged)],{type:"application/json"}),f&&f.id);
     try{ await syncKeys(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; }
     // 有筆記沒同步到，或途中又有修改，就留著「未同步」的記號，等一下再同步一次
-    if(nr.fail||nr.wait||store.get("yidu:dirty")!==mark){ again=nr.fail?60000:6000; if(!store.get("yidu:dirty")) store.set("yidu:dirty","1"); } else store.del("yidu:dirty");
-    if(!nr.fail) store.set("yidu:lastsync",String(Date.now())); if(!quiet) toast(nr.fail?"有 "+nr.fail+" 本筆記這次沒同步到，內容還在這台裝置，稍後會再試。":"已同步");
+    if(nr.fail||nr.wait||store.get("yidu:dirty")!==mark){ again=nr.fail?Math.min(6e4*2**syncFails++,9e5):6000; if(!store.get("yidu:dirty")) store.set("yidu:dirty","1"); } else store.del("yidu:dirty");
+    if(!nr.fail){ syncFails=0; store.set("yidu:lastsync",String(Date.now())); } if(!quiet) toast(nr.fail?"有 "+nr.fail+" 本筆記這次沒同步到，內容還在這台裝置，稍後會再試。":"已同步");
   }catch(e){
     if(e&&e.code==="gauth"){ if(!quiet) toast("Google 連線過期了，請重新連線。"); }
     else if(e&&e.code==="gacct"){}
@@ -4632,6 +4648,11 @@ function paintSurface(S,extra){
   const k=S.k(); for(const st of S.arr()) drawStroke(ctx,st,k); if(extra) drawStroke(ctx,extra,k);
 }
 let undoS=[], redoS=[];
+/* 筆記換成新的一版後，復原紀錄要指到新的筆畫，不然按復原會沒反應 */
+function relinkUndo(){
+  if(!undoS.length&&!redoS.length) return; const m=new Map(); [doc.note.ink,...Object.values(doc.note.ann)].forEach(a=>(a||[]).forEach(x=>m.set(JSON.stringify(x),x)));
+  [...undoS,...redoS].forEach(u=>{ const x=u.s&&m.get(JSON.stringify(u.s)); if(x) u.s=x; (u.items||[]).forEach(i=>{ const y=m.get(JSON.stringify(i.s)); if(y) i.s=y; }); });
+}
 function pushUndo(u){ undoS.push(u); if(undoS.length>200) undoS.shift(); redoS=[]; }
 function applyUndo(u,inv){
   const arr=u.S.arr(true);
@@ -4901,11 +4922,12 @@ function mergeNote(a,b){
   for(const p of new Set([...Object.keys(w.ann||{}),...Object.keys(l.ann||{})])) out.ann[p]=uni((w.ann||{})[p],(l.ann||{})[p]);
   if(w.mm||l.mm) out.mm=Object.assign({},l.mm,w.mm);
   if(w.chat||l.chat) out.chat=uni(l.chat,w.chat).slice(-40);
+  if(w.from||l.from){ out.from=Object.assign({},l.from,w.from); for(const k in l.from||{}) out.from[k]=Math.max(out.from[k],l.from[k]); }
   out.t=Math.max(Date.now(),(a.t||0)+1,(b.t||0)+1); return out;
 }
 /* 換掉筆記內容；游標停在筆記框時也要更新畫面，不然下一次打字會用舊畫面蓋掉新內容 */
 function showNote(k,n){
-  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); doc.nBase=n.t||0; if(Array.isArray(n.chat)&&!askBusy) doc.chat=doc.note.chat.slice();
+  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); doc.nBase=n.t||0; relinkUndo(); if(Array.isArray(n.chat)&&!askBusy) doc.chat=doc.note.chat.slice();
   const t=$("#nText"), on=document.activeElement===t; let line=null, at=0;
   if(on){ const f=getSelection(); if(f.focusNode&&f.focusNode.nodeType===3&&t.contains(f.focusNode)){ line=f.focusNode.data; at=f.focusOffset; } t.blur(); }
   refreshNoteUI(); paintPages();
@@ -4926,14 +4948,14 @@ async function syncNotes(M){
     if(nt===(id&&r.t||0)){ if(nt) have[k]=r; continue; }
     // 以雲端檔案本身為準，不只看索引：另一台可能剛上傳、索引還沒更新
     let j=null; if(!id&&nt){ const f=await driveFind(file(k)); id=f&&f.id; }
-    if(id){ try{ j=await (await driveGet(id)).json(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; if(!(e&&e.status===404)){ fail++; continue; } id=null; } if(j&&j.key!==k){ if(r&&r.id){ fail++; continue; } j=null; id=null; } }
+    if(id){ try{ const tx=await (await driveGet(id)).text(); try{ j=JSON.parse(tx); }catch(e){ j={}; } }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; if(!(e&&e.status===404)){ fail++; continue; } id=null; } if(!j||j.key!==k){ j=null; id=null; } }   // 雲端那份壞了或不是這本：不動它，這台有的話另外存一份新的
     if(noteBusy(k)){ wait++; continue; } // 正在打字或等 Pip 回答，下一次同步再處理
     const jt=j&&j.t||0;
     if(!nt&&!jt) continue;
     if(jt===nt) M.notes[k]=have[k]={t:jt,id};
     else if(!jt||(nt!==bt&&jt===bt)) await up(k,n,id);
     else { // 下載要花時間，途中可能又打了字：存之前重新讀這台最新的一版，有改過就合併
-      let skip=false, mix=false; const x=await DB.nmod(k,cur=>{ if(noteBusy(k)){ skip=true; return null; } const ct=cur&&cur.t||0; let y=j; if(ct&&ct!==bt){ y=mergeNote(cur,j); y.key=k; mix=true; } showNote(k,y); return y; });
+      let skip=false, mix=false; const x=await DB.nmod(k,cur=>{ if(noteBusy(k)){ skip=true; return null; } const ct=cur&&cur.t||0; let y=j; if(ct&&(ct!==bt||(base[k]||{}).id!==id)){   /* 雲端換過檔案時，也不能假設它包含這台的內容 */ y=mergeNote(cur,j); y.key=k; mix=true; } showNote(k,y); return y; });
       if(skip){ wait++; continue; }
       if(mix){ both++; await up(k,x,id); } else M.notes[k]=have[k]={t:jt,id}; }
   }
@@ -5265,7 +5287,7 @@ $("#mmSrcB").onclick=()=>{ const md=mapData(mmSrc), n=md&&mmNode(md.tree,mmSel);
 $("#mmActX").onclick=()=>{ mmSel=null; renderMap(); };
 const P_GROW=(pdf)=>"以下是一張心智圖裡的一個節點，和它在文件裡的相關原文。請幫這個節點往下延伸 3 到 5 個子節點，把原文裡更細的概念、論點、證據或例子拆出來。只輸出 JSON，不要任何其他文字。格式：{\"c\":[{\"t\":\"節點文字\",\"p\":"+(pdf?"頁碼":"段落編號")+",\"q\":\"原文逐字摘錄\"}]}。\n規則：節點文字用台灣繁體中文，精簡（20 字以內），重要學術術語後面加英文；不要和「已經有的子節點」重複；只根據原文，不要加原文沒有的內容；p 填"+(pdf?"〔p.N〕標記的頁碼數字":"〔第N段〕標記的段落數字")+"，不確定填 null；q 必須逐字照抄原文，用文件本身的語言（中文文件抄中文 8 到 30 字，英文文件抄 5 到 15 個英文字），要從正文抄，找不到就填空字串。\n\n";
 async function growNode(){
-  const md=mapData(mmSrc), d=doc, src=mmSrc, id=mmSel, n=md&&mmNode(md.tree,id); if(!n||mmGrowing) return;
+  const md=mapData(mmSrc), d=doc, src=mmSrc, id=mmSel; let n=md&&mmNode(md.tree,id); if(!n||mmGrowing) return;
   const pdf=d.type==="pdf", tag=i=>pdf&&d.pp?"〔p."+(d.pp[i]+1)+"〕〔第"+(i+1)+"段〕":"〔第"+(i+1)+"段〕";
   // 原文：節點對到的那段前後各 3 段，再加上整份文件裡跟這個節點最像的幾段
   const ix=mmIndex(), tw=mmTerms(ix,n), pick=new Set();
@@ -5283,6 +5305,7 @@ async function growNode(){
     const kids=(Array.isArray(r.c)?r.c:[]).slice(0,5).filter(c=>c&&c.t).map(c=>verifyTree({t:c.t,p:c.p,q:c.q,c:[]},true));
     if(!kids.length) throw {code:"http",message:"Pip 沒有找到可以再拆開的內容。"};
     if(doc!==d||!mapData(src)) return;
+    const md=mapData(src), was=n.t; n=mmNode(md.tree,id); if(!n||n.t!==was) throw {code:"http",message:"這張心智圖剛剛在別的地方改過，請再選一次節點。"};   // 等回答時筆記可能換成新的一版，重新找到節點
     const have=new Set((n.c||[]).map(c=>mmSplit(c.t).zh)); const add=kids.filter(c=>!have.has(mmSplit(c.t).zh));
     n.c=(n.c||[]).concat(add).slice(0,8); mmAssign(md.tree,new Set(add)); saveNote(); mmCol.delete(id);
     toast("多了 "+add.length+" 個子節點");
