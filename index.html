@@ -37,7 +37,7 @@
 <style>
 /* Layout: doodle sticker-book shell — cream grainy desk, thick hand-drawn outlines on chrome only (pages stay quiet), greeting + big open-file card with Pip standing on it, bottom tab bar; landscape iPad pins translations in a right column. */
 :root{
-  --desk:#F4EEE2; --chrome:#FBF7EF; --ink:#2B2622; --muted:#7A6E62; --line:#2B2622;
+  --desk:#F4EEE2; --chrome:#FBF7EF; --ink:#2B2622; --muted:#6E6358; --line:#2B2622;
   --accent:#9B2F35; --accent-ink:#FFF6EC; --mustard:#F6D23E; --leaf:#5DB35E; --sky:#7DA0BE;
   --soft:#F1E6DA; --hl:rgba(246,210,62,.28); --sel:rgba(155,47,53,.25);
   --warn-bg:#FFE07A; --warn-ink:#1E1A17; --err:#B5281A;
@@ -1119,7 +1119,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
   <button type="button" id="menuX" aria-label="關閉選單"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l16 16M22 6L6 22"/></svg></button>
   <nav class="mbig" aria-label="開始讀"><a href="#read" data-m="read" hidden>回到正在讀的這篇</a><a href="#desk">書桌</a><a href="#files">文件</a><a href="#words">生字本<span class="tbadge" id="menuBadge" hidden></span></a><a href="#settings">設定</a><svg class="mpip" viewBox="0 0 200 275" aria-hidden="true"><use href="#pip"/></svg></nav>
   <details name="menugrp"><summary>認識 Pip<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><nav aria-label="認識 Pip"><a href="#can">能做什麼</a><a href="#how">怎麼開始</a><button type="button" data-m="film">看介紹影片</button><a href="#story">Pip 的故事</a></nav></details>
-  <details name="menugrp"><summary>幫助<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><nav aria-label="幫助"><a href="#settings" data-m="key">設定 AI 金鑰</a><a href="#where">資料放哪裡</a><a href="#feedback">問題回饋</a><a href="privacy.html">隱私權政策</a></nav></details>
+  <details name="menugrp"><summary>幫助<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary><nav aria-label="幫助"><a href="#settings" data-m="key">設定 AI 金鑰</a><a href="#where">資料放哪裡</a><a href="#feedback">問題回饋</a><a href="updates.html">更新紀錄</a><a href="privacy.html">隱私權政策</a></nav></details>
 </dialog>
 <div id="layMenu" class="laymenu" hidden>
   <span class="lab pdfonly">頁面排列</span>
@@ -1331,7 +1331,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
     </div>
     <div id="paneAsk" hidden>
       <div class="chat" id="askLog"></div>
-      <div class="askrow"><textarea id="askIn" rows="2" placeholder="例如：作者用了哪些資料？"></textarea><button class="primary" id="askGo">送出</button></div>
+      <div class="askrow"><textarea id="askIn" aria-label="想問 Pip 的問題" rows="2" placeholder="例如：作者用了哪些資料？"></textarea><button class="primary" id="askGo">送出</button></div>
       <p class="hintline">只根據這份文件回答，仍可能出錯，重要的地方請對照原文。</p>
     </div>
     <div id="paneSearch" hidden>
@@ -1361,14 +1361,14 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
       <section id="gemSec">
         <h3>Gemini 金鑰</h3>
         <div class="keystate" id="gkeyState" hidden><span>✓ 已儲存，金鑰不會顯示在畫面上</span><button type="button" class="ghost" id="gkeyDel">移除</button></div>
-        <input id="gkey" type="password" autocomplete="new-password" spellcheck="false" placeholder="AIza...">
+        <input id="gkey" type="password" aria-label="Gemini 金鑰" autocomplete="new-password" spellcheck="false" placeholder="AIza...">
         <div class="row"><button class="primary" id="gkeySave">儲存並測試</button><span id="gkeyMsg" class="hintline" role="status"></span></div>
         <p class="hintline">到 <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> 左下角的鑰匙圖示建立，不需要綁信用卡。免費方案傳送的內容會被 Google 用來改進產品，未發表的研究請斟酌。登入 Google 後，金鑰會存進你自己雲端硬碟裡 Pip 專用的隱藏資料夾，換裝置或被瀏覽器清掉都會自動補回。</p>
       </section>
       <section id="claSec">
         <h3>Claude 金鑰</h3>
         <div class="keystate" id="keyState" hidden><span>✓ 已儲存，金鑰不會顯示在畫面上</span><button type="button" class="ghost" id="keyDel">移除</button></div>
-        <input id="key" type="password" autocomplete="new-password" spellcheck="false" placeholder="sk-ant-...">
+        <input id="key" type="password" aria-label="Claude 金鑰" autocomplete="new-password" spellcheck="false" placeholder="sk-ant-...">
         <div class="row"><button class="primary" id="keySave">儲存並測試</button><span id="keyMsg" class="hintline" role="status"></span></div>
         <select id="model" aria-label="Claude 模型" style="margin-top:10px">
           <option value="claude-haiku-5-5">Claude Haiku（最省、最快，建議）</option>
@@ -1417,7 +1417,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
         </select>
         <p class="hintline">英文固定使用 Newsreader，不受這個選項影響。</p>
         <label class="swrow" for="zhs" style="margin-top:12px"><span>譯文字體大小</span><b id="zhsVal"></b></label>
-        <input id="zhs" type="range" min="14" max="24" step="0.5">
+        <input id="zhs" type="range" aria-label="譯文大小" min="14" max="24" step="0.5">
         <div class="zhprev">本文探討民眾對歐盟執委會的信任。</div>
       </section>
       </div></div>
@@ -1425,10 +1425,10 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
       <section>
         <h3>翻譯</h3>
         <label class="lab2" for="tone">翻譯語氣</label>
-        <select id="tone"><option value="formal">學術正式（預設）</option><option value="plain">白話好懂</option></select>
+        <select id="tone" aria-label="翻譯語氣"><option value="formal">學術正式（預設）</option><option value="plain">白話好懂</option></select>
         <label class="swrow" for="termsOn"><span>譯文裡的術語附上英文<br><small class="hintline">預設：開。例如：寬容共識（permissive consensus）</small></span><input id="termsOn" type="checkbox"></label>
         <label class="lab2" for="sumLvl">摘要詳細程度</label>
-        <select id="sumLvl"><option value="short">簡短（只要重點）</option><option value="std">標準（預設）</option><option value="long">詳細</option></select>
+        <select id="sumLvl" aria-label="摘要長度"><option value="short">簡短（只要重點）</option><option value="std">標準（預設）</option><option value="long">詳細</option></select>
       </section>
       <section>
         <h3>閱讀</h3>
@@ -1437,21 +1437,21 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
       <section>
         <h3>生字本</h3>
         <label class="lab2" for="prefSort">預設排序</label>
-        <select id="prefSort"><option value="time">最新加入（預設）</option><option value="az">字母順序</option><option value="stat">熟悉度（新字優先）</option></select>
+        <select id="prefSort" aria-label="生字本排序"><option value="time">最新加入（預設）</option><option value="az">字母順序</option><option value="stat">熟悉度（新字優先）</option></select>
         <label class="lab2" for="voiceSel">發音口音</label>
-        <select id="voiceSel"><option value="us">美式（預設）</option><option value="gb">英式</option></select>
+        <select id="voiceSel" aria-label="發音口音"><option value="us">美式（預設）</option><option value="gb">英式</option></select>
         <label class="swrow" for="autoSpeak"><span>點單字自動發音<br><small class="hintline">預設：關</small></span><input id="autoSpeak" type="checkbox"></label>
         <label class="swrow" for="autoAdd"><span>查完自動加入生字本<br><small class="hintline">預設：開。關掉後，要按字典卡上的「加入生字本」才會收</small></span><input id="autoAdd" type="checkbox"></label>
         <label class="lab2" for="goal">每日複習目標</label>
-        <select id="goal"><option value="10">每次 10 個字</option><option value="20">每次 20 個字（預設）</option><option value="30">每次 30 個字</option><option value="50">每次 50 個字</option></select>
+        <select id="goal" aria-label="每次複習幾個字"><option value="10">每次 10 個字</option><option value="20">每次 20 個字（預設）</option><option value="30">每次 30 個字</option><option value="50">每次 50 個字</option></select>
       </section>
       <section>
         <h3>網址讀取方式</h3>
-        <select id="reader">
+        <select id="reader" aria-label="讀取網頁的方式">
           <option value="jina">公開讀取服務 r.jina.ai（免設定）</option>
           <option value="proxy">我自己的 Cloudflare 中繼（較私密，可讀 PDF 網址）</option>
         </select>
-        <input id="proxy" type="url" placeholder="https://yidu-proxy.你的帳號.workers.dev" style="margin-top:8px" hidden>
+        <input id="proxy" type="url" aria-label="中繼網址" placeholder="https://yidu-proxy.你的帳號.workers.dev" style="margin-top:8px" hidden>
         <p class="hintline">使用公開服務時，你貼的網址會經過該服務。需要登入才能看的付費全文無法讀取。</p>
       </section>
       </div></div>
@@ -1464,7 +1464,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
       </div></div>
       <div class="sgrp" id="setFb"><h2>意見回饋</h2><div class="sb">
       <section>
-        <p>哪裡不好用、看不懂，或少了什麼功能，都可以說。</p>
+        <p>哪裡不好用、看不懂，或少了什麼功能，都可以說。想知道最近改了什麼，看<a href="updates.html">更新紀錄</a>。</p>
         <a class="lbtn pri" href="#feedback" style="margin-top:12px">寫意見</a>
       </section>
       </div></div>
@@ -1481,7 +1481,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
   <div class="dlgc" role="dialog" aria-label="貼上文字">
     <h2>貼上英文文章</h2>
     <p>網頁、新聞或期刊的內容都可以。段落之間空一行效果最好。</p>
-    <textarea id="pasteText" placeholder="在這裡貼上英文內容…"></textarea>
+    <textarea id="pasteText" aria-label="英文內容" placeholder="在這裡貼上英文內容…"></textarea>
     <div class="row"><button data-close>取消</button><button class="primary" id="pasteGo">開始閱讀</button></div>
   </div>
 </div>
@@ -1490,7 +1490,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
     <h2>從網址匯入</h2>
     <p>貼上文章網址，Pip 會抓下內文讓你點選翻譯。</p>
     <p id="urlVia"></p>
-    <input id="urlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
+    <input id="urlInput" type="url" aria-label="文章網址" inputmode="url" autocomplete="off" placeholder="https://…">
     <div class="row"><button data-close>取消</button><button class="primary" id="urlGo">匯入</button></div>
   </div>
 </div>
@@ -1512,7 +1512,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
   <div class="dlgc" role="dialog" aria-labelledby="askTitle">
     <h2 id="askTitle"></h2>
     <p id="askHint"></p>
-    <input id="askVal" autocomplete="off">
+    <input id="askVal" autocomplete="off" aria-labelledby="askTitle">
     <div class="row"><button data-close>取消</button><button class="primary" id="askOk">確定</button></div>
   </div>
 </div>
@@ -1548,13 +1548,13 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
     <div id="expCite" hidden>
       <div class="ecrow"><span class="lab" style="margin:0">引用格式</span><div class="ecseg" id="ecFmt"><button data-cf="apa">APA 第 7 版</button><button data-cf="chi">Chicago 作者-年份</button></div></div>
       <div class="ecmeta" id="ecMeta">
-        <label>作者</label><input data-bm="authors" placeholder="例：張佑宗、魏志展／Wendt, A.">
-        <label>年份</label><input data-bm="year">
-        <label>篇名</label><input data-bm="title">
-        <label>期刊</label><input data-bm="journal">
-        <label>卷（期）</label><input data-bm="vol" placeholder="例：29（1）">
-        <label>頁碼</label><input data-bm="pages" placeholder="例：55-111">
-        <label>DOI</label><input data-bm="doi">
+        <label>作者</label><input aria-label="作者" data-bm="authors" placeholder="例：張佑宗、魏志展／Wendt, A.">
+        <label>年份</label><input aria-label="年份" data-bm="year">
+        <label>篇名</label><input aria-label="篇名" data-bm="title">
+        <label>期刊</label><input aria-label="期刊" data-bm="journal">
+        <label>卷（期）</label><input aria-label="卷（期）" data-bm="vol" placeholder="例：29（1）">
+        <label>頁碼</label><input aria-label="頁碼" data-bm="pages" placeholder="例：55-111">
+        <label>DOI</label><input aria-label="DOI" data-bm="doi">
       </div>
       <div class="ecrow"><button id="ecAI">用 AI 讀出文件資訊</button><span class="hintline" id="ecMsg" style="margin:0"></span></div>
       <div class="ecrow" style="justify-content:space-between"><b style="font-size:14px">複製出來的樣子</b><button class="primary" id="ecCopy">複製</button></div>
@@ -1580,6 +1580,32 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
     <div class="row"><button data-close>取消</button><button id="wipeExp">先匯出備份</button><button class="primary" id="wipeGo">清除</button></div>
   </div>
 </div>
+<div class="dlg" id="dlgCloudDel" hidden>
+  <div class="dlgc" role="dialog" aria-modal="true" aria-label="刪除雲端檔案">
+    <h2>這份檔案在雲端也有一份</h2>
+    <p>要刪除「<b id="cdName"></b>」在你 Google 雲端硬碟裡的檔案，並從清單移除嗎？翻譯和筆記紀錄會保留。</p>
+    <p id="cdWarn" class="wwarn"></p>
+    <div class="row"><button data-close>取消</button><button class="primary" id="cdGo">刪除並移除</button></div>
+  </div>
+</div>
+<div class="dlg" id="dlgOut" hidden>
+  <div class="dlgc" role="dialog" aria-modal="true" aria-label="登出 Google">
+    <h2>登出 Google</h2>
+    <p><b>只登出：</b>文件、筆記和 AI 金鑰會留在這台裝置。自己的裝置選這個。</p>
+    <p><b>登出並清除：</b>刪掉這台裝置上 Pip 的所有資料，包含 AI 金鑰和設定。共用的電腦選這個。你的雲端資料不會刪除。</p>
+    <p id="outWarn" class="wwarn" hidden></p>
+    <div class="row"><button data-close>取消</button><button id="outWipe">登出並清除</button><button class="primary" id="outKeep">只登出</button></div>
+  </div>
+</div>
+<div class="dlg" id="dlgAcct" hidden>
+  <div class="dlgc" role="dialog" aria-modal="true" aria-label="換了 Google 帳號">
+    <h2>你換了 Google 帳號</h2>
+    <p>現在登入的是 <b id="acctNew"></b><span id="acctWhy"></span></p>
+    <p><b>清除後再同步：</b>先刪掉這台裝置上的舊資料，只留新帳號的。舊帳號雲端裡的資料不受影響，但還沒同步的會不見。</p>
+    <p><b>合併：</b>把這台裝置上的資料和金鑰也存進現在的帳號。資料都是你自己的再選。只存在舊帳號雲端、沒有下載到這台的檔案不會搬過來。</p>
+    <div class="row"><button data-close>取消登入</button><button id="acctWipe">清除後再同步</button><button id="acctMerge">合併</button></div>
+  </div>
+</div>
 <div id="citeCard" hidden role="dialog" aria-label="參考文獻"></div>
 <button id="citeBack" class="primary" hidden>↩ 回到剛剛讀的地方</button>
 <div id="srcSheet" hidden><div class="srcpop" id="srcPop" role="dialog" aria-label="原文"></div></div>
@@ -1595,13 +1621,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* 存不進去的變更先留在記憶體（PEND），畫面會提醒；一有空間就自動補存 */
 const PEND=new Map();
+/* 有分頁把資料清掉時會換一個 epoch；舊分頁發現不同就停止寫入並重新載入，舊資料才不會跑回來 */
+let LOCK=false; const EPOCH=()=>{ try{ return localStorage.getItem("yidu:epoch"); }catch(e){ return null; } }, EP0=EPOCH();
+function stale(){ if(LOCK) return true; if(EPOCH()===EP0) return false; LOCK=true; PEND.clear(); setTimeout(()=>location.reload(),50); return true; }
+addEventListener("storage",e=>{ if(e.key==="yidu:epoch"||e.key===null) stale(); });
 const store={
   get(k){ if(PEND.has(k)) return PEND.get(k); try{return localStorage.getItem(k)}catch(e){return null} },
-  set(k,v){ try{ localStorage.setItem(k,v); PEND.delete(k); if(PEND.size) flushPend(); return true; }catch(e){ PEND.set(k,String(v)); setTimeout(showFull,0,e); return false; } },
-  del(k){ PEND.delete(k); try{localStorage.removeItem(k)}catch(e){} if(PEND.size) flushPend(); },
+  set(k,v){ if(stale()) return true; try{ localStorage.setItem(k,v); PEND.delete(k); if(PEND.size) flushPend(); return true; }catch(e){ PEND.set(k,String(v)); setTimeout(showFull,0,e); return false; } },
+  del(k){ if(stale()) return; PEND.delete(k); try{localStorage.removeItem(k)}catch(e){} if(PEND.size) flushPend(); },
   keys(){ const o=new Set(PEND.keys()); try{ for(let i=0;i<localStorage.length;i++) o.add(localStorage.key(i)); }catch(e){} return [...o]; }
 };
-function flushPend(){ for(const [k,v] of [...PEND]){ try{ localStorage.setItem(k,v); PEND.delete(k); }catch(e){} } if(!PEND.size){ const b=$("#fullBar"); if(b) b.hidden=true; } }
+function flushPend(){ if(stale()) return; for(const [k,v] of [...PEND]){ try{ localStorage.setItem(k,v); PEND.delete(k); }catch(e){} } if(!PEND.size){ const b=$("#fullBar"); if(b) b.hidden=true; } }
 function showFull(e){
   const b=$("#fullBar"); if(!b||!PEND.size) return;
   $("#fullTx").textContent=(e&&/quota/i.test(e.name||"")?"這台裝置給 Pip 的儲存空間滿了。":"瀏覽器不讓 Pip 儲存資料。")+"剛才的變更還沒存下來，關掉這一頁就會不見。請先匯出備份，再到設定清出空間。";
@@ -1762,7 +1792,7 @@ $("#dictCount").textContent=Object.keys(dict).length;
 const DB={
   _db:null,
   open(){ if(this._db) return this._db; this._db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("yidu",2); r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains("docs")) db.createObjectStore("docs",{keyPath:"id"}); if(!db.objectStoreNames.contains("notes")) db.createObjectStore("notes",{keyPath:"key"}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); return this._db; },
-  async run(mode,fn,st){ st=st||"docs"; const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction(st,mode), s=t.objectStore(st); const req=fn(s); t.oncomplete=()=>res(req&&req.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
+  async run(mode,fn,st){ st=st||"docs"; const db=await this.open(); if(mode==="readwrite"&&stale()) throw new Error("stale"); return new Promise((res,rej)=>{ const t=db.transaction(st,mode), s=t.objectStore(st); const req=fn(s); t.oncomplete=()=>res(req&&req.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
   nget(k){ return this.run("readonly",s=>s.get(k),"notes"); },
   nput(n){ return this.run("readwrite",s=>s.put(n),"notes"); },
   nall(){ return this.run("readonly",s=>s.getAll(),"notes"); },
@@ -1776,7 +1806,7 @@ const DB={
 const OCRC={
   _db:null,
   open(){ return this._db||(this._db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("yidu-ocr",1); r.onupgradeneeded=()=>r.result.createObjectStore("ocr"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } })); },
-  async run(mode,fn){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction("ocr",mode), q=fn(t.objectStore("ocr")); t.oncomplete=()=>res(q&&q.result); t.onerror=t.onabort=()=>rej(t.error); }); },
+  async run(mode,fn){ const db=await this.open(); if(mode==="readwrite"&&stale()) throw new Error("stale"); return new Promise((res,rej)=>{ const t=db.transaction("ocr",mode), q=fn(t.objectStore("ocr")); t.oncomplete=()=>res(q&&q.result); t.onerror=t.onabort=()=>rej(t.error); }); },
   async get(k){ let v=null; try{ v=await this.run("readonly",s=>s.get(k)); }catch(e){} const o=getJSON(k,null); return v&&o?Object.assign({},v,o):v||o; },
   async set(k,v){ try{ await this.run("readwrite",s=>s.put(v,k)); store.del(k); }catch(e){ store.set(k,JSON.stringify(v)); } },
   clear(){ return this.run("readwrite",s=>s.clear()); },
@@ -1919,11 +1949,9 @@ $("#rowMenu").addEventListener("click",async e=>{
   const b=e.target.closest("[data-m]"); if(!b||!menuId) return; const id=menuId, a=b.dataset.m;
   const r=(await allDocs()).find(x=>x.id===id); if(!r){ closeRowMenu(); return; }
   if(a==="del"){
-    if(!delArmed){ delArmed=true; b.textContent=r.cloudId?"再按一次：從這台和雲端清單移除":"再按一次確認移除"; return; }
-    closeRowMenu(); try{ await DB.del(id); }catch(err){}
-    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).filter(c=>c.id!==id)));
-    const rd=getJSON("yidu:rdel",{}); rd[id]=Date.now(); store.set("yidu:rdel",JSON.stringify(rd)); syncSoon();
-    refreshLists(); toast("已從清單移除（翻譯和筆記紀錄仍保留，重新開啟同一份檔案就會回來）"); return;
+    if(r.cloudId){ closeRowMenu(); askCloudDel(r); return; }
+    if(!delArmed){ delArmed=true; b.textContent="再按一次確認移除"; return; }
+    closeRowMenu(); await dropDoc(id); toast("已從清單移除（翻譯和筆記紀錄仍保留，重新開啟同一份檔案就會回來）"); return;
   }
   closeRowMenu();
   if(a==="open"){ r.cloudOnly?openCloud(r):openRecent(id); }
@@ -1932,11 +1960,28 @@ $("#rowMenu").addEventListener("click",async e=>{
   else if(a==="up") uploadRecent(id);
   else if(a==="dl") downloadCloud(r);
   else if(a==="cloudonly"){
-    const loc=await DB.get(id).catch(()=>null); if(!loc) return;
+    let loc=await DB.get(id).catch(()=>null); if(!loc||!loc.cloudId) return;
+    let has=false; toast("正在確認雲端那一份…"); try{ has=await driveHas(loc.cloudId); }catch(err){ toast("現在連不到雲端，沒辦法確認那一份還在，所以先不移除。"); return; }
+    if(!has){ await forgetCloud(loc.cloudId); toast("雲端那一份已經不在了，所以保留這台的檔案。需要的話可以重新上傳。"); return; }
+    loc=await DB.get(id).catch(()=>null); if(!loc) return;
     const cl=getJSON("yidu:cloud",[]).filter(c=>c.id!==id); cl.unshift({id,kind:loc.kind,name:loc.name,src:loc.src||"",time:loc.time,cloudId:loc.cloudId,folder:loc.folder||"",ft:loc.ft||0,nt:loc.nt||0,added:loc.added||0});
     store.set("yidu:cloud",JSON.stringify(cl)); await DB.del(id); refreshLists(); toast("已從這台裝置移除檔案，雲端還有一份，需要時再下載");
   }
 });
+async function dropDoc(id){
+  try{ await DB.del(id); }catch(err){}
+  store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).filter(c=>c.id!==id)));
+  const rd=getJSON("yidu:rdel",{}); rd[id]=Date.now(); store.set("yidu:rdel",JSON.stringify(rd)); syncSoon(); refreshLists();
+}
+/* 有上傳過的檔案：先刪雲端那一份，成功了才從清單移除 */
+let cdRec=null;
+function askCloudDel(r){ cdRec=r; $("#cdName").textContent=r.name; $("#cdWarn").textContent=r.cloudOnly?"這份檔案只存在雲端，刪除後就沒有了。":"其他裝置同步後，也會移除這份檔案。你自己電腦或手機裡的原始檔案不受影響。"; $("#cdGo").disabled=false; $("#dlgCloudDel").hidden=false; }
+$("#cdGo").onclick=async()=>{
+  const r=cdRec; if(!r) return; $("#cdGo").disabled=true;
+  let g; try{ g=await driveDelFile(r.cloudId); }
+  catch(e){ $("#dlgCloudDel").hidden=true; toast(e&&e.code==="gauth"?"要先連線 Google 才能刪除雲端檔案，所以還沒移除。請到設定重新連線。":"雲端檔案沒有刪成功，所以還沒移除。請確認網路後再試。"); return; }
+  $("#dlgCloudDel").hidden=true; await forgetCloud(r.cloudId); await dropDoc(r.id); toast(g==="gone"?"雲端那一份原本就不在了，已從清單移除。翻譯和筆記紀錄仍保留。":"已刪除雲端檔案，並從清單移除。翻譯和筆記紀錄仍保留。");
+};
 function refreshLists(){ if(view==="home") renderRecent(); if(view==="lib") renderLib(); }
 function docListClick(e){
   const m=e.target.closest("[data-menu]"); if(m){ e.stopPropagation(); if(menuId===m.dataset.menu&&!$("#rowMenu").hidden) closeRowMenu(); else openRowMenu(m.dataset.menu,m); return; }
@@ -2007,11 +2052,12 @@ function onSideChange(){ updateSide(); if(doc&&doc.type==="pdf"&&reading()) setZ
 if(sideMQ.addEventListener) sideMQ.addEventListener("change",onSideChange); else if(sideMQ.addListener) sideMQ.addListener(onSideChange);
 function pushHist(pid){ if(!doc) return; doc.hist=(doc.hist||[]).filter(i=>i!==pid); doc.hist.unshift(pid); if(doc.hist.length>20) doc.hist.length=20; }
 function histHTML(){
-  if(!doc||!doc.hist) return "";
-  const cur=pop&&pop.kind==="para"?pop.pid:-1;
-  const items=doc.hist.filter(i=>i!==cur&&doc.paras[i]&&doc.paras[i].zh).slice(0,10);
+  if(!doc) return "";
+  const cur=pop&&pop.kind==="para"?pop.pid:-1, h=doc.hist||[], seen=new Set(h);
+  /* 這次翻過的排前面，接著是以前翻過的 */
+  const items=h.concat(doc.paras.map((p,i)=>i).filter(i=>doc.paras[i].zh&&!seen.has(i))).filter(i=>i!==cur&&doc.paras[i]&&doc.paras[i].zh).slice(0,10);
   if(!items.length) return "";
-  return '<div class="hist"><span class="lab">'+(ZH()?"剛才看過":"剛才翻過")+'</span>'+items.map(i=>'<button class="hi" data-a="hist" data-pid="'+i+'"><span>'+esc(doc.paras[i].zh)+"</span></button>").join("")+"</div>";
+  return '<div class="hist"><span class="lab">'+(ZH()?"看過的段落":"翻過的段落")+'</span>'+items.map(i=>'<button class="hi" data-a="hist" data-pid="'+i+'"><span>'+esc(doc.paras[i].zh)+"</span></button>").join("")+"</div>";
 }
 function scrollToPara(pid){
   let y=null, x=viewer.scrollLeft;
@@ -2277,7 +2323,7 @@ function renderWords(){
   const gs=filteredGroups(), isZh=g=>g.e.kind==="zh";
   document.querySelectorAll("#wFilt [data-wf]").forEach(b=>b.classList.toggle("on",b.dataset.wf===wFilt));
   if(!gs.length){ box.innerHTML='<div class="empty"><svg class="mini" viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span class="pipsay">'+(Object.keys(dict).length?(q?"找不到符合的字。":wFilt==="zh"?"還沒有名詞解釋。在中文文件裡選取一個詞，<br>按「解釋這個詞」就會收進來。":"這一類還沒有字。"):"還沒有生字喔！<br>讀文件時點一下不懂的字，Pip 會幫你記在這裡。")+"</span></div>"; return; }
-  const row=g=>{ const e=g.e, st=isZh(g)?"zh":wStat(g), fr=e.from&&e.from.n?'<em class="wsrc">'+esc(e.from.n.length>34?e.from.n.slice(0,33)+"…":e.from.n)+(e.from.p?", p."+e.from.p:"")+"</em>":"";
+  const row=g=>{ const e=g.e, st=isZh(g)?"zh":wStat(g), fr=e.from&&e.from.n?'<em class="wsrc">'+esc(e.from.n.length>34?e.from.n.slice(0,33)+"…":e.from.n)+(e.from.p?", p."+esc(e.from.p):"")+"</em>":"";
     return '<article class="wrow st-'+st+'"><span class="wbar"></span><div class="wmain"><div class="wtop"><b'+(isZh(g)?"":' lang="en"')+'>'+esc(isZh(g)?(e.lemma||g.head):g.head)+'</b>'+(isZh(g)?"":'<button class="spk wsay" data-w="'+esc(g.head)+'" aria-label="聽發音">'+SPK+"</button>")+(e.ipa?'<span class="wm">'+esc(e.ipa)+"</span>":"")+'</div><div class="ms">'+esc((e.senses||[]).join("；"))+"</div>"+(e.note&&!/沒有特別/.test(e.note)?'<div class="nt">'+esc(e.note)+"</div>":"")+fr+'</div><div class="wside"><span class="wst">'+({new:"新字",learn:"學習中",known:"已熟悉",zh:"名詞"})[st]+"</span>"+(e.pos?'<span class="chip">'+esc(e.pos)+"</span>":"")+'<button class="wdel" data-keys="'+esc(g.keys.join(","))+'" aria-label="從生字本移除" title="從生字本移除">✕</button></div></article>'; };
   if(wFilt==="doc"){
     const m=new Map(); gs.forEach(g=>{ const n=g.e.from&&g.e.from.n||"其他來源"; if(!m.has(n)) m.set(n,[]); m.get(n).push(g); });
@@ -3358,7 +3404,7 @@ function drawPop(fresh){
     else if(p.err) h+=errBlock(p.err)+(p.err.code!=="no_key"?'<div class="pf"><button class="lk" data-a="retry">再試一次</button></div>':"");
     else h+='<div class="zh muted">'+(ZH()?"整理中…":"翻譯中…")+'</div>';
     if(pop.plain||pop.plainBusy) h+='<div class="here"><span class="lab">說白一點</span>'+(pop.plain?esc(pop.plain):'<span class="muted">整理中…</span>')+"</div>";
-    if(pop.editNote) h+='<div class="notebox"><textarea id="noteIn" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
+    if(pop.editNote) h+='<div class="notebox"><textarea id="noteIn" aria-label="段落筆記" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
     else if(m.notes[pid]) h+='<div class="here"><span class="lab">我的筆記</span>'+esc(m.notes[pid])+"</div>";
     if(pop.mkPick) h+='<div class="mkpick">'+Object.keys(MKN).map(c=>'<button class="act mkc mkc-'+c+(m.hl[pid]&&hlCol(m.hl[pid])===c?" on":"")+'" data-a="mkc" data-c="'+c+'">'+MKN[c]+"</button>").join("")+(m.hl[pid]?'<button class="act" data-a="mkc" data-c="">取消重點</button>':"")+"</div>";
     h+='<div class="actrow">'+act("plain","說白一點")+(ZH()?"":act("read",speaking?"停止朗讀":"朗讀英文",speaking))+act("bm",m.bm.includes(pid)?"已加書籤":"加書籤",m.bm.includes(pid))+act("mk",m.hl[pid]?"重點："+MKN[hlCol(m.hl[pid])]:"畫重點",!!m.hl[pid])+(pop.editNote?"":act("note",m.notes[pid]?"編輯筆記":"寫筆記"))+(p.zh&&!p.busy?act("copy",ZH()?"複製重點":"複製譯文"):"")+"</div>";
@@ -4003,11 +4049,13 @@ $("#bkImp").onclick=()=>$("#bkFile").click();
 $("#bkFile").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{
-    const j=JSON.parse(await f.text()); if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔");
+    let j=JSON.parse(await f.text()); if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔"); j=cleanImport(j);
     await applyMerged(mergeSync(await collectLocal(),j));
-    for(const n of j.notesData||[]){ if(!n||!n.key) continue; const o=await DB.nget(n.key).catch(()=>null); if(!o||(n.t||0)>(o.t||0)) await DB.nput(n); }
-    if(j.settings){ const st=j.settings; if(st.theme){ S.theme=st.theme; store.set("yidu:theme",st.theme); $("#theme").value=st.theme; } if(st.zhs){ S.zhs=+st.zhs; store.set("yidu:zhs",String(S.zhs)); $("#zhs").value=S.zhs; } if(st.pv){ Object.assign(PV,st.pv); savePV(); } applyLook(); }
-    syncSoon(); toast("已匯入備份：生字本 "+Object.keys(j.words||{}).length+" 個字，"+Object.keys(j.docs||{}).length+" 份文件的紀錄");
+    await flushNote();
+    for(const n of j.notesData){ const o=await DB.nget(n.key); if(!o){ await DB.nput(n); showNote(n.key,n); } else if((n.t||0)>(o.t||0)){ const x=mergeNote(o,n); await DB.nput(x); showNote(n.key,x); } }   // 兩邊都有就合併，不整本蓋掉
+    if(j.settings){ const st=j.settings; if(st.theme){ S.theme=st.theme; store.set("yidu:theme",st.theme); $("#theme").value=st.theme; } if(st.zhs){ S.zhs=+st.zhs; store.set("yidu:zhs",String(S.zhs)); $("#zhs").value=S.zhs; } if(st.pv){ Object.assign(PV,st.pv); savePV(); } if("focus" in st){ S.focus=st.focus; store.set("yidu:focus",S.focus?"1":"0"); $("#focusOn").checked=S.focus; } if("terms" in st){ S.termsEn=st.terms; store.set("yidu:terms",S.termsEn?"1":"0"); $("#termsOn").checked=S.termsEn; } applyLook(); }
+    const lost=Object.keys(j.words).filter(k=>!dict[k]).length;
+    syncSoon(); toast("已合併備份：生字本 "+(Object.keys(j.words).length-lost)+" 個字，"+Object.keys(j.docs).length+" 份文件的紀錄。"+(lost?"另外 "+lost+" 個字你在備份後刪掉了，沒有加回來。":""));
   }catch(err){ toast("匯入失敗："+((err&&err.message)||"檔案格式不對")); }
 });
 const docKeys=()=>store.keys().filter(k=>/^yidu:(doc|meta|ocr|mig):/.test(k||""));
@@ -4042,22 +4090,26 @@ setTimeout(()=>{ try{ const m=sessionStorage.getItem("yidu:msg"); if(m){ session
 /* ================= Google Drive sync ================= */
 const GCID="650874095623-3vmnr9k2r8vneqveb6mdv63sho5chino.apps.googleusercontent.com";
 const GSCOPE="openid email profile https://www.googleapis.com/auth/drive.appdata";
-const G={token:null,exp:0,client:null};
+const G={token:null,exp:0,client:null,acct:null,raw:null,nr:false};
 const AUTHW="https://pip-auth.yuuu1223hmh.workers.dev"; /* Pip 登入續約伺服器網址（Cloudflare Worker）；空白＝每小時重新連線的舊方式 */
-try{ const t=JSON.parse(sessionStorage.getItem("yidu:gtok")||store.get("yidu:gtok")||"null"); if(t&&t.exp>Date.now()+60000){ G.token=t.t; G.exp=t.exp; } }catch(e){}
-function setToken(t,sec){ G.token=t; G.exp=Date.now()+(sec||3600)*1000; const v=JSON.stringify({t,exp:G.exp}); try{ sessionStorage.setItem("yidu:gtok",v); }catch(e){} store.set("yidu:gtok",v); }
-const gValid=()=>!!G.token&&G.exp>Date.now()+60000;
+/* 連線憑證只認 localStorage 這一份，並記著是哪個帳號的（a＝帳號雜湊，還沒確認過是 null）。別的分頁換帳號或登出，這裡馬上跟著變 */
+try{ sessionStorage.removeItem("yidu:gtok"); }catch(e){}
+function adoptTok(){ const raw=store.get("yidu:gtok")||null; if(raw===G.raw) return; let t=null; try{ t=JSON.parse(raw); }catch(e){} G.raw=raw; G.token=t&&t.t||null; G.exp=t&&+t.exp||0; G.acct=t&&t.a||null; G.nr=!!(t&&t.nr); }
+function putTok(){ store.set("yidu:gtok",JSON.stringify({t:G.token,exp:G.exp,a:G.acct,nr:G.nr?1:0})); G.raw=store.get("yidu:gtok"); }
+function setToken(t,sec,nr){ G.token=t; G.exp=Date.now()+(sec||3600)*1000; G.acct=null; G.nr=!!nr; putTok(); }   // nr＝這次登入沒有拿到新的續約憑證
+function dropTok(){ G.token=null; G.exp=0; G.acct=null; store.del("yidu:gtok"); G.raw=null; }
+const gValid=()=>{ if(stale()) return false; adoptTok(); return !!store.get("yidu:gsigned")&&!!G.token&&G.exp>Date.now()+60000; };
 (function(){
   const h=location.hash;
   if(/access_token=|error=/.test(h)){
     const p=new URLSearchParams(h.slice(1));
-    if(p.get("access_token")&&p.get("state")&&p.get("state")===store.get("yidu:gstate")){ setToken(p.get("access_token"),+p.get("expires_in")||3600); store.set("yidu:gsigned","1"); setTimeout(()=>{ fetchProfile(); syncNow(); },800); }
+    if(p.get("access_token")&&p.get("state")&&p.get("state")===store.get("yidu:gstate")){ store.set("yidu:gsigned","1"); setToken(p.get("access_token"),+p.get("expires_in")||3600,true); setTimeout(()=>syncNow(),800); }
     else if(p.get("error")) setTimeout(()=>toast("Google 登入沒有完成。"),600);
     backFromG=true; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   }
   if(/pip_at=|pip_err=/.test(h)){
     const p=new URLSearchParams(h.slice(1));
-    if(p.get("pip_at")&&p.get("pip_n")&&p.get("pip_n")===store.get("yidu:gstate")){ setToken(p.get("pip_at"),+p.get("pip_exp")||3600); if(p.get("pip_rt")) store.set("yidu:grt",p.get("pip_rt")); store.set("yidu:gsigned","1"); setTimeout(()=>{ fetchProfile(); syncNow(); },800); }
+    if(p.get("pip_at")&&p.get("pip_n")&&p.get("pip_n")===store.get("yidu:gstate")){ store.set("yidu:gsigned","1"); if(p.get("pip_rt")) store.set("yidu:grt",p.get("pip_rt")); setToken(p.get("pip_at"),+p.get("pip_exp")||3600,!p.get("pip_rt")); setTimeout(()=>syncNow(),800); }
     else setTimeout(()=>toast("Google 登入沒有完成。"),600);
     backFromG=true; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   }
@@ -4065,7 +4117,7 @@ const gValid=()=>!!G.token&&G.exp>Date.now()+60000;
 function initGIS(){
   if(G.client||!(window.google&&google.accounts&&google.accounts.oauth2)) return;
   G.client=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,
-    callback:r=>{ if(r&&r.access_token){ setToken(r.access_token,+r.expires_in||3600); store.set("yidu:gsigned","1"); renderSync(); fetchProfile(); syncNow(); } else toast("Google 登入沒有完成。"); },
+    callback:r=>{ if(r&&r.access_token){ store.set("yidu:gsigned","1"); setToken(r.access_token,+r.expires_in||3600,true); renderSync(); syncNow(); } else toast("Google 登入沒有完成。"); },
     error_callback:e=>{ if(e&&e.type==="popup_closed") return; toast("登入視窗打不開，請到設定按「改用整頁登入」。"); }});
 }
 function loadGIS(){
@@ -4076,9 +4128,12 @@ function loadGIS(){
 let gRef=null;
 function gRefresh(){
   if(!AUTHW||!store.get("yidu:grt")||!navigator.onLine) return Promise.resolve(false);
-  if(gRef) return gRef;
-  gRef=fetch(AUTHW+"/auth/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rt:store.get("yidu:grt")})})
+  if(gRef) return gRef; adoptTok();
+  if(G.nr&&!G.acct&&G.token) return Promise.resolve(false);   // 剛登入的帳號還沒確認，手上的續約憑證可能是前一個帳號的
+  const rt=store.get("yidu:grt");
+  gRef=fetch(AUTHW+"/auth/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rt})})
     .then(async r=>{ const j=await r.json().catch(()=>({}));
+      if(store.get("yidu:grt")!==rt||!store.get("yidu:gsigned")) return gValid();   // 等待時別的分頁登出或換了帳號
       if(r.ok&&j.access_token){ setToken(j.access_token,+j.expires_in||3600); return true; }
       if(r.status===400) store.del("yidu:grt");
       return false; })
@@ -4098,12 +4153,17 @@ function gRedirect(){
   location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GCID,redirect_uri:location.origin+location.pathname,response_type:"token",scope:GSCOPE,include_granted_scopes:"true",state:st});
 }
 async function gfetch(url,opt){
-  opt=opt||{}; if(!gValid()) await gRefresh(); if(!gValid()) throw {code:"gauth"};
+  opt=opt||{};
+  /* 每次連雲端硬碟前都確認：憑證的帳號＝這台資料的帳號 */
+  const ready=async()=>{ if(!gValid()) await gRefresh(); if(!gValid()) throw {code:"gauth"};
+    if(!acctSame()&&!(await acctOK(syncQuiet))||!gValid()||!acctSame()||(syncAcct&&syncAcct!==G.acct)) throw {code:"gacct",message:"還沒確認 Google 帳號"}; };
+  await ready();
   const go=()=>{ const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),60000);
     return fetch(url,Object.assign({},opt,{signal:ac.signal,headers:Object.assign({},opt.headers||{},{Authorization:"Bearer "+G.token})})).finally(()=>clearTimeout(tm)); };
   let r=await go();
-  if(r.status===401&&await gRefresh()) r=await go();
-  if(r.status===401){ G.token=null; try{ sessionStorage.removeItem("yidu:gtok"); }catch(e){} store.del("yidu:gtok"); throw {code:"gauth"}; }
+  if(r.status===401&&await gRefresh()){ await ready(); r=await go(); }
+  if(r.status===401){ dropTok(); throw {code:"gauth"}; }
+  if(stale()) throw {code:"gacct"};
   if(!r.ok){ let m=""; try{ m=(await r.json()).error.message; }catch(e){} throw {code:"gdrive",status:r.status,message:m}; }
   return r;
 }
@@ -4119,6 +4179,19 @@ async function driveUpload(name,blob,id){
   const r=await gfetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:fd});
   return (await r.json()).id;
 }
+const driveDel=id=>gfetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id),{method:"DELETE"}).catch(e=>{ if(!(e&&e.status===404)) throw e; });
+async function driveDelFile(id){ // 只刪「上傳到雲端」的檔案，不會動到同步紀錄
+  let m=null; try{ m=await (await gfetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?fields=id,name")).json(); }catch(e){ if(e&&e.status===404) return "gone"; throw e; }
+  if(!/^file-/.test(m.name||"")) throw {code:"gdrive"};
+  await driveDel(id);
+}
+async function driveHas(id){ try{ await gfetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?fields=id,name"); return true; }catch(e){ if(e&&e.status===404) return false; throw e; } }
+/* 雲端那份已經不在：記下這個編號，其他裝置才不會又顯示「雲端有備份」 */
+async function forgetCloud(cid){
+  if(!cid) return; const cd=getJSON("yidu:cdel",{}); cd[cid]=Date.now(); store.set("yidu:cdel",JSON.stringify(cd));
+  try{ for(const r of await DB.all()) if(r.cloudId===cid){ r.cloudId=""; await DB.put(r); } }catch(e){}
+  store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>c.cloudId===cid?Object.assign(c,{cloudId:""}):c))); syncSoon(); refreshLists();
+}
 const driveGet=id=>gfetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media");
 const getJSON=(k,d)=>{ try{ return JSON.parse(store.get(k)||"null")||d; }catch(e){ return d; } };
 async function collectLocal(){
@@ -4126,7 +4199,7 @@ async function collectLocal(){
   try{ for(const k of store.keys()){ if(!k||!k.startsWith("yidu:doc:")) continue; docs[k]={zh:getJSON(k,[]),meta:getJSON("yidu:meta:"+k,{})}; } }catch(e){}
   let rec=[]; try{ rec=(await DB.all()).map(r=>({id:r.id,kind:r.kind,name:r.name,src:r.src||"",time:r.time,cloudId:r.cloudId||"",folder:r.folder||"",ft:r.ft||0,nt:r.nt||0,added:r.added||0})); }catch(e){}
   const ids=new Set(rec.map(r=>r.id)); rec=rec.concat(getJSON("yidu:cloud",[]).filter(c=>!ids.has(c.id)));
-  return {v:1,t:Date.now(),words:dict,wdel:getJSON("yidu:wdel",{}),srs:getJSON("yidu:srs",{}),docs,recent:rec,folders:folders(),rdel:getJSON("yidu:rdel",{}),notes:getJSON("yidu:nidx",{})};
+  return {v:1,t:Date.now(),words:dict,wdel:getJSON("yidu:wdel",{}),srs:getJSON("yidu:srs",{}),docs,recent:rec,folders:folders(),rdel:getJSON("yidu:rdel",{}),cdel:getJSON("yidu:cdel",{}),notes:getJSON("yidu:nidx",{})};
 }
 function mergeSync(L,R){
   if(!R||!R.v) return L;
@@ -4144,11 +4217,12 @@ function mergeSync(L,R){
   }
   const rd=Object.assign({},R.rdel||{}); for(const [k,t] of Object.entries(L.rdel||{})) rd[k]=Math.max(rd[k]||0,t);
   const rm=new Map();
-  for(const r of [...(R.recent||[]),...(L.recent||[])]){ const o=rm.get(r.id); if(!o){ rm.set(r.id,Object.assign({},r)); continue; }
+  const cx=Object.assign({},R.cdel,L.cdel); for(let r of [...(R.recent||[]),...(L.recent||[])]){ if(r.cloudId&&cx[r.cloudId]) r=Object.assign({},r,{cloudId:""}); const o=rm.get(r.id); if(!o){ rm.set(r.id,Object.assign({},r)); continue; }
     o.time=Math.max(o.time||0,r.time||0); o.cloudId=o.cloudId||r.cloudId; o.added=Math.min(o.added||Infinity,r.added||Infinity); if(o.added===Infinity) o.added=0;
     if((r.ft||0)>(o.ft||0)){ o.folder=r.folder||""; o.ft=r.ft; } if((r.nt||0)>(o.nt||0)){ o.name=r.name; o.nt=r.nt; } }
   out.recent=[...rm.values()].filter(r=>!(rd[r.id]&&rd[r.id]>=(r.time||0))).sort((a,b)=>(b.time||0)-(a.time||0)).slice(0,300);
   out.rdel={}; for(const [k,t] of Object.entries(rd)) if(t>cut) out.rdel[k]=t;
+  out.cdel=Object.assign({},R.cdel||{}); for(const [k,t] of Object.entries(L.cdel||{})) out.cdel[k]=Math.max(out.cdel[k]||0,t);
   const FL=L.folders||{list:[],del:{}}, FR=R.folders||{list:[],del:{}}, fd=Object.assign({},FR.del||{}); for(const [k,t] of Object.entries(FL.del||{})) fd[k]=Math.max(fd[k]||0,t);
   const fm=new Map(); for(const f of [...(FR.list||[]),...(FL.list||[])]){ const o=fm.get(f.id); if(!o||(f.t||0)>(o.t||0)) fm.set(f.id,Object.assign({},f)); }
   out.folders={list:[...fm.values()].filter(f=>!(fd[f.id]&&fd[f.id]>=(f.t||0))),del:fd};
@@ -4163,9 +4237,10 @@ async function applyMerged(M){
   for(const [k,d] of Object.entries(M.docs||{})){ if(d.zh&&d.zh.some(Boolean)) store.set(k,JSON.stringify(d.zh)); else if(!store.get(k)) store.set(k,"[]"); if(d.meta&&d.meta.t) store.set("yidu:meta:"+k,JSON.stringify(mergeMeta(getJSON("yidu:meta:"+k,{}),d.meta))); }
   store.set("yidu:cloud",JSON.stringify(M.recent||[]));
   if(M.folders) store.set("yidu:folders",JSON.stringify(M.folders));
-  if(M.rdel) store.set("yidu:rdel",JSON.stringify(M.rdel));
+  if(M.rdel) store.set("yidu:rdel",JSON.stringify(M.rdel)); if(M.cdel) store.set("yidu:cdel",JSON.stringify(M.cdel));
   try{
     for(const r of M.recent||[]){ const loc=await DB.get(r.id); if(!loc) continue; let ch=false;
+      if(loc.cloudId&&(M.cdel||{})[loc.cloudId]){ loc.cloudId=""; ch=true; }
       if(r.cloudId&&loc.cloudId!==r.cloudId){ loc.cloudId=r.cloudId; ch=true; }
       if((r.ft||0)>(loc.ft||0)){ loc.folder=r.folder||""; loc.ft=r.ft; ch=true; }
       if((r.nt||0)>(loc.nt||0)){ loc.name=r.name; loc.nt=r.nt; ch=true; if(doc&&doc.rid===loc.id){ doc.name=loc.name; setTitle(doc.name,doc.sub); } }
@@ -4179,26 +4254,28 @@ async function applyMerged(M){
   }
   if(view==="home") renderRecent(); if(view==="dict") renderWords(); if(view==="lib") renderLib();
 }
-let syncing=false, syncT=null;
+let syncing=false, syncT=null, syncQuiet=false, syncAcct=null;
 function syncSoon(){ if(!store.get("yidu:gsigned")) return; store.set("yidu:dirty","1"); clearTimeout(syncT); syncT=setTimeout(()=>{ if(gValid()) syncNow(true); else renderSync(); },6000); }
 async function syncNow(quiet){
   if(syncing) return;
   if(!gValid()) await gRefresh();
   if(!gValid()){ renderSync(); if(!quiet){ toast("請先連線 Google。"); openDrawer("set"); } return; }
-  syncing=true; renderSync();
+  if(!(await acctOK(quiet))||syncing||!acctSame()) return;
+  syncing=true; syncQuiet=!!quiet; syncAcct=G.acct; renderSync();
   try{
     const f=await driveFind("pip-sync.json");
-    const remote=f?await (await driveGet(f.id)).json():null;
+    const remote=f?await (await driveGet(f.id)).json():null; if(!acctSame()&&!(await acctOK(quiet))||syncAcct!==G.acct) throw {code:"gacct"};
     const merged=mergeSync(await collectLocal(),remote);
     await applyMerged(merged);
     await syncNotes(merged);
     await driveUpload("pip-sync.json",new Blob([JSON.stringify(merged)],{type:"application/json"}),f&&f.id);
-    try{ await syncKeys(); }catch(e){ if(e&&e.code==="gauth") throw e; }
+    try{ await syncKeys(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; }
     store.set("yidu:lastsync",String(Date.now())); store.del("yidu:dirty"); if(!quiet) toast("已同步");
   }catch(e){
     if(e&&e.code==="gauth"){ if(!quiet) toast("Google 連線過期了，請重新連線。"); }
+    else if(e&&e.code==="gacct"){}
     else if(!quiet) toast("同步失敗："+((e&&e.message)||(e&&e.status)||"請稍後再試"));
-  }finally{ syncing=false; renderSync(); }
+  }finally{ syncing=false; syncQuiet=false; syncAcct=null; renderSync(); }
 }
 async function syncKeys(){
   const f=await driveFind("pip-keys.json");
@@ -4229,15 +4306,80 @@ function renderSync(){
   const av=$("#meAvatar"); if(signed&&pf&&pf.picture){ if(av.getAttribute("src")!==pf.picture) av.src=pf.picture; av.hidden=false; $("#mePip").style.display="none"; } else { av.hidden=true; $("#mePip").style.display=""; }
   $("#meIn").textContent=signed?"重新連線":"用 Google 登入"; $("#meIn").hidden=signed&&ok; $("#meSyncBtn").hidden=!ok;
 }
+/* 這張憑證是誰的。直接用憑證問 Google，不看存著的帳號資料 */
 async function fetchProfile(){
-  try{ const r=await gfetch("https://www.googleapis.com/oauth2/v3/userinfo"); const j=await r.json(); store.set("yidu:gprof",JSON.stringify({name:j.name||"",email:j.email||"",picture:j.picture||""})); renderSync(); }catch(e){}
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),20000);
+  try{ const r=await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{signal:ac.signal,headers:{Authorization:"Bearer "+G.token}}); if(r.status===401) return "expired"; if(!r.ok) return null; const j=await r.json(); return j.email?{name:j.name||"",email:j.email,picture:j.picture||""}:null; }catch(e){ return null; }finally{ clearTimeout(tm); }
 }
 $("#meIn").onclick=gSignIn; $("#meSyncBtn").onclick=()=>syncNow();
 $("#meSettings").appendChild($("#paneSet")); $("#paneSet").hidden=false;
 $("#gIn").onclick=gSignIn; $("#syncChip").onclick=()=>{ if(!syncing) gSignIn(); };
 $("#gSync").onclick=()=>syncNow();
 $("#gRedirect").onclick=gRedirect;
-$("#gOut").onclick=()=>{ const grt=store.get("yidu:grt"); if(AUTHW&&grt){ fetch(AUTHW+"/auth/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rt:grt})}).catch(()=>{}); } store.del("yidu:grt"); try{ if(G.token&&window.google&&google.accounts) google.accounts.oauth2.revoke(G.token,()=>{}); }catch(e){} G.token=null; G.exp=0; try{ sessionStorage.removeItem("yidu:gtok"); }catch(e){} store.del("yidu:gtok"); store.del("yidu:gsigned"); store.del("yidu:gprof"); renderSync(); toast("已登出，資料仍留在這台裝置和你的雲端硬碟。"); };
+/* 這台的資料屬於哪個帳號：yidu:glast（只存雜湊，不存信箱）。舊版沒有記，就看存著的帳號資料 */
+const mailHash=p=>p&&p.email?hashS(p.email.toLowerCase()):null;
+const owner=()=>store.get("yidu:glast")||mailHash(getJSON("yidu:gprof",null));
+const acctSame=()=>{ adoptTok(); return !!G.acct&&G.acct===store.get("yidu:glast"); };
+function signOut(){
+  const o=owner(); if(o) store.set("yidu:glast",o);
+  const grt=store.get("yidu:grt"); if(AUTHW&&grt){ fetch(AUTHW+"/auth/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rt:grt}),keepalive:true}).catch(()=>{}); } store.del("yidu:grt");
+  try{ if(G.token&&window.google&&google.accounts) google.accounts.oauth2.revoke(G.token,()=>{}); }catch(e){}
+  for(const k of ["gsigned","gprof","dirty"]) store.del("yidu:"+k); dropTok(); clearTimeout(syncT); renderSync();
+}
+/* 清掉這台裝置上 Pip 的所有資料。next＝換帳號時，清乾淨之後才寫進去的新帳號 */
+async function eraseAll(next){
+  let ok=true; toast("正在清除…"); const tok=store.get("yidu:gtok"), grt=G.nr?null:store.get("yidu:grt"), own=owner();
+  LOCK=true; PEND.clear(); if(nsT){ clearTimeout(nsT); nsT=null; } clearTimeout(posT); clearTimeout(syncT); doc=null;
+  const bump=()=>localStorage.setItem("yidu:epoch",Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const rm=keep=>{ for(const k of Object.keys(localStorage)) if(k.startsWith("yidu:")&&!keep.includes(k)) localStorage.removeItem(k); };
+  const keep=["yidu:epoch","yidu:glast"]; if(next) keep.push("yidu:gsigned","yidu:gtok","yidu:grt");
+  try{ bump(); rm(keep); if(own) localStorage.setItem("yidu:glast",own); }catch(e){ ok=false; }   // 其他分頁從這一刻起不能再寫；金鑰和生字最先刪。全部清完前都記得舊帳號，中途關掉下次才會問
+  const wipe=async(o,st)=>{ const db=await o.open(); await new Promise((res,rej)=>{ const t=db.transaction(st,"readwrite"); for(const x of st) t.objectStore(x).clear(); t.oncomplete=res; t.onerror=t.onabort=()=>rej(t.error); }); };
+  try{ await wipe(DB,["docs","notes"]); }catch(e){ ok=false; }
+  try{ await wipe(OCRC,["ocr"]); }catch(e){ ok=false; }
+  try{
+    if(ok&&!next) keep.pop();
+    rm(keep); bump();   // 清除途中重新載入的分頁可能讀到舊資料，全部刪完再換一次，讓它們再重新載入
+    if(next&&ok){ const t=JSON.parse(tok); t.a=next.h; localStorage.setItem("yidu:gprof",JSON.stringify(next.p)); localStorage.setItem("yidu:gtok",JSON.stringify(t)); if(!grt) localStorage.removeItem("yidu:grt"); localStorage.setItem("yidu:glast",next.h); }
+    else if(!ok){ for(const k of ["gsigned","gtok","grt"]) localStorage.removeItem("yidu:"+k); if(own) localStorage.setItem("yidu:glast",own); }   // 沒清乾淨就不連新帳號
+  }catch(e){ ok=false; }
+  try{ sessionStorage.setItem("yidu:msg",ok?"已清除這台裝置上的 Pip 資料。":"有些資料沒清掉，請到瀏覽器設定清除這個網站的資料。"); }catch(e){}
+  location.reload();
+}
+$("#gOut").onclick=async()=>{
+  const rec=await DB.all().catch(()=>[]), only=rec.filter(r=>!r.cloudId).length, w=[];
+  if(store.get("yidu:dirty")) w.push("還有變更沒同步到雲端。");
+  if(only) w.push("有 "+only+" 份檔案沒有上傳到雲端。");
+  $("#outWarn").textContent=w.length?w.join("")+"選「登出並清除」的話，這些就找不回來。":""; $("#outWarn").hidden=!w.length; $("#dlgOut").hidden=false;
+};
+$("#outKeep").onclick=()=>{ $("#dlgOut").hidden=true; signOut(); toast("已登出。資料和金鑰仍留在這台裝置，雲端的資料也還在。"); };
+$("#outWipe").onclick=()=>{ $("#dlgOut").hidden=true; signOut(); eraseAll(); };
+/* 換了 Google 帳號：先問，不讓前一個帳號的資料混進去 */
+let acctP=null, acctDone=null;
+function acctOK(quiet){ return acctP||(acctP=acctCheck(quiet).finally(()=>{ acctP=null; })); }
+async function acctCheck(quiet){
+  if(!gValid()) return false; if(acctSame()) return true;
+  const tok=G.token, p=await fetchProfile(); if(!gValid()||G.token!==tok) return false;
+  if(p==="expired"){ dropTok(); renderSync(); if(!quiet) toast("Google 連線過期了，請重新連線。"); return false; }
+  if(!p){ if(!quiet) toast("讀不到 Google 帳號資料，先不連雲端。請稍後再試。"); return false; }
+  const h=mailHash(p), own=owner(), take=()=>{ if(G.nr&&own!==h){ store.del("yidu:grt"); } store.set("yidu:gprof",JSON.stringify(p)); store.set("yidu:glast",h); G.acct=h; G.nr=false; putTok(); renderSync(); return true; };
+  if(own===h) return take();
+  if(!own){ // 舊版登出後不會留下帳號，但看得出這台同步過
+    let used=!!store.get("yidu:lastsync")||Object.keys(getJSON("yidu:nidx",{})).length>0||getJSON("yidu:cloud",[]).some(c=>c.cloudId); if(!used) used=(await DB.all().catch(()=>[])).some(r=>r.cloudId);
+    if(!used) return gValid()&&G.token===tok?take():false; }
+  if(document.hidden&&quiet) return false;
+  $("#acctNew").textContent=p.email; $("#acctWhy").textContent=own?"，但這台裝置上還有另一個帳號的文件、筆記和金鑰。":"。這台裝置上有之前登入時留下的文件、筆記和金鑰。如果之前就是用這個帳號，選「合併」。"; $("#dlgAcct").hidden=false;
+  const a=await new Promise(res=>{ const d=$("#dlgAcct"), mo=new MutationObserver(()=>{ if(d.hidden) acctDone&&acctDone(""); }); acctDone=v=>{ acctDone=null; mo.disconnect(); d.hidden=true; res(v); };
+    mo.observe(d,{attributes:true,attributeFilter:["hidden"]}); $("#acctWipe").onclick=()=>acctDone&&acctDone("wipe"); $("#acctMerge").onclick=()=>acctDone&&acctDone("merge"); });
+  if(a==="other"||stale()) return acctSame()&&gValid();   // 別的分頁已經處理好了
+  adoptTok(); if(G.token!==tok) return false;
+  if(a==="merge"){ // 舊帳號的雲端編號在新帳號沒有用，留著會以為已經備份
+    try{ for(const r of await DB.all()) if(r.cloudId){ r.cloudId=""; await DB.put(r); } }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
+    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); return take(); }
+  if(a==="wipe"){ await eraseAll({p,h}); return false; }
+  signOut(); toast("已取消登入，資料沒有同步。"); return false;
+}
+addEventListener("storage",e=>{ if(!/^yidu:(gtok|gsigned|glast|gprof)$/.test(e.key||"")) return; if(acctDone&&(!store.get("yidu:gsigned")||acctSame())) acctDone("other"); renderSync(); });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&syncT&&gValid()){ clearTimeout(syncT); syncT=null; syncNow(true); } });
 async function uploadRecent(id){
   if(!gValid()){ toast("請先連線 Google，才能上傳檔案。"); openDrawer("set"); return; }
@@ -4247,7 +4389,8 @@ async function uploadRecent(id){
   toast("正在上傳到雲端…");
   try{
     const blob=r.kind==="pdf"?new Blob([r.data],{type:"application/pdf"}):new Blob([JSON.stringify({paras:r.paras})],{type:"application/json"});
-    r.cloudId=await driveUpload("file-"+hashS(id)+(r.kind==="pdf"?".pdf":".json"),blob,r.cloudId);
+    const fn="file-"+hashS(id)+(r.kind==="pdf"?".pdf":".json"); let nid; try{ nid=await driveUpload(fn,blob,r.cloudId); }catch(e){ if(!(r.cloudId&&e&&e.status===404)) throw e; nid=await driveUpload(fn,blob); }
+    r=await DB.get(id)||r; r.cloudId=nid;
     await DB.put(r);
     const cl=getJSON("yidu:cloud",[]).filter(c=>c.id!==id); cl.unshift({id,kind:r.kind,name:r.name,src:r.src||"",time:r.time,cloudId:r.cloudId,folder:r.folder||"",ft:r.ft||0,nt:r.nt||0,added:r.added||0}); store.set("yidu:cloud",JSON.stringify(cl.slice(0,300)));
     toast("已上傳，其他裝置同步後就能打開"); syncNow(true); refreshLists();
@@ -4311,11 +4454,54 @@ function saveNote(){
   if(!doc||!doc.note) return; const d=doc; $("#npSaved").textContent="儲存中…";
   if(nsT&&nsD!==d) flushNote(); clearTimeout(nsT); nsD=d; nsT=setTimeout(()=>writeNote(d),700);
 }
+/* 筆記只留下筆記本會用到的標籤和屬性，其他一律拿掉 */
+const NOTE_TAGS=new Set("A,B,BLOCKQUOTE,BR,CODE,DIV,EM,FIGCAPTION,FIGURE,FONT,H1,H2,H3,H4,H5,H6,HR,I,IMG,LI,MARK,OL,P,PRE,S,SPAN,STRIKE,STRONG,SUB,SUP,TABLE,TBODY,TD,TH,THEAD,TR,U,UL".split(","));
+const NOTE_ATTR=/^(class|style|alt|title|lang|color|width|height|colspan|rowspan|contenteditable|data-p(g|id))$/, NOTE_CSS=["color","background-color","font-weight","font-style","text-decoration","text-decoration-line","text-align"];
 function cleanHTML(h){
   const d=new DOMParser().parseFromString(String(h||""),"text/html");
-  d.querySelectorAll("script,style,iframe,object,embed,link,meta,form").forEach(x=>x.remove());
-  d.querySelectorAll("*").forEach(el=>{ for(const a of [...el.attributes]){ const n=a.name.toLowerCase(); if(n.startsWith("on")||(n==="href"&&/^\s*javascript:/i.test(a.value))||(n==="src"&&!/^data:image\//.test(a.value))) el.removeAttribute(a.name); } });
+  d.querySelectorAll("script,style,template,noscript,svg,math,iframe,object,embed,link,meta,base,title,textarea,select,xmp,noembed,noframes,plaintext").forEach(x=>x.remove());
+  [...d.body.querySelectorAll("*")].forEach(el=>{
+    if(!NOTE_TAGS.has(el.tagName)){ el.replaceWith(...el.childNodes); return; }
+    for(const a of [...el.attributes]){ const n=a.name.toLowerCase(), v=a.value;
+      const ok=n==="href"?el.tagName==="A"&&/^(https?:|mailto:|#)/i.test(v.trim()):n==="src"?el.tagName==="IMG"&&/^data:image\/(png|jpe?g|gif|webp);/i.test(v):n==="class"?/^(ncap|plink)$/.test(v.trim()):n!=="style"&&NOTE_ATTR.test(n);
+      if(n==="style"){ const c=NOTE_CSS.map(k=>[k,el.style.getPropertyValue(k)]).filter(x=>x[1]&&!/[(](?!\s*[\d.])/.test(x[1])), fz=parseFloat(el.style.fontSize); if(fz&&fz<=40&&/px$/.test(el.style.fontSize)) c.push(["font-size",el.style.fontSize]); if(c.length) el.setAttribute("style",c.map(x=>x.join(": ")).join("; ")+";"); else el.removeAttribute("style"); }
+      else if(!ok) el.removeAttribute(a.name); }
+  });
   return d.body.innerHTML;
+}
+/* 匯入的備份可能來自別人：每一項都檢查型別，不認得的不收 */
+function cleanImport(j){
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{}, arr=x=>Array.isArray(x)?x:[], str=(x,n)=>typeof x==="string"||typeof x==="number"?String(x).slice(0,n||4000):"";
+  const soon=Date.now(), num=x=>{ x=+x; return x>0&&isFinite(x)?x:0; }, tm=x=>Math.min(num(x),soon), did=x=>typeof x==="string"&&/^[\w-]{5,200}$/.test(x)?x:"";
+  const bad=k=>k==="__proto__"||k==="constructor"||k==="prototype";
+  const map=(o,fn)=>{ const out={}; for(const [k,v] of Object.entries(obj(o))){ if(bad(k)) continue; const w=fn(v,k); if(w!==undefined) out[k]=w; } return out; };
+  const times=o=>map(o,v=>tm(v)||undefined), key=k=>/^yidu:doc:/.test(k);
+  const idx=o=>Object.fromEntries(Object.entries(o).filter(([k])=>/^\d+$/.test(k)));
+  const meta=m=>{ m=obj(m); const o={bm:[...new Set(arr(m.bm).map(Number).filter(i=>Number.isInteger(i)&&i>=0))],hl:idx(map(m.hl,v=>/^[ybgr]$/.test(v)?v:"y")),notes:idx(map(m.notes,v=>str(v,20000)||undefined))};
+    if(m.lang==="en"||m.lang==="zh") o.lang=m.lang; if(m.bib) o.bib=map(m.bib,v=>str(v)); if(m.mt){ const has=metaItems(o); o.mt=Object.fromEntries(Object.entries(times(m.mt)).filter(([k])=>k in has)); } if(tm(m.pt)) o.pt=tm(m.pt); if(tm(m.t)) o.t=tm(m.t);
+    const p=obj(m.pos); if(num(p.p)) o.pos={p:Math.floor(num(p.p))}; else if(num(p.f)) o.pos={f:Math.min(1,num(p.f))}; return o; };
+  const word=e=>{ if(!e||typeof e!=="object") return undefined; const o={}; for(const [k,v] of Object.entries(e)) if(!bad(k)&&/^(string|number|boolean)$/.test(typeof v)) o[k]=typeof v==="string"?str(v):v;
+    for(const k of ["lemma","ipa","pos","note","kind"]) if(k in o) o[k]=str(o[k]);
+    o.senses=arr(e.senses).slice(0,12).map(x=>str(x)); o.t=tm(e.t); const fr=obj(e.from); if(fr.n) o.from=map(fr,v=>typeof v==="number"?v:str(v)); return o; };
+  const rec=r=>{ r=obj(r); const id=str(r.id,2000); return id?{id,kind:str(r.kind,12),name:str(r.name,500)||"未命名",src:/^https?:\/\//i.test(str(r.src))?str(r.src):"",time:tm(r.time),cloudId:did(r.cloudId),folder:str(r.folder,80),ft:tm(r.ft),nt:tm(r.nt),added:tm(r.added)}:null; };
+  const st=obj(j.settings), F=obj(j.folders);
+  const fin=x=>typeof x==="number"&&isFinite(x), pt=q=>Array.isArray(q)&&fin(q[0])&&fin(q[1])&&q.every(v=>v==null||fin(v));
+  const ink=a=>arr(a).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length&&k.pts.every(pt)&&fin(k.w)&&k.w>0&&k.w<200&&/^#[0-9a-f]{3,8}$/i.test(k.c)&&/^\w{1,12}$/.test(k.t)).map(k=>map(k,(v,n)=>n==="pts"||Array.isArray(v)&&pt(v)||/^(string|number|boolean)$/.test(typeof v)?v:undefined));
+  const tree=(n,d)=>{ n=obj(n); const o={t:str(n.t,200),c:d<60?arr(n.c).slice(0,12).map(c=>tree(c,d+1)):[]}; if(n.q) o.q=str(n.q); if(n.p!=null&&num(n.p)) o.p=num(n.p); if(n.ph!=null&&num(n.ph)) o.ph=num(n.ph); if(Number.isInteger(n.pid)&&n.pid>=0) o.pid=n.pid; if(fin(n._a)) o._a=n._a; return o; };
+  const note=n=>{ if(!n||typeof n!=="object"||!key(str(n.key))) return null; const o={key:str(n.key),name:str(n.name,500),t:tm(n.t),h:Math.min(num(n.h),1e5),html:cleanHTML(str(n.html,1e9)),ink:ink(n.ink),ann:map(n.ann,v=>Array.isArray(v)?ink(v):undefined)};
+    if(n.sum) o.sum=str(n.sum,60000); if(Array.isArray(n.chat)) o.chat=n.chat.slice(-40).map(m=>({r:obj(m).r==="a"?"a":"u",t:str(obj(m).t,60000)}));
+    if(n.mm) o.mm=map(n.mm,v=>v&&v.tree?Object.assign(map(v,x=>typeof x==="number"||typeof x==="boolean"?x:typeof x==="string"?str(x):undefined),{tree:tree(v.tree,0)}):undefined); return o; };
+  const out={v:1,t:tm(j.t),words:map(j.words,word),wdel:{},srs:map(j.srs,v=>map(v,x=>typeof x==="number"&&isFinite(x)?x:undefined)),
+    docs:Object.fromEntries(Object.entries(map(j.docs,d=>({zh:arr(obj(d).zh).map(z=>str(z,60000)),meta:meta(obj(d).meta)}))).filter(([k])=>key(k))),
+    recent:arr(j.recent).map(rec).filter(Boolean).slice(0,300),rdel:{},   // 備份只加資料，不會刪掉這台的東西
+    
+    folders:{list:arr(F.list).map(f=>({id:str(obj(f).id,80),name:str(obj(f).name,200),t:tm(obj(f).t)})).filter(f=>f.id&&f.name),del:{}},
+    notesData:arr(j.notesData).map(note).filter(Boolean),settings:{}};
+  if(/^(auto|light|dark)$/.test(st.theme)) out.settings.theme=st.theme;
+  for(const k of ["focus","terms"]) if(typeof st[k]==="boolean") out.settings[k]=st[k];
+  if(+st.zhs>=14&&+st.zhs<=24) out.settings.zhs=+st.zhs;
+  const pv=obj(st.pv), P={}; if(/^(scroll|single|double)$/.test(pv.mode)) P.mode=pv.mode; if(/^(width|page)$/.test(pv.fit)) P.fit=pv.fit; for(const k of ["night","col"]) if(typeof pv[k]==="boolean") P[k]=pv[k]; if(Object.keys(P).length) out.settings.pv=P;
+  return out;
 }
 const htmlText=h=>(new DOMParser().parseFromString(String(h||"").replace(/<img[^>]*>/gi," ").replace(/<\/?(a|div|p|br|h\d|li|ul|figure|figcaption)\b[^>]*>/gi," $&"),"text/html").body.textContent||"").replace(/\s+/g," ").trim();
 
@@ -4683,7 +4869,7 @@ async function syncNotes(M){
     if(nt===(id&&r.t||0)){ if(nt) have[k]=r; continue; }
     // 以雲端檔案本身為準，不只看索引：另一台可能剛上傳、索引還沒更新
     let j=null; if(!id&&nt){ const f=await driveFind(file(k)); id=f&&f.id; }
-    if(id){ try{ j=await (await driveGet(id)).json(); }catch(e){ if(e&&e.code==="gauth") throw e; if(!(e&&e.status===404)) continue; id=null; } if(j&&j.key!==k){ if(r&&r.id) continue; j=null; id=null; } }
+    if(id){ try{ j=await (await driveGet(id)).json(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; if(!(e&&e.status===404)) continue; id=null; } if(j&&j.key!==k){ if(r&&r.id) continue; j=null; id=null; } }
     if(busy(k)) continue; // 正在打字或等 Pip 回答，下一次同步再處理
     const jt=j&&j.t||0;
     if(!nt&&!jt) continue;
