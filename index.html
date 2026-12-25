@@ -1790,6 +1790,7 @@ $("#dictCount").textContent=Object.keys(dict).length;
 
 /* 別的分頁存了生字或複習紀錄，這裡跟著更新，下次存檔才不會用舊的蓋掉 */
 addEventListener("storage",e=>{ if(LOCK||!e.newValue||(e.key!=="yidu:dict"&&e.key!=="yidu:srs")) return; let v; try{ v=JSON.parse(e.newValue); }catch(x){} if(!v) return;
+  if(PEND.has(e.key)) v=Object.assign({},v,e.key==="yidu:dict"?dict:srs);   // 這裡還有空間不足、沒存進去的字：兩邊都留
   if(e.key==="yidu:dict"){ dict=v; $("#dictCount").textContent=Object.keys(dict).length; if(view==="dict") renderWords(); } else { srs=v; if(view==="dict") renderRvBar(); } updRvBadge(); });
 
 /* ================= Recent documents (IndexedDB) ================= */
@@ -1802,7 +1803,7 @@ const DB={
   /* 存目前這本筆記。資料庫裡的不是我們上次看到的那一版（別的分頁存過），就先合併再存 */
   nsave(d,blind){ let was=0, n=d.note; const put=s=>{ n=d.note; was=n.t; n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; return s.put(n); };
     return this.run("readwrite",s=>{ if(blind) return put(s); const g=s.get(d.note.key); g.onsuccess=()=>{ const o=g.result;
-      if(o&&(o.t||0)!==(d.note.t||0)){ const x=mergeNote(d.note,o,"另一個分頁的版本（"); const c=d.chat; if(doc===d) showNote(d.key,x); else d.note=normNote(x); if(askBusy) d.chat=c; }
+      if(o&&(o.t||0)!==(d.note.t||0)){ const x=mergeNote(d.note,o,"另一個分頁的版本（"); const c=d.chat; if(doc===d) showNote(d.key,x); else d.note=normNote(x); if(askBusy&&c){ const has=new Set(c.map(m=>JSON.stringify(m))); c.unshift(...(o.chat||[]).filter(m=>!has.has(JSON.stringify(m)))); d.chat=c; } }
       put(s); }; return g; },"notes").then(()=>{ d.noteStale=false; noteChanged(n.key); },e=>{ if(d.note===n) n.t=was; throw e; }); },
   nall(){ return this.run("readonly",s=>s.getAll(),"notes"); },
   put(r){ return this.run("readwrite",s=>s.put(r)); },
@@ -2419,34 +2420,44 @@ document.addEventListener("keydown",e=>{
   else if(RV.flip&&/^[123]$/.test(e.key)) gradeRv(+e.key-1);
 });
 $("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}); b.dataset.keys.split(",").forEach(k=>{ delete dict[k]; wd[k]=Date.now(); }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords(); });
-function save(){ if(!doc) return true;
-  if(store.get(doc.key)!==doc.zhRaw) getJSON(doc.key,[]).forEach((z,i)=>{ const p=doc.paras[i]; if(z&&p&&!p.zh&&!p.busy) p.zh=z; });   // 別的分頁翻譯過的補進來
+function save(fresh){ if(!doc) return true;   // fresh＝故意清空譯文，不要補回來
+  if(!fresh&&store.get(doc.key)!==doc.zhRaw) getJSON(doc.key,[]).forEach((z,i)=>{ const p=doc.paras[i]; if(z&&p&&!p.zh&&!p.busy) p.zh=z; });   // 別的分頁翻譯過的補進來
   store.set(doc.key,doc.zhRaw=JSON.stringify(doc.paras.map(p=>p.zh||""))); return saveMeta(); }
 /* 重點和筆記用「原本的檔名」認文件，改名後才不會找不到。原本的檔名記在編號（rid）裡 */
 const origName=(rid,name)=>{ const m=/^text:([\s\S]+)$/.exec(rid||"")||/^pdf:([\s\S]+):\d+$/.exec(rid||""); return m?m[1]:name; };
 const docKey=(rid,name,src,n)=>"yidu:doc:"+(src||origName(rid,name))+":"+n;
-/* 舊版改名後，新的重點和筆記會存在新名字底下：接回來一次。舊的那份留著不刪 */
+/* 兩份不同的 PDF 可能檔名一樣（scan.pdf）。其中一份改過名，就表示是不同的文件，連檔案大小一起認 */
+async function pdfKey(rid,name,src,n){
+  const k=docKey(rid,name,src,n), own="yidu:doc:"+rid.slice(4)+":"+n; base=origName(rid,name); if(src||!rid.startsWith("pdf:")) return k;
+  try{ const all=await allDocs(), me=all.find(r=>r.id===rid); twins=all.filter(r=>r.id!==rid&&!r.src&&/^pdf:/.test(r.id)&&origName(r.id)===base);
+    if(me&&me.key===own||(name!==base?twins.length:!me&&twins.some(r=>r.name!==base))) return own; }catch(e){}
+  return k;
+}
+/* 舊版改名後，新的重點和筆記會存在新名字底下：接回來一次。舊的那份留著不刪。
+   回傳這份文件用過的其他名字，段落數變過時 migrateKey 會接著找 */
 async function adoptRenamed(d){
-  if(!d.rid||d.src) return;
-  const me=await DB.get(d.rid), end=":"+d.paras.length, keys=new Set(), base=origName(d.rid,d.name);
-  if(d.name!==base){ const k="yidu:doc:"+d.name+end; if(!store.get("yidu:mig:ren:"+k)&&!(await allDocs()).some(r=>r.id!==d.rid&&!r.src&&origName(r.id,r.name)===d.name)) keys.add(k); }   // 另有一份真的叫這個名字的文件，就不是我們的
-  if(me&&me.key&&me.key.endsWith(end)) keys.add(me.key);
-  for(const k of keys){ const flag="yidu:mig:ren:"+k; if(k===d.key||store.get(flag)) continue;
-    const zh=getJSON(k,[]), old=getJSON("yidu:meta:"+k,null), n=await DB.nget(k), here=n&&await DB.nget(d.key); if(doc!==d) return;
+  if(!d.rid||d.src) return [];
+  const me=await DB.get(d.rid), end=/:\d+$/, cut=k=>k.replace(end,"")+":", pres=new Set(), base=origName(d.rid,d.name);
+  if(d.name!==base&&!(await allDocs()).some(r=>r.id!==d.rid&&!r.src&&origName(r.id,r.name)===d.name)) pres.add("yidu:doc:"+d.name+":");   // 另有一份真的叫這個名字的文件，就不是我們的
+  if(me&&me.key) pres.add(cut(me.key));
+  pres.delete(cut(d.key));
+  for(const pre of pres){ const k=pre+d.paras.length, flag="yidu:ren:"+k; if(store.get(flag)===d.key) continue;
+    const zh=getJSON(k,[]), old=getJSON("yidu:meta:"+k,null), n=await DB.nget(k), here=n&&await DB.nget(d.key); if(doc!==d) return [];
     if(!old&&!n&&!zh.some(Boolean)) continue;
-    if(n){ const x=here?mergeNote(here,n,"改名後的筆記（"):Object.assign({},n); x.key=d.key; await DB.nput(x); if(doc!==d) return; }
+    if(n){ const x=here?mergeNote(here,n,"改名後的筆記（"):Object.assign({},n); x.key=d.key; await DB.nput(x); if(doc!==d) return []; }
     zh.forEach((z,i)=>{ if(z&&d.paras[i]&&!d.paras[i].zh) d.paras[i].zh=z; });
-    if(old) d.meta=normMeta(mergeMeta(d.meta,old));
-    save(); applyMarks(); store.set(flag,"1"); }
+    if(old){ const ps=JSON.stringify(d.meta.pos), lg=d.meta.lang; d.meta=normMeta(mergeMeta(d.meta,old)); if(d.meta.lang!==lg) applyLang(); if(JSON.stringify(d.meta.pos)!==ps) restorePos(); }
+    save(); applyMarks(); store.set(flag,d.key); }
+  return [...pres];
 }
 const normT=t=>String(t||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,"");
 /* 文件的段落切法改變時（例如 PDF 解析改進），用段落內容把舊的翻譯、螢光筆、段落筆記和手寫筆記接回來 */
 async function migrateKey(d){
-  try{ await adoptRenamed(d); if(doc!==d) return; }catch(e){}
+  let pres=[]; try{ pres=await adoptRenamed(d); if(doc!==d) return; }catch(e){}
   try{
     if(!d||!d.key||store.get("yidu:mig:"+d.key)) return;
-    const pre=d.key.replace(/:\d+$/,"")+":", olds=[];
-    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k!==d.key&&k.startsWith(pre)&&!store.get("yidu:mig:ren:"+k)&&/^\d+$/.test(k.slice(pre.length))) olds.push(k); }
+    const olds=[]; pres.push(d.key.replace(/:\d+$/,"")+":");
+    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k!==d.key&&!store.get("yidu:ren:"+k)&&pres.some(pre=>k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length)))) olds.push(k); }
     if(!olds.length){ store.set("yidu:mig:"+d.key,"1"); return; }
     const T={}; (await DB.all()).forEach(r=>{ if(!r||!r.key) return; const tx=Array.isArray(r.texts)?r.texts:Array.isArray(r.paras)?r.paras.map(p=>typeof p==="string"?p:(p&&p.t)||""):null; if(tx) T[r.key]=tx; });
     const idx={}; d.paras.forEach((p,i)=>{ const k=normT(p.t); if(k&&idx[k]==null) idx[k]=i; });
@@ -2739,7 +2750,8 @@ async function openPdf(buf,name,meta){
   all=all.filter(p=>big(p)||(!hdr2(p)&&!(exact[p.t]>=3&&(p.items.every(i=>i.edge||i.hf)||p.t.replace(/\s/g,"").length<=6))&&!(rep(norm(p.t))&&(p.items.every(i=>i.edge)||count[norm(p.t)]>=pdf.numPages*0.3))&&!/^[\d\s\-–—]{1,9}$/.test(p.t)&&p.t.length>1));
   const paras=all.map((p,i)=>{ p.items.forEach(it=>it.para=i); return {t:stripFnNum(fixCJK(p.t)),zh:"",busy:false}; });
   const rid=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength));
-  doc={type:"pdf",name,src:meta.src||"",rid,key:docKey(rid,name,meta.src,paras.length),paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
+  const key=await pdfKey(rid,name,meta.src,paras.length); if(myGen!==gen) return;
+  doc={type:"pdf",name,src:meta.src||"",rid,key,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
   doc.col=scanCols(pages); doc.head=!!(doc.col&&doc.col.two&&pages[0].span&&PV.col!==false&&PV.fit==="width"); restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("pdf");
   buildPages(); hideLoading(); viewer.scrollTop=0; if(colOn()) viewer.scrollLeft=colLeft(pages[0],0); showColHint();
   doc.sub=pdf.numPages+" 頁"+(doc.zh?" · 中文文件":""); setTitle(name, doc.sub); updatePageNum(); restorePos();
@@ -3875,7 +3887,7 @@ $("#paneTools").addEventListener("click",e=>{
   else if(t==="lay"){ $("#drawer").hidden=true; toggleLay(); }
   else if(t==="note"){ $("#drawer").hidden=true; toggleNotes(); }
   else if(t==="cap"){ $("#drawer").hidden=true; captureToNotes(); }
-  else if(t==="lang"){ if(!doc) return; doc.meta.lang=doc.zh?"en":"zh"; doc.paras.forEach(p=>{ p.zh=""; p.failed=false; }); save(); saveMeta(); closePop(); applyLang(); doc.sub=doc.sub.replace(/ · 中文文件$/,"")+(doc.zh?" · 中文文件":""); setTitle(doc.name,doc.sub); if(doc.dual) renderArticle(); toast(doc.zh?"已切換成中文文件：點段落會整理重點":"已切換成英文文件：點段落會翻譯"); }
+  else if(t==="lang"){ if(!doc) return; doc.meta.lang=doc.zh?"en":"zh"; doc.paras.forEach(p=>{ p.zh=""; p.failed=false; }); save(true); saveMeta(); closePop(); applyLang(); doc.sub=doc.sub.replace(/ · 中文文件$/,"")+(doc.zh?" · 中文文件":""); setTitle(doc.name,doc.sub); if(doc.dual) renderArticle(); toast(doc.zh?"已切換成中文文件：點段落會整理重點":"已切換成英文文件：點段落會翻譯"); }
   else if(t==="ann"){ $("#drawer").hidden=true; if(!doc||doc.type!=="pdf"||doc.dual) toast("標註目前只支援 PDF 原版畫面。"); else setAnn(!annOn); }
   else if(t==="hide"){ $("#drawer").hidden=true; setBars(true); }
   else openDrawer(t);
