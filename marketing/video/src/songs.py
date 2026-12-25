@@ -79,7 +79,8 @@ def line(st,t,ns,ins,u=B,g=1,p=.1,sw=0):
 # ---------------------------------------------------------------- 1 late-night lo-fi
 def lofi():
     pr=['G','F#m','Em','A','G','F#m','Bm','A'];M=[[(.5,74),(1,78),(2,76),(3.5,74)],[(0,73),(1.5,69,2)],[(.5,71),(1,74),(2,78),(2.75,76),(3.5,74)],[(0,76,2),(2,73,2)],[(0,81),(1,78),(1.75,76),(2.5,74)],[(0,76),(1.5,73),(2.5,69,1.5)],[(0,71),(.75,74),(1.5,78),(2.5,81)],[(0,76,2),(2.5,74,1.5)]]
-    cr=filt((FXN.random(N)>.99985)*FXN.uniform(-1,1,N),'band',[800,7000]);P('crackle',bars_.index(1)*BAR,cr[:int(DUR*SR)],1)
+    def soft(m,d):
+        x=filt(ks(m,max(d,1.1),2600,.12),'low',2600);return x*np.minimum(1,tt(len(x)/SR+.001)[:len(x)]/.006)
     def f_(b,t,ch,L,pv):
         for q,g in([(0,1)] if L==1 else [(0,1),(1.75,.6),(2.5,.75)]):
             for j,m in enumerate(C[ch][1]):P('chord',t+q*B+j*.018,ep(m,2.2 if L==1 else 1.3,1),g,(j-1.5)*.25)
@@ -91,7 +92,7 @@ def lofi():
             for i in range(8):P('perc',t+i*B/2+(.055 if i%2 else 0),hat(.03),[1,.55][i%2],.3)
         else:
             for i in range(4):P('perc',t+i*B,wood(1900 if i%2 else 1500),.7,.3)
-        if L>=4:line('lead',t,M[b%8],lambda m,d:ks(m,max(d,1.1),2600,.12),sw=.05)
+        if L>=4:line('lead',t,M[b%8],soft,sw=.05)
     each(pr,f_)
 # ---------------------------------------------------------------- 2 detective swing
 def noir():
@@ -245,10 +246,9 @@ def waltz():
         elif L>=3:
             for q in(1,2,4,5):P('perc',t+q*U,hat(.04),.8,.3)
     each(pr,f_)
-SONGS={'lofi':(lofi,-3,{'lead':-1,'crackle':-34,'perc':-31}),'noir':(noir,1,{'drum':-25,'perc':-30,'chord':-26}),'folk':(folk,-2,{'chord':-19}),'garden':(garden,3,{'chord':-18,'pad':-24,'bass':-26}),'uke':(uke,5,{'chord':-20}),'chip':(chip,0,{'arp':-27,'lead':-23,'bass':-22}),'bossa':(bossa,-1,{'chord':-20,'drum':-28,'perc':-32}),'pop4':(pop4,2,{}),'east':(east,-2,{'chord':-20,'arp':-25,'drum':-20}),'waltz':(waltz,0,{'kick':-28,'bass':-23,'perc':-31})}
-LEVEL={'lead':-20,'chord':-22,'arp':-25,'bass':-20,'kick':-19,'drum':-22,'perc':-29,'pad':-27,'crackle':-34};LEVEL_R={'lead':.8,'chord':.4,'arp':.7,'pad':.5,'drum':.18,'perc':.1}
+SONGS={'lofi':(lofi,-3,{'lead':-21,'drum':-27,'perc':-31}),'noir':(noir,1,{'drum':-25,'perc':-30,'chord':-26}),'folk':(folk,-2,{'chord':-19}),'garden':(garden,3,{'chord':-18,'pad':-24,'bass':-26}),'uke':(uke,5,{'chord':-20}),'chip':(chip,0,{'arp':-27,'lead':-23,'bass':-22}),'bossa':(bossa,-1,{'chord':-20,'drum':-28,'perc':-32}),'pop4':(pop4,2,{}),'east':(east,-2,{'chord':-20,'arp':-25,'drum':-20}),'waltz':(waltz,0,{'kick':-28,'bass':-23,'perc':-31})}
+LEVEL={'lead':-20,'chord':-22,'arp':-25,'bass':-20,'kick':-19,'drum':-22,'perc':-29,'pad':-27};LEVEL_R={'lead':.8,'chord':.4,'arp':.7,'pad':.5,'drum':.18,'perc':.1}
 fn,_,ov=SONGS[SC['song']];fn()
-if ov.get('lead')==-1:ov['lead']=-21
 END={'lofi':lambda m:ep(m,4.5,1),'noir':lambda m:vib(m,4.5),'folk':lambda m:ks(m,4.5,4200,.4),'garden':lambda m:ks(m,4.8,5200,.5),'uke':lambda m:ks(m+12 if m<60 else m,2.5,6500,.15),'chip':lambda m:pulse(m,2.2,.5),'bossa':lambda m:ks(m,4,2100,.3),'pop4':lambda m:ep(m,4.5,1.2),'east':lambda m:ks(m,4.8,7500,.4),'waltz':lambda m:bell(m+12,4)}[SC['song']]
 tf=SC['final']
 for s in STEM.values(): # everything lands together: earlier notes let go at the last chord
