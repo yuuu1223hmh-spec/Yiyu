@@ -97,7 +97,6 @@ def riser(t,d,g):
     x=nz(d);u=np.linspace(0,1,len(x));o=np.zeros_like(x)
     for lo,hi,c in((300,900,.15),(900,2500,.45),(2500,7000,.8)): o+=filt(x,'band',[lo,hi])*np.exp(-((u-c)/.28)**2)
     put(wet,t-d,o*u**2,g*.4);put(mus,t-d,o*u**2,g*.5)
-for t,d,g in((7.2,1.1,.22),(12,1,.12),(26.4,.9,.12),(50.4,1.0,.12),(64.8,1.9,.22),(73.2,.7,.12)): riser(t,d,g)
 tf=73.2 # final chord
 for j,m in enumerate([38,50,57,62,66,69,74,78]):
     x=piano(m,5.5);put(mus,tf+j*.03,x,.15,(j-4)*.12);put(wet,tf+j*.03,x,.14)
@@ -162,7 +161,9 @@ for b in(pd,bs):b*=duck[:,None]
 for c in(0,1):pd[:,c]=filt(pd[:,c],'low',2400)
 L=2.4;t=tt(L);ir=np.stack([filt(nz(L),'band',[220,6500])*np.exp(-t*2.9) for _ in(0,1)],1);ir[:int(.012*SR)]=0;ir/=np.sqrt((ir**2).sum(0))
 rev=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)
-music=mus*1.2+bs*.74+pd*1.0+drm*.8+rev*.75
+for c in(0,1):drm[:,c]=filt(drm[:,c],'low',3200)
+music=mus*1.35+bs*.42+pd*.8+drm*.26+rev*.75
+music=.3*music+.7*np.stack([filt(music[:,c],'low',5200) for c in(0,1)],1)
 # music steps back a little while typing carries the picture
 g=np.ones(N)
 for a,b_,v in((0,3.4,.62),(6.5,7.15,.25),(20.6,23.4,.72),(44.1,45.9,.72),(47,49,.8),(66.1,67,.85)):

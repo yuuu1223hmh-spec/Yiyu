@@ -96,7 +96,7 @@ def riser(t,d,g):
     x=nz(d);u=np.linspace(0,1,len(x));o=np.zeros_like(x)
     for lo,hi,c in((300,900,.15),(900,2500,.45),(2500,7000,.8)): o+=filt(x,'band',[lo,hi])*np.exp(-((u-c)/.28)**2)
     put(wet,t-d,o*u**2,g*.4);put(mus,t-d,o*u**2,g*.5)
-for t in SC.get('rise',[]): riser(t,1.0,.14)
+for t in SC.get('rise',[]) if not SONG else []: riser(t,1.0,.14)
 if not SONG:
     tf=SC.get('final')
     if tf is not None:
@@ -165,7 +165,7 @@ rev=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)
 music=mus*1.2+bs*.74+pd*1.0+drm*.8+rev*.75
 if SONG:
     swr=np.stack([fftconvolve(SW[:,c],ir[:,c])[:N] for c in(0,1)],1)
-    tune=SM+swr*.55;tune*=.16/np.percentile(rmsw(tune,19200)[::4800],80);music=music+tune
+    tune=SM+swr*.55;tune=.3*tune+.7*np.stack([filt(tune[:,c],'low',5200) for c in(0,1)],1);tune*=.14/np.percentile(rmsw(tune,19200)[::4800],80);music=music+tune
 # music steps back a little while typing carries the picture
 g=np.ones(N)
 for a,b_,v in SC.get('quiet',[]):
