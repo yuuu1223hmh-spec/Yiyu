@@ -49,6 +49,7 @@ def strings(ms,d,a=.7):
         for c,det in((0,-.07),(1,.08),(0,.03),(1,-.04)):
             w=f(m+det);ph=FXN.random()*6;vb=1.2*np.sin(2*np.pi*(4.8+FXN.random())*t+ph);o[:,c]+=sum(np.sin(2*np.pi*w*k*t+k*(ph+.02*vb))/k**1.25 for k in range(1,min(12,int(5500/w))+1))
     return o*(np.minimum(1,t/a)*np.clip((d-t)/.7,0,1))[:,None]
+if SC.get('noplk'):ks=lambda m,d,br,dec:ep(m,d,.5)   # nothing plucked
 hat=lambda l:shk(l)
 KS=filt(K,'low',420)
 def tri(m,d,du=0):
