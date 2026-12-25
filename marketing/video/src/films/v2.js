@@ -1,5 +1,5 @@
 // 02 AI 說的，你敢直接抄嗎？ 26.4s
-window.SCORE={dur:27.6,bars:['sparse','sparse','night','half','groove','groove','hook','hook','full','break'],final:24,rise:[9.6,21.6],quiet:[[0,2.2,.6]]};
+window.SCORE={song:'noir',dur:27.6,bars:['sparse','sparse','night','half','groove','groove','hook','hook','full','break'],final:24,rise:[9.6,21.6],quiet:[[0,2.2,.6]]};
 {const s=zTop(scene('a',0,2.75,'dark'),10);
  const h=el(s,'abs',null,{left:'80px',top:'640px',fontSize:'128px',fontWeight:700,lineHeight:1.35,color:'#FFF2DA'},);h.innerHTML='AI 說的，<br>你敢直接<br><span style="color:#F6D23E">抄嗎？</span>';type(chars(h),.15,1.35,{step:1,g:.7});A(h,0,2.6,{s:1.05},'sine',{s:1});S(1.5,'boom',.7);}
 {const s=zTop(scene('b',2.3,10.4,'cream'),11);whip(document.getElementById('a'),s,2.3);

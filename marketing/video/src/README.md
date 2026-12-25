@@ -8,4 +8,5 @@
 - `stage2.html?f=片名`、`kit.js` 為共用版面與動畫工具，`films/` 每支一個檔（v 開頭為直式 1080×1920，h 開頭為橫式 1920×1080）
 - `appdata2.js` 為第二批實際介面元件；`score.py` 依各片設定合成配樂與音效
 - 重新輸出：`node render2.js v2 sfx v2.json`、`python3 score.py v2.json v2.wav`、`node render2.js v2 frames 0 828 30 輸出資料夾`，再用 ffmpeg 合併
+- `songs.py` 為各片專屬配樂（lofi、noir、folk、garden、uke、chip、bossa、pop4、east、waltz），由片檔 `SCORE.song` 指定；合成後各片音量統一到約 −14.5 LUFS（05-2 約 −16）
 - 預覽：瀏覽器開 `stage2.html?f=v2#play`

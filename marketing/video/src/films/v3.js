@@ -1,5 +1,5 @@
 // 03 一個單字的旅程 31.2s
-window.SCORE={dur:32.4,bars:['box','box','arp','arp','arpk','night','groove','groove','hook','hook','full','break'],final:28.8,rise:[14.4,19.2],quiet:[[0,2.6,.7]]};
+window.SCORE={song:'folk',dur:32.4,bars:['box','box','arp','arp','arpk','night','groove','groove','hook','hook','full','break'],final:28.8,rise:[14.4,19.2],quiet:[[0,2.6,.7]]};
 {const s=zTop(scene('a',0,8.6,'cream'),10);
  const cam=el(s,'abs',null,{width:W+'px',height:H+'px',transformOrigin:'410px 860px'});
  const tx=el(cam,'abs en',null,{left:'80px',top:'600px',width:'920px',fontSize:'76px',lineHeight:1.5});tx.innerHTML='Early integration scholarship assumed a permissive <span class="w">consensus</span> in which citizens deferred to elite bargaining over the direction of the European project.';

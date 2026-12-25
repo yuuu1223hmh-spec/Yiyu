@@ -1,5 +1,5 @@
 // 01 報告前一晚 11:47  28.8s
-window.SCORE={dur:30,bars:['sil','night','night','break','groove','groove','hook','hook','full','night'],final:26.4,rise:[7.2,24],quiet:[]};
+window.SCORE={song:'lofi',dur:30,bars:['sil','night','night','break','groove','groove','hook','hook','full','night'],final:26.4,rise:[7.2,24],quiet:[]};
 const clockAt=t=>{const K=[[0,0],[4.8,0],[4.9,1],[9.6,1],[21.6,46]];let i=0;while(i<K.length-1&&t>=K[i+1][0])i++;const a=K[i],b=K[Math.min(i+1,K.length-1)];const m=a===b?a[1]:Math.floor(lerp(a[1],b[1],(t-a[0])/(b[0]-a[0])));const v=23*60+47+m;return String(((v/60)|0)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
 {const s=zTop(scene('a',0,10.4,'dark'),10);
  // lamp + desk

@@ -1,5 +1,5 @@
 // 08 Pip 的誕生故事, 79.2s, picture-book look
-window.SCORE={dur:79.2,bars:['night','night','sparse','box','box','box','sparse','night','night','night','break','arp','box','box','box','arpk','arpk','half','groove','groove','hook','hook','hook','break','night','box','box','box','arpk','hook','full','break'],final:74.4,rise:[27.2,56.6],quiet:[]};
+window.SCORE={song:'waltz',sleigh:[12,16],dur:79.2,bars:['night','night','sparse','box','box','box','sparse','night','night','night','break','arp','box','box','box','arpk','arpk','half','groove','groove','hook','hook','hook','break','night','box','box','box','arpk','hook','full','break'],final:74.4,rise:[27.2,56.6],quiet:[]};
 const ID=id=>document.getElementById(id);
 const story=(s,txt,t,t1,o={})=>head(s,txt,o.x??0,o.y??90,o.size??70,t,t1,Object.assign({w:o.w??W,align:o.align??'center',color:o.color??'#FFF2DA',st:.05}));
 const book3=(p,x,y,w,c='#FBF0D6')=>svg(p,w,46,`<g filter="url(#boil)"><rect x="0" y="4" width="${w}" height="38" rx="5" fill="${c}" stroke="${INK}" stroke-width="6"/><path d="M14 18 H${w-12} M14 29 H${w-12}" stroke="${INK}" stroke-width="2.5" opacity=".4"/></g>`,{left:x+'px',top:y+'px'});

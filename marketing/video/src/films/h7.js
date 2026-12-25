@@ -1,6 +1,6 @@
 document.write('<script src="films/kit6.js"><\/script><script>go()<\/script>');
 function go(){
-window.SCORE={dur:67.2,bars:['night','night','half','half','groove','groove','hook','hook','break','half','groove','groove','hook','hook','groove','groove','hook','hook','break','arpk','full','full','full','full','hook','break'],final:61.8,rise:[8.6,20.6,57.6],quiet:[]};
+window.SCORE={song:'east',dur:67.2,bars:['night','night','half','half','groove','groove','hook','hook','break','half','groove','groove','hook','hook','groove','groove','hook','hook','break','arpk','full','full','full','full','hook','break'],final:61.8,rise:[8.6,20.6,57.6],quiet:[]};
 const ID=id=>document.getElementById(id);
 {const s=zTop(scene('a',0,5.6,'dark'),20);const h=el(s,'abs',null,{left:'0',top:'330px',width:W+'px',textAlign:'center',fontSize:'140px',lineHeight:1.4,fontWeight:700,color:'#FFF2DA'});h.innerHTML='英文論文難讀。<br><span style="color:#F6D23E">中文論文，也難讀。</span>';const c=chars(h);type(c.slice(0,7),.3,.9,{step:1,g:.9});type(c.slice(7),2.0,1.2,{step:1,g:.9});A(h,0,5,{s:1.05},'sine',{s:1});whip(s,zTop(scene('b',4.6,14.4,'cream'),19),4.6);}
 {// reading order

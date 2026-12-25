@@ -3,7 +3,7 @@ film.json = {sfx:[...], score:{dur, bars:[style per 2.4s bar], final, tr, quiet:
 import json,sys,numpy as np
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.io import wavfile
-J=json.load(open(sys.argv[1]));SC=J['score'];TR=SC.get('tr',0);SR=48000;DUR=SC['dur'];N=int(SR*(DUR+3));BAR=2.4;B=.6;rng=np.random.default_rng(11)
+J=json.load(open(sys.argv[1]));SC=J['score'];TR={'lofi':-3,'noir':1,'folk':-2,'garden':3,'uke':5,'chip':0,'bossa':-1,'pop4':2,'east':-2,'waltz':0}.get(SC.get('song'),0);SR=48000;DUR=SC['dur'];N=int(SR*(DUR+3));BAR=2.4;B=.6;rng=np.random.default_rng(11)
 def tt(d):return np.arange(int(d*SR))/SR
 def filt(x,k,f,o=2):return sosfilt(butter(o,np.array(f)/(SR/2),k,output='sos'),x)
 def nz(d):return rng.standard_normal(int(d*SR))
@@ -70,35 +70,39 @@ def bas(t,c,rh,v=1):
     for q,l,o in rh: put(bs,t+q*B,bass(CH[c][0]+o,l*B),.30*v)
 HOOK=[[(0,78),(1.5,76),(2,74),(3,69)],[(0,73),(.5,74),(1.5,78),(2.5,76)],[(0,74),(1.5,71),(2,74),(3,78)],[(0,76),(1.5,74),(2.5,71),(3.25,73)]]
 R1=[(0,1),(1.5,.7),(2.5,.8)];BR=[(0,1.4,0),(1.5,.5,12),(2,1.2,0),(3.5,.5,7)];DR=[(i*.5,.45,12 if i%4==3 else 0) for i in range(8)]
-MB=[(0,62),(.5,69),(1,74),(1.5,69),(2,78),(2.5,74),(3,69),(3.5,66)]
-for b,sty in enumerate(SC['bars']):
-    t=b*BAR;c=b%4;oc=0
-    if sty=='sil': continue
-    if sty=='sparse':
-        pads(t,c,2.7,.8);mel(t,[HOOK[c][0],HOOK[c][2]],.9,lambda m:piano(m-12,3.2)*1.5);put(bs,t,bass(CH[c][0],1.8),.18)
-    elif sty=='box': # music box, no drums
-        pads(t,c,2.7,.55)
-        for i_,m in enumerate(ARP[c]): x=bell(m+12,1.6);put(mus,t+i_*B/2,x,.055*(1 if i_%2==0 else .7),.4*np.sin(i_*2));put(wet,t+i_*B/2,x,.06)
-    elif sty=='night':
-        pads(t,c,2.7,1);put(bs,t,bass(CH[c][0],2),.26);comp(t,c,.7,[(0,1),(2.5,.5)])
-        for i_ in range(4): put(drm,t+i_*B,shk(.03),.3,.3)
-    elif sty=='break': pads(t,c,2.7,1.5);put(bs,t,bass(CH[c][0],2.2),.32);mel(t,HOOK[c],.8)
-    elif sty=='half': beat(t,.75,True);bas(t,c,[(0,2.3,0),(2.5,1.3,7)],.9);pads(t,c,2.6,1.1);comp(t,c,1,[(0,1),(3,.5)]);arp(t,c,.45)
-    elif sty=='groove': beat(t,.9);bas(t,c,BR);pads(t,c,2.6,.95);comp(t,c,.9,R1);arp(t,c,.6)
-    elif sty=='hook': beat(t,1);bas(t,c,BR);pads(t,c,2.6,1);comp(t,c,1,R1);mel(t,HOOK[c],1);arp(t,c,.5)
-    elif sty=='full': beat(t,1.1);bas(t,c,DR,.95);pads(t,c,2.6,1.3);arp(t,c,1);comp(t,c,1.2,R1);mel(t,HOOK[c],1)
-    elif sty=='arp': pads(t,c,2.7,1);bas(t,c,[(0,3.6,0)],.7);arp(t,c,.9)
-    elif sty=='arpk': pads(t,c,2.7,1.1);bas(t,c,BR,.8);arp(t,c,1);beat(t,.55,True)
+SONG=SC.get('song')
+if SONG: exec(open(__file__.replace('score.py','songs.py')).read())
+else:
+    MB=[(0,62),(.5,69),(1,74),(1.5,69),(2,78),(2.5,74),(3,69),(3.5,66)]
+    for b,sty in enumerate(SC['bars']):
+        t=b*BAR;c=b%4;oc=0
+        if sty=='sil': continue
+        if sty=='sparse':
+            pads(t,c,2.7,.8);mel(t,[HOOK[c][0],HOOK[c][2]],.9,lambda m:piano(m-12,3.2)*1.5);put(bs,t,bass(CH[c][0],1.8),.18)
+        elif sty=='box': # music box, no drums
+            pads(t,c,2.7,.55)
+            for i_,m in enumerate(ARP[c]): x=bell(m+12,1.6);put(mus,t+i_*B/2,x,.055*(1 if i_%2==0 else .7),.4*np.sin(i_*2));put(wet,t+i_*B/2,x,.06)
+        elif sty=='night':
+            pads(t,c,2.7,1);put(bs,t,bass(CH[c][0],2),.26);comp(t,c,.7,[(0,1),(2.5,.5)])
+            for i_ in range(4): put(drm,t+i_*B,shk(.03),.3,.3)
+        elif sty=='break': pads(t,c,2.7,1.5);put(bs,t,bass(CH[c][0],2.2),.32);mel(t,HOOK[c],.8)
+        elif sty=='half': beat(t,.75,True);bas(t,c,[(0,2.3,0),(2.5,1.3,7)],.9);pads(t,c,2.6,1.1);comp(t,c,1,[(0,1),(3,.5)]);arp(t,c,.45)
+        elif sty=='groove': beat(t,.9);bas(t,c,BR);pads(t,c,2.6,.95);comp(t,c,.9,R1);arp(t,c,.6)
+        elif sty=='hook': beat(t,1);bas(t,c,BR);pads(t,c,2.6,1);comp(t,c,1,R1);mel(t,HOOK[c],1);arp(t,c,.5)
+        elif sty=='full': beat(t,1.1);bas(t,c,DR,.95);pads(t,c,2.6,1.3);arp(t,c,1);comp(t,c,1.2,R1);mel(t,HOOK[c],1)
+        elif sty=='arp': pads(t,c,2.7,1);bas(t,c,[(0,3.6,0)],.7);arp(t,c,.9)
+        elif sty=='arpk': pads(t,c,2.7,1.1);bas(t,c,BR,.8);arp(t,c,1);beat(t,.55,True)
 def riser(t,d,g):
     x=nz(d);u=np.linspace(0,1,len(x));o=np.zeros_like(x)
     for lo,hi,c in((300,900,.15),(900,2500,.45),(2500,7000,.8)): o+=filt(x,'band',[lo,hi])*np.exp(-((u-c)/.28)**2)
     put(wet,t-d,o*u**2,g*.4);put(mus,t-d,o*u**2,g*.5)
 for t in SC.get('rise',[]): riser(t,1.0,.14)
-tf=SC.get('final')
-if tf is not None:
-    for j,m in enumerate([38,50,57,62,66,69,74,78]):
-        x=piano(m,5);put(mus,tf+j*.03,x,.15,(j-4)*.12);put(wet,tf+j*.03,x,.14)
-    x=pad([50,57,62,66,69],4.6);i=int(tf*SR);x=x[:N-i];pd[i:i+len(x)]+=x*.03;put(bs,tf,bass(38,3.5),.36);mel(tf,[(1.7,81),(2.6,86)],.5)
+if not SONG:
+    tf=SC.get('final')
+    if tf is not None:
+        for j,m in enumerate([38,50,57,62,66,69,74,78]):
+            x=piano(m,5);put(mus,tf+j*.03,x,.15,(j-4)*.12);put(wet,tf+j*.03,x,.14)
+        x=pad([50,57,62,66,69],4.6);i=int(tf*SR);x=x[:N-i];pd[i:i+len(x)]+=x*.03;put(bs,tf,bass(38,3.5),.36);mel(tf,[(1.7,81),(2.6,86)],.5)
 # ---- sound effects ----
 def sweep(d,f0,f1,shape):
     x=nz(d);u=np.linspace(0,1,len(x));o=np.zeros_like(x);n=7;c=np.geomspace(f0,f1,n)
@@ -159,6 +163,9 @@ for c in(0,1):pd[:,c]=filt(pd[:,c],'low',2400)
 L=2.4;t=tt(L);ir=np.stack([filt(nz(L),'band',[220,6500])*np.exp(-t*2.9) for _ in(0,1)],1);ir[:int(.012*SR)]=0;ir/=np.sqrt((ir**2).sum(0))
 rev=np.stack([fftconvolve(wet[:,c],ir[:,c])[:N] for c in(0,1)],1)
 music=mus*1.2+bs*.74+pd*1.0+drm*.8+rev*.75
+if SONG:
+    swr=np.stack([fftconvolve(SW[:,c],ir[:,c])[:N] for c in(0,1)],1)
+    tune=SM+swr*.55;tune*=.16/np.percentile(rmsw(tune,19200)[::4800],80);music=music+tune
 # music steps back a little while typing carries the picture
 g=np.ones(N)
 for a,b_,v in SC.get('quiet',[]):

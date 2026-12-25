@@ -1,6 +1,6 @@
 // "15 秒學會一招" template
 function lesson(no,title,color,steps,endline){ // steps: [caption, t0, t1, fn(scene)]
- const DUR=17.4;window.SCORE={dur:DUR,bars:['hook','groove','groove','hook','full','break'],final:14.4,rise:[2.1],quiet:[]};
+ const DUR=17.4;window.SCORE={song:['uke','chip','bossa'][no-1],dur:DUR,bars:['hook','groove','groove','hook','full','break'],final:14.4,rise:[2.1],quiet:[]};
  const s=zTop(bg(scene('t',0,2.9),...hue[color]),10);
  const n=el(s,'abs',`15 秒學會一招`,{left:'80px',top:'330px',fontSize:'44px',fontWeight:700,background:INK,color:'#FFF6EC',padding:'12px 30px',borderRadius:'10px'});A(n,.05,.5,{x:0,r:-2},'back',{x:-700,r:-8});S(.1,'swish',.7);
  head(s,title,80,470,132,.2,null,{st:.03,color:color==='mustard'?INK:'#fff'});S(.25,'boom',.6);

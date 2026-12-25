@@ -1,5 +1,5 @@
 // 04 一篇論文長成一棵樹  33.6s, no captions until the very end
-window.SCORE={dur:34.8,bars:['box','box','arp','arp','arp','arpk','arpk','arpk','groove','hook','full','hook','break'],final:31.2,rise:[19.2,28.8],quiet:[]};
+window.SCORE={song:'garden',dur:34.8,bars:['box','box','arp','arp','arp','arpk','arpk','arpk','groove','hook','full','hook','break'],final:31.2,rise:[19.2,28.8],quiet:[]};
 {const s=zTop(scene('a',0,30.4,'cream'),10);
  const cam=el(s,'abs',null,{width:'0',height:'0',left:'540px',top:'960px'}),w=el(cam,'abs',null,{width:'0',height:'0',transformOrigin:'0 0'});
  const GY=1500,wood='#5a4636';

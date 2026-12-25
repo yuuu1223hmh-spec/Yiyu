@@ -1,6 +1,6 @@
 document.write('<script src="films/kit6.js"><\/script><script>go()<\/script>');
 function go(){
-window.SCORE={dur:80.4,bars:['arpk','half','groove','groove','groove','hook','break','half','groove','groove','groove','hook','hook','groove','groove','half','groove','groove','hook','hook','groove','groove','hook','hook','break','full','full','full','hook','full','break'],final:74.4,rise:[3.8,15.8,49.4,71],quiet:[]};
+window.SCORE={song:'pop4',dur:80.4,bars:['arpk','half','groove','groove','groove','hook','break','half','groove','groove','groove','hook','hook','groove','groove','half','groove','groove','hook','hook','groove','groove','hook','hook','break','full','full','full','hook','full','break'],final:74.4,rise:[3.8,15.8,49.4,71],quiet:[]};
 const SID=id=>document.getElementById(id);
 const step=(s,n,ttl,t,t1)=>{const k=el(s,'abs en',String(n),{left:'110px',top:'130px',width:'84px',height:'84px',borderRadius:'50%',background:'#9B2F35',color:'#FFF6EC',fontSize:'54px',fontWeight:600,textAlign:'center',lineHeight:'82px'});A(k,t,.5,{s:1,r:0,o:1},'back',{s:.2,r:-120,o:0});S(t,'pop',.6);sub(s,ttl,220,143,36,t+.1,t1,{color:'var(--accent)',st:{fontWeight:700}})};
 {const s=zTop(bg(scene('a',0,5.4),...hue.sky),20);head(s,'第一次用 Pip？',130,290,140,.25,null,{color:'#fff',st:.03});S(.25,'boom',.6);head(s,'四步就上手。',130,480,140,1.0,null,{color:'#FBF0D6',st:.03});
