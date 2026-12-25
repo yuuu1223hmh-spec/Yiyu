@@ -801,6 +801,9 @@ body.reading .brand,body.reading .webnav,body:not(.reading) .backbtn,body:not(.r
 @media (max-width:760px){.tb{min-height:56px}.brand{flex:1;font-size:27px}.webnav{order:9;flex:1 0 100%;gap:2px 22px;overflow-x:auto;justify-content:flex-start!important}.webnav.landnav{order:0;flex:0 1 auto}.landnav a:not(.deskgo){display:none!important}body.reading .navfb{display:none}.tb a.backbtn{font-size:16px}}
 #viewer{padding-bottom:90px}
 #toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+#fullBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top,0px));z-index:60;width:min(640px,calc(100vw - 32px));box-sizing:border-box}
+#fullBar .fbb{display:flex;gap:8px;flex-wrap:wrap}
+.dlgc p.wwarn{background:var(--warn-bg);color:var(--warn-ink);border-radius:var(--r2);padding:10px 12px}
 
 /* 共用 */
 #home,#libView,#dictView,#meView,#fbView{max-width:1180px;margin:0 auto;padding-top:20px}
@@ -1557,6 +1560,16 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 </div>
 <div id="printView"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="fullBar" class="banner" role="alert" hidden><span id="fullTx"></span><span class="fbb"><button type="button" id="fullExp">匯出備份</button><button type="button" id="fullSet">去設定</button></span></div>
+<div class="dlg" id="dlgWipe" hidden>
+  <div class="dlgc" role="dialog" aria-modal="true" aria-label="清除這台裝置的閱讀紀錄">
+    <h2>清除這台裝置的閱讀紀錄</h2>
+    <p><b>會刪除：</b><span id="wipeDel"></span></p>
+    <p><b>會保留：</b>生字本、金鑰和筆記本。</p>
+    <p id="wipeWarn" class="wwarn" hidden></p>
+    <div class="row"><button data-close>取消</button><button id="wipeExp">先匯出備份</button><button class="primary" id="wipeGo">清除</button></div>
+  </div>
+</div>
 <div id="citeCard" hidden role="dialog" aria-label="參考文獻"></div>
 <button id="citeBack" class="primary" hidden>↩ 回到剛剛讀的地方</button>
 <div id="srcSheet" hidden><div class="srcpop" id="srcPop" role="dialog" aria-label="原文"></div></div>
@@ -1570,7 +1583,21 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 const SAMPLE_B64="JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9UaW1lcy1JdGFsaWMgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1RpbWVzLVJvbWFuIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GNCAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0NvbnRlbnRzIDEwIDAgUiAvTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdIC9QYXJlbnQgOSAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovUGFnZU1vZGUgL1VzZU5vbmUgL1BhZ2VzIDkgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9BdXRob3IgKFNhbXBsZSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MTExMTExNTIzNSswOCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MTExMTExNTIzNSswOCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoVHJ1c3QsIERpc3RhbmNlLCBhbmQgRGVsZWdhdGlvbikgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDI1MDIKPj4Kc3RyZWFtCkdhdFU0PyciJFUmVV4zWGQ7U09ZKmolVkJiRUtGJW1PWVMtJWEhZnAzIT9gLVJWWVgwVGgnJGFaSWVqOkstaG4qbT9xckhhaWUvRU9CXV1oV3A2R2hhPD88X3JbVSdcTnVSbGBWMT46bmJtb1YiW1hjV1tpLE5pNG1CLjp1PmllY3UiaiQtImdLYmpiVVpWIikjKVo/VSJgLTZwbj4xZjRqc2pyWTI2ciJNPlhBbz4iZ1xYSTUwVnVscC1EZjtFdERCZ0IvSjdzVFVsI2hyKyJAdC9gR2xkbWk7U2EzSiw6IXBoRzYoQEdqWlImJFlqPTJMZ0pZcjJmREprM2YuWlQuW0NPKm0uXGhYK1ttNCwqKytTKGktRCNaYXEna3JbYlk7KzomPFgpTjdjYk1hL1spJylYZkZCdXUwYSFVNERjKWguYkUiUmBxTFMpQjBaQ21qNFBUck4tODdVMCooLlo2XyFSZmFAOVtVYSZGLnQ7MzxLQllXVHFzMmY8JmkrImZgPzJmRlZGUDUzUENYU1ZEO2ZJV2Y7I1M+QUA4YjpjUj1LSkdoQUVNTC1ZckFIbFQ9KVAxWjNKR1xuYkhLOXBrdEw3UGNpOSROLDxtQnQ5OyxOZktEYmM1dHBlLjtLT0N0IS1LQExwNTM6MFtAMEJURmc+XEVqT1MtZUVMcEhVYXEqKmlWRjk0KicwI2omVitscE9cPj4qU1BIOVRaSEQwXFIkcDZKQm9KTmcsQGs/cGpyLWAiPThYOkNFQ2lXajFXSnI+M04zRiwoVTdLVFYnKyYrZVQ/YkJKSGtiY20pLTNIVzkxMCNtNHEqbkotXldcTDgqbSchWF04S2EhXmRca1ltTltyXidoMmFKOW5FPVZjVzJhVV5aO0AhLl4+NW9zMEJPZURkLzolaUNKUCU3VCY0OitPbCM+XVpyUXBhcT1MZ1tPZ0gpMiRLcTVcQFw2UTA5SjN1cFdNTmVEdV9jYCw8PHVdNVsrZmJRQ3JDK0UwPElcO00oRyUwaj09MlhhPWUuTyInUCo1c0Q4Om5jOFxyVSQpKnUhZTRVQ00zJU1dOEgyOUtRbShJWyVTImNGci5CdV1GLWxOYmFuM2pgKSEtZTpUQiVaKyI6W3FLa0tmRXVBSFtiPFdAOWVQYykjZ2hybi0lalghT1ZEY0g5NTQuXUlSPXUucHNCWyRMZFcxN2w7Y006bUdSMWdsM3JASktqS3IhVSdEOTkpKDhwJWwmQ0goWGdmcGliX2wpIWsmKTJJQW9zcFFSbmVWUXBHQGldN2VfRUkoLjpOR0h0NyhJLlYzYjouK2JNJWtUXlBuVVtgQzoqZitNc1grbnA/IlJmVlwpIXFHJjEyLGA2ZmN0VCo/KyszY2lvQWRENSIsdSNQZWlKOSomWVRIWyxJbG9YODplKWYyUyQ7WDQ6bi5JcG4tcmlcJEUjIihALyk/PidMczlkXiFUM2QzQT46OUY3aTxOSzkmPExvcENrcFJqREc5J3VvWGtRLSNSJU9vVkVVIVloXmY/MVNqQWYyK1s8PSpnUWxoP2BgK1NSIWpbXWY+ZTVRckFVIWJeL1E6Il1TTVhlYjRXbiVWSyFHUlYiR3JvRkMqLT5rZithNDMvcixBbW1vdTgjYW82dVlebDkmZUhsVTtZXlVSQiRuKGwnOkEqciI9W1htbDEyS1txL01hbzZEM14lUWJmJmgqIlVUITFYRkk8PGFaTHFaQUZTO1dhMUVocCZXRkcuPThiZ2U5Z1BuM08+K2cnPilLVHJTU1BFJThtUz1qSzBqTjRhLTEhTCRPZERzPkBSITdWVUI/UzUybEBNPzNWZlpvMkhULiRTKChqWC9BbkxPKk10U1dnUUFdOVZLaTdNIV4kaWxxQjE+WmxVKUpqOixTQ0I5U0k6OW5mOEZSYlglPz4sWUkscWZQPG0xcGBWKnQ5ZlBpaj5mTlclbz8tLWFUOmxTPGdCYztCUzAiTyVTMk0rbVo0bSRER04wWkw7bE1SLjVBcHAxO0dlO04hbyJVZjxBSG5jUD5AO0sjYDZeUixEblZvSmhxWDAvaz5JVkw6LW5hYkpnLDNtVjU4Q11UU2NaWS8nKWlNT1BoOFRrV3M2MjBfclN1VVNSY0xiTFxpXiclUUhSNDBaXEM1ZFhBTTczNTYvazJkZT5eQ1BGUyxQaDJzPC8hSj1LZjZfUU87QDMwJVlddGxSWyw5ZWhuL1pGTE9gRTJTJGdJQGpmKVdbVktdSmIkb1RdUzFcKS90SExpR2s3Nk85LktTUVtBaXRvRzlSUVIlcDRYIi9eTzxec1g3Wi9cRlIhZE1yUGlbJW0uKzkrM3BdUWVFUDUnPSpjLFhmZGFCNEteYiswSVdTdWsnazw2YHRPQHA4RExuIUc8RyFQQCs+b1BlbGtoMlw/Xj47K1RsUCxAUypUL3N0TGcnOTRfRGhNaV5tW1FXKGhcSyt1PXIxKkM3J2IqIkNYSXBJKFA/Z14lPFQ2SUVcYnM+cVJbRlE0Kk4hSUVjbTZTRDVIUUMiJzEmNV9kYTFOXzBPYFs0Pi8nKiNoZWJnOSIyYnVcKHI3L1BDJCV0W1dHUjczL2ZXZjcqYl0sRkYpZGdxOFNaMUJvRy1YbSZsNUpRYCc5M0RNTCFPS1sqIiIqJVFMUU8pYzcxNjgqM11RTkhxPyNjIzwtQiVRQDwiNm8zO1dcWEBEWGpYWSc1Rm5nW0pBb0crJlBraHJeTmZkTkJBR2VaJVsqZmErVllubFlIN0Vsb1QkIWdsaTApRSNmNWlIbENGNlgjJzVJLSVONTUoazRuQTFqNEopXG1uTiE+YmExU182XT09OUEmKV9EXWI1JSlnN25FLklvNydNS2MuZldYXEpeWl5uaCMkSTcvR09KWGdSMl5BNjxmRjBcXjckUDBeO1BBcGdRTGAyOTVtZ2s0KFgtVXFNRVFwTGouR2BNclQ6Y2lmbjQ3b2VORXEmVltdKisiLTAnTzhxLDNxZ2Ypbz5daE5yJC1lRVVYPl1lLmwqIytxRU5CKDM4Xk8wTyhdO21MZkU+RVs2aEVrU1FwJ2IqPThhVV1fV0c4JmcqN2EjZHFBai1vSGoicUhTMmhZN3BFKVEnUWJNc1FeUS5uPUBHPmNPITdrSmwpaTlUZ21CKXQhLHJsOD0sR2JwME8/YiU+IScpRlU6ZFFITmUqSDA1Oi9EbXVYRmxSQT1YWCJWWycnKDVlWDQldCE4NkZhVzY3XCpPMnJmKGA9WFImYWFzQVxFRy1ETDtYc1RJTjdlPnUuYHJvYlhKaSxdLkcjOnRSVmZiJzo+PDpUSj9KdDgvO1FoQDh+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDExCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTIyIDAwMDAwIG4gCjAwMDAwMDAyMjkgMDAwMDAgbiAKMDAwMDAwMDMzNyAwMDAwMCBuIAowMDAwMDAwNDQ3IDAwMDAwIG4gCjAwMDAwMDA1NTYgMDAwMDAgbiAKMDAwMDAwMDc1MCAwMDAwMCBuIAowMDAwMDAwODE4IDAwMDAwIG4gCjAwMDAwMDExMDkgMDAwMDAgbiAKMDAwMDAwMTE2OCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw3OWM1MWJmZTUxMjI2ZjViNDlmOTNhZDg4MjZmNTAxNT48NzljNTFiZmU1MTIyNmY1YjQ5ZjkzYWQ4ODI2ZjUwMTU+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDggMCBSCi9Sb290IDcgMCBSCi9TaXplIDExCj4+CnN0YXJ0eHJlZgozNzYyCiUlRU9GCg==";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* 存不進去的變更先留在記憶體（PEND），畫面會提醒；一有空間就自動補存 */
+const PEND=new Map();
+const store={
+  get(k){ if(PEND.has(k)) return PEND.get(k); try{return localStorage.getItem(k)}catch(e){return null} },
+  set(k,v){ try{ localStorage.setItem(k,v); PEND.delete(k); if(PEND.size) flushPend(); return true; }catch(e){ PEND.set(k,String(v)); setTimeout(showFull,0,e); return false; } },
+  del(k){ PEND.delete(k); try{localStorage.removeItem(k)}catch(e){} if(PEND.size) flushPend(); },
+  keys(){ const o=new Set(PEND.keys()); try{ for(let i=0;i<localStorage.length;i++) o.add(localStorage.key(i)); }catch(e){} return [...o]; }
+};
+function flushPend(){ for(const [k,v] of [...PEND]){ try{ localStorage.setItem(k,v); PEND.delete(k); }catch(e){} } if(!PEND.size){ const b=$("#fullBar"); if(b) b.hidden=true; } }
+function showFull(e){
+  const b=$("#fullBar"); if(!b||!PEND.size) return;
+  $("#fullTx").textContent=(e&&/quota/i.test(e.name||"")?"這台裝置給 Pip 的儲存空間滿了。":"瀏覽器不讓 Pip 儲存資料。")+"剛才的變更還沒存下來，關掉這一頁就會不見。請先匯出備份，再到設定清出空間。";
+  b.hidden=false;
+}
+addEventListener("beforeunload",e=>{ if(PEND.size){ e.preventDefault(); e.returnValue=""; } });
 const WORD=/^[A-Za-z][A-Za-z'’-]*$/;
 const viewer=$("#viewer"), pagesEl=$("#pages"), articleEl=$("#article"), homeEl=$("#home");
 try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){}
@@ -1735,6 +1762,17 @@ const DB={
   del(id){ return this.run("readwrite",s=>s.delete(id)); },
   clear(){ return this.run("readwrite",s=>s.clear()); }
 };
+/* 掃描檔的辨識結果很大，放在自己的資料庫，不佔 localStorage 的空間；舊的會自動搬過來 */
+const OCRC={
+  _db:null,
+  open(){ return this._db||(this._db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("yidu-ocr",1); r.onupgradeneeded=()=>r.result.createObjectStore("ocr"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } })); },
+  async run(mode,fn){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction("ocr",mode), q=fn(t.objectStore("ocr")); t.oncomplete=()=>res(q&&q.result); t.onerror=t.onabort=()=>rej(t.error); }); },
+  async get(k){ let v=null; try{ v=await this.run("readonly",s=>s.get(k)); }catch(e){} const o=getJSON(k,null); return v&&o?Object.assign({},v,o):v||o; },
+  async set(k,v){ try{ await this.run("readwrite",s=>s.put(v,k)); store.del(k); }catch(e){ store.set(k,JSON.stringify(v)); } },
+  clear(){ return this.run("readwrite",s=>s.clear()); },
+  async move(){ for(const k of store.keys()) if(k&&k.startsWith("yidu:ocr:")){ const v=getJSON(k,null); if(!v) continue; await this.set(k,Object.assign({},await this.get(k),v)); } }
+};
+setTimeout(()=>OCRC.move().catch(()=>{}),2500);
 async function saveRecent(rec){
   try{
     let old=await DB.get(rec.id);
@@ -2316,7 +2354,7 @@ document.addEventListener("keydown",e=>{
   else if(RV.flip&&/^[123]$/.test(e.key)) gradeRv(+e.key-1);
 });
 $("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}); b.dataset.keys.split(",").forEach(k=>{ delete dict[k]; wd[k]=Date.now(); }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords(); });
-function save(){ if(!doc) return; store.set(doc.key, JSON.stringify(doc.paras.map(p=>p.zh||""))); doc.meta.t=Date.now(); store.set("yidu:meta:"+doc.key,JSON.stringify(doc.meta)); syncSoon(); }
+function save(){ if(!doc) return true; store.set(doc.key, JSON.stringify(doc.paras.map(p=>p.zh||""))); return saveMeta(); }
 const normT=t=>String(t||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,"");
 /* 文件的段落切法改變時（例如 PDF 解析改進），用段落內容把舊的翻譯、螢光筆、段落筆記和手寫筆記接回來 */
 async function migrateKey(d){
@@ -2339,12 +2377,41 @@ async function migrateKey(d){
       try{ const n=await DB.nget(ok), here=await DB.nget(d.key); if(n&&!here){ n.key=d.key; await DB.nput(n); moved++; } }catch(e){}
     }
     store.set("yidu:mig:"+d.key,"1");
-    if(moved&&doc===d){ d.meta=cur; save(); applyMarks(); if(d.dual&&typeof updDz==="function") d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件之前的翻譯和筆記接回來"); }
+    if(moved&&doc===d){ if(d.meta!==cur) d.meta=normMeta(mergeMeta(d.meta,cur)); save(); applyMarks(); if(d.dual&&typeof updDz==="function") d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件之前的翻譯和筆記接回來"); }
   }catch(e){}
 }
 function normMeta(m){ m=m||{}; m.bm=Array.isArray(m.bm)?m.bm:[]; m.hl=m.hl&&typeof m.hl==="object"?m.hl:{}; m.notes=m.notes&&typeof m.notes==="object"?m.notes:{}; return m; }
-function loadMeta(){ doc.meta=normMeta(getJSON("yidu:meta:"+doc.key,{})); }
-function saveMeta(){ if(!doc) return; doc.meta.t=Date.now(); store.set("yidu:meta:"+doc.key,JSON.stringify(doc.meta)); if(!store.get(doc.key)) store.set(doc.key,"[]"); syncSoon(); }
+function loadMeta(){ doc.meta=normMeta(getJSON("yidu:meta:"+doc.key,{})); snapMeta(doc); }
+/* 每個重點、段落筆記、書籤各記自己的修改時間（mt），閱讀位置另外記（pt），同步時才能逐項合併。
+   mt 的鍵：h:段＝重點、n:段＝段落筆記、b:段＝書籤、lang＝語言、bib＝文件資訊；刪除也會留下時間。 */
+function metaItems(m){ const o={}; for(const [k,v] of Object.entries(m.hl||{})) o["h:"+k]=v; for(const [k,v] of Object.entries(m.notes||{})) o["n:"+k]=v; for(const i of m.bm||[]) o["b:"+i]=1;
+  if(m.lang) o.lang=m.lang; if(m.bib&&Object.values(m.bib).some(Boolean)) o.bib=JSON.stringify(m.bib); return o; }
+function snapMeta(d){ d.metaSnap={items:metaItems(d.meta),pos:JSON.stringify(d.meta.pos||null)}; }
+function stampMeta(d){
+  const m=d.meta, was=d.metaSnap||{items:{},pos:"null"}, now=metaItems(m), t=Date.now(); m.mt=m.mt||{};
+  for(const k of new Set([...Object.keys(was.items),...Object.keys(now)])) if(was.items[k]!==now[k]) m.mt[k]=Math.max(t,(m.mt[k]||0)+1);
+  if(was.pos!==JSON.stringify(m.pos||null)) m.pt=t;
+  m.t=t; snapMeta(d);
+}
+/* 逐項合併：有時間的比時間；分不出先後時寧可留著，不刪 */
+function mergeMeta(a,b){
+  a=normMeta(JSON.parse(JSON.stringify(a||{}))); b=normMeta(JSON.parse(JSON.stringify(b||{})));
+  const aNew=(a.t||0)>=(b.t||0), out=Object.assign({},aNew?b:a,aNew?a:b), A=metaItems(a), B=metaItems(b), at=a.mt||{}, bt=b.mt||{};
+  out.hl={}; out.notes={}; out.bm=[]; out.mt={}; delete out.lang; delete out.bib;
+  for(const k of new Set([...Object.keys(A),...Object.keys(B),...Object.keys(at),...Object.keys(bt)])){
+    const ta=at[k]||0, tb=bt[k]||0, v=ta!==tb?(ta>tb?A:B)[k]:(k in A&&k in B)?(aNew?A:B)[k]:k in A?A[k]:B[k];
+    if(ta||tb) out.mt[k]=Math.max(ta,tb);
+    if(v===undefined) continue;
+    const i=k.slice(2);
+    if(k==="lang") out.lang=v; else if(k==="bib") out.bib=JSON.parse(v);
+    else if(k[0]==="h") out.hl[i]=v; else if(k[0]==="n") out.notes[i]=v; else out.bm.push(+i);
+  }
+  const pa=a.pt||a.t||0, pb=b.pt||b.t||0, ps=pa===pb?(aNew?a:b):pa>pb?a:b; out.pos=ps.pos||a.pos||b.pos; if(!out.pos) delete out.pos;
+  if(a.pt||b.pt) out.pt=Math.max(pa,pb);
+  out.t=Math.max(a.t||0,b.t||0); if(!out.t) delete out.t;
+  return out;
+}
+function saveMeta(){ if(!doc) return true; stampMeta(doc); store.set("yidu:meta:"+doc.key,JSON.stringify(doc.meta)); if(!store.get(doc.key)) store.set(doc.key,"[]"); syncSoon(); return !PEND.has(doc.key)&&!PEND.has("yidu:meta:"+doc.key); }
 let posT=null;
 function savePos(){
   if(!doc||!reading()||doc.dual) return; clearTimeout(posT);
@@ -2487,7 +2554,7 @@ async function openPdf(buf,name,meta){
   const keep=buf.slice(0);
   const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;
   const pages=[]; let all=[]; refMode=false; let fontWatch=false;
-  const rid0=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength)), ocr=rid0?getJSON("yidu:ocr:"+rid0,null):null;
+  const rid0=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength)), ocr=rid0?await OCRC.get("yidu:ocr:"+rid0):null; if(myGen!==gen) return;
   for(let n=1;n<=pdf.numPages;n++){
     if(myGen!==gen) return;
     showLoading("正在讀取第 "+n+" / "+pdf.numPages+" 頁…");
@@ -2815,7 +2882,7 @@ function ocrLines(txt,vp){
 }
 async function runOcr(){
   const d=doc; if(!d||d.type!=="pdf"||!d.raw) return;
-  const rid=d.rid||("pdf:"+d.name+":"+d.raw.byteLength), key="yidu:ocr:"+rid, cache=getJSON(key,{})||{};
+  const rid=d.rid||("pdf:"+d.name+":"+d.raw.byteLength), key="yidu:ocr:"+rid, cache=(await OCRC.get(key))||{};
   const todo=d.pages.filter(pg=>(!pg.items.length||pg.broken)&&!Array.isArray(cache[pg.n]));
   $("#ocrGo").disabled=true;
   try{
@@ -2828,7 +2895,7 @@ async function runOcr(){
       await pg.page.render({canvasContext:cx,viewport:vp}).promise;
       const b64=c.toDataURL("image/jpeg",0.82).split(",")[1];
       const txt=await aiImage(P_OCR,b64,8000);
-      cache[pg.n]=ocrLines(txt,vp1); store.set(key,JSON.stringify(cache));
+      cache[pg.n]=ocrLines(txt,vp1); await OCRC.set(key,cache);
     }
   }catch(e){ handleErr(e); $("#ocrTitle").textContent="辨識到一半停住了"; $("#ocrGo").disabled=false; $("#ocrGo").textContent="繼續辨識"; return; }
   if(doc!==d) return;
@@ -3243,12 +3310,12 @@ $("#pop").addEventListener("click",e=>{
   else if(a==="settings"){ closePop(); openDrawer("set"); }
   else if(a==="plain") plainPara();
   else if(a==="read"){ if(speaking){ stopSpeak(); drawPop(); } else { speak(doc.paras[pid].t,()=>{ if(pop&&pop.pid===pid) drawPop(); }); drawPop(); } }
-  else if(a==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); saveMeta(); drawPop(); toast(i>=0?"已移除書籤":"已加書籤"); }
+  else if(a==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); const ok=saveMeta(); drawPop(); if(ok) toast(i>=0?"已移除書籤":"已加書籤"); }
   else if(a==="mk"){ pop.mkPick=!pop.mkPick; drawPop(); }
-  else if(a==="mkc"){ const c=b.dataset.c; if(c) doc.meta.hl[pid]=c; else delete doc.meta.hl[pid]; store.set("yidu:lastmk",c||store.get("yidu:lastmk")||"y"); pop.mkPick=false; saveMeta(); applyMarks(); setHL(pid); drawPop(); toast(c?"已畫成「"+MKN[c]+"」重點":"已取消重點"); }
+  else if(a==="mkc"){ const c=b.dataset.c; if(c) doc.meta.hl[pid]=c; else delete doc.meta.hl[pid]; store.set("yidu:lastmk",c||store.get("yidu:lastmk")||"y"); pop.mkPick=false; const ok=saveMeta(); applyMarks(); setHL(pid); drawPop(); if(ok) toast(c?"已畫成「"+MKN[c]+"」重點":"已取消重點"); }
   else if(a==="note"){ pop.editNote=true; pop.noteDraft=null; pop.noteFocus=true; drawPop(); }
   else if(a==="notecancel"){ pop.editNote=false; pop.noteDraft=null; drawPop(); }
-  else if(a==="notesave"){ const v=($("#noteIn")||{}).value||""; if(v.trim()) doc.meta.notes[pid]=v.trim(); else delete doc.meta.notes[pid]; pop.editNote=false; pop.noteDraft=null; saveMeta(); drawPop(); toast("筆記已儲存"); }
+  else if(a==="notesave"){ const v=($("#noteIn")||{}).value||""; if(v.trim()) doc.meta.notes[pid]=v.trim(); else delete doc.meta.notes[pid]; pop.editNote=false; pop.noteDraft=null; const ok=saveMeta(); drawPop(); if(ok) toast("筆記已儲存"); }
   else if(a==="notedel"){ delete doc.meta.notes[pid]; pop.editNote=false; pop.noteDraft=null; saveMeta(); drawPop(); }
   else if(a==="copy"){ const t=doc.paras[pid].zh; try{ navigator.clipboard.writeText(t).then(()=>toast(ZH()?"已複製重點":"已複製譯文"),()=>toast("無法複製，請長按譯文手動選取。")); }catch(err){ toast("無法複製，請長按譯文手動選取。"); } }
 });
@@ -3848,15 +3915,34 @@ $("#bkFile").addEventListener("change",async e=>{
     syncSoon(); toast("已匯入備份：生字本 "+Object.keys(j.words||{}).length+" 個字，"+Object.keys(j.docs||{}).length+" 份文件的紀錄");
   }catch(err){ toast("匯入失敗："+((err&&err.message)||"檔案格式不對")); }
 });
-let wipeArmed=false;
+const docKeys=()=>store.keys().filter(k=>/^yidu:(doc|meta|ocr|mig):/.test(k||""));
 $("#wipe").onclick=async()=>{
-  if(!wipeArmed){ wipeArmed=true; $("#wipeMsg").textContent="再按一次確認清除（生字本、金鑰和筆記本會保留）。"; setTimeout(()=>{ wipeArmed=false; $("#wipeMsg").textContent=""; },4000); return; }
-  wipeArmed=false;
-  try{ Object.keys(localStorage).filter(k=>k.startsWith("yidu:doc:")||k.startsWith("yidu:meta:")).forEach(k=>store.del(k)); }catch(e){}
-  try{ await DB.clear(); }catch(e){}
-  store.del("yidu:cloud");
-  $("#wipeMsg").textContent="已清除這台裝置上的紀錄。"; if(!doc) renderRecent();
+  const rec=await DB.all().catch(()=>[]), only=rec.filter(r=>!r.cloudId).length; let docs=0, marks=0;
+  for(const k of store.keys()){ if(!k) continue;
+    if(k.startsWith("yidu:doc:")&&getJSON(k,[]).some(Boolean)) docs++;
+    if(k.startsWith("yidu:meta:")){ const m=normMeta(getJSON(k,{})); marks+=Object.keys(m.hl).length+Object.keys(m.notes).length+m.bm.length; } }
+  $("#wipeDel").textContent=docs+" 份文件的譯文、"+marks+" 個重點／段落筆記／書籤、存在這台的 "+rec.length+" 份檔案，還有閱讀進度和掃描檔的辨識結果。";
+  const w=[]; if(only) w.push("其中 "+only+" 份檔案沒有上傳到雲端，清除後要用原檔重新開啟。備份也不含檔案本身。");
+  if(store.get("yidu:gsigned")) w.push((store.get("yidu:dirty")?"還有變更沒同步到雲端，清除後就找不回來。":"")+"你的 Google 雲端紀錄不會刪除，下次同步時，譯文和重點會再回到這台裝置。");
+  $("#wipeWarn").textContent=w.join(""); $("#wipeWarn").hidden=!w.length; $("#dlgWipe").hidden=false;
 };
+$("#wipeExp").onclick=()=>$("#bkExp").onclick();
+$("#fullExp").onclick=()=>$("#bkExp").onclick();
+$("#fullSet").onclick=()=>openDrawer("set");
+$("#wipeGo").onclick=async()=>{
+  $("#dlgWipe").hidden=true; let ok=true; const had=!!doc;
+  await flushNote(); clearTimeout(posT); clearTimeout(syncT); doc=null; // 先停下所有會寫回資料的動作
+  for(let i=0;syncing&&i<50;i++) await new Promise(r=>setTimeout(r,200));
+  clearTimeout(syncT);
+  docKeys().forEach(k=>store.del(k));
+  try{ await DB.clear(); }catch(e){ ok=false; }
+  try{ await OCRC.clear(); }catch(e){ ok=false; }
+  store.del("yidu:cloud");
+  const m=ok?"已清除這台裝置上的紀錄。":"有些紀錄沒清掉，請重新整理後再試一次。";
+  if(had){ try{ sessionStorage.setItem("yidu:msg",m); }catch(e){} location.reload(); return; }
+  $("#wipeMsg").textContent=m; renderRecent();
+};
+setTimeout(()=>{ try{ const m=sessionStorage.getItem("yidu:msg"); if(m){ sessionStorage.removeItem("yidu:msg"); toast(m); } }catch(e){} },600);
 
 /* ================= Google Drive sync ================= */
 const GCID="650874095623-3vmnr9k2r8vneqveb6mdv63sho5chino.apps.googleusercontent.com";
@@ -3942,7 +4028,7 @@ const driveGet=id=>gfetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=
 const getJSON=(k,d)=>{ try{ return JSON.parse(store.get(k)||"null")||d; }catch(e){ return d; } };
 async function collectLocal(){
   const docs={};
-  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(!k||!k.startsWith("yidu:doc:")) continue; docs[k]={zh:getJSON(k,[]),meta:getJSON("yidu:meta:"+k,{})}; } }catch(e){}
+  try{ for(const k of store.keys()){ if(!k||!k.startsWith("yidu:doc:")) continue; docs[k]={zh:getJSON(k,[]),meta:getJSON("yidu:meta:"+k,{})}; } }catch(e){}
   let rec=[]; try{ rec=(await DB.all()).map(r=>({id:r.id,kind:r.kind,name:r.name,src:r.src||"",time:r.time,cloudId:r.cloudId||"",folder:r.folder||"",ft:r.ft||0,nt:r.nt||0,added:r.added||0})); }catch(e){}
   const ids=new Set(rec.map(r=>r.id)); rec=rec.concat(getJSON("yidu:cloud",[]).filter(c=>!ids.has(c.id)));
   return {v:1,t:Date.now(),words:dict,wdel:getJSON("yidu:wdel",{}),srs:getJSON("yidu:srs",{}),docs,recent:rec,folders:folders(),rdel:getJSON("yidu:rdel",{}),notes:getJSON("yidu:nidx",{})};
@@ -3959,7 +4045,7 @@ function mergeSync(L,R){
   for(const k of new Set([...Object.keys(L.docs||{}),...Object.keys(R.docs||{})])){
     const a=(L.docs||{})[k]||{}, b=(R.docs||{})[k]||{}, za=a.zh||[], zb=b.zh||[], zh=[];
     for(let i=0;i<Math.max(za.length,zb.length);i++) zh.push(za[i]||zb[i]||"");
-    const ma=a.meta||{}, mb=b.meta||{}; out.docs[k]={zh,meta:(ma.t||0)>=(mb.t||0)?ma:mb};
+    out.docs[k]={zh,meta:mergeMeta(a.meta,b.meta)};
   }
   const rd=Object.assign({},R.rdel||{}); for(const [k,t] of Object.entries(L.rdel||{})) rd[k]=Math.max(rd[k]||0,t);
   const rm=new Map();
@@ -3979,7 +4065,7 @@ async function applyMerged(M){
   dict=M.words||{}; store.set("yidu:dict",JSON.stringify(dict)); $("#dictCount").textContent=Object.keys(dict).length;
   store.set("yidu:wdel",JSON.stringify(M.wdel||{}));
   if(M.srs){ srs=M.srs; store.set("yidu:srs",JSON.stringify(srs)); if(typeof view!=="undefined"&&view==="dict") renderRvBar(); }
-  for(const [k,d] of Object.entries(M.docs||{})){ if(d.zh&&d.zh.some(Boolean)) store.set(k,JSON.stringify(d.zh)); else if(!store.get(k)) store.set(k,"[]"); if(d.meta&&d.meta.t) store.set("yidu:meta:"+k,JSON.stringify(d.meta)); }
+  for(const [k,d] of Object.entries(M.docs||{})){ if(d.zh&&d.zh.some(Boolean)) store.set(k,JSON.stringify(d.zh)); else if(!store.get(k)) store.set(k,"[]"); if(d.meta&&d.meta.t) store.set("yidu:meta:"+k,JSON.stringify(mergeMeta(getJSON("yidu:meta:"+k,{}),d.meta))); }
   store.set("yidu:cloud",JSON.stringify(M.recent||[]));
   if(M.folders) store.set("yidu:folders",JSON.stringify(M.folders));
   if(M.rdel) store.set("yidu:rdel",JSON.stringify(M.rdel));
@@ -3994,7 +4080,7 @@ async function applyMerged(M){
   if(doc&&M.docs&&M.docs[doc.key]){
     const d=M.docs[doc.key];
     (d.zh||[]).forEach((z,i)=>{ if(z&&doc.paras[i]&&!doc.paras[i].zh){ doc.paras[i].zh=z; if(doc.dual) updDz(i); } });
-    if(d.meta&&(d.meta.t||0)>(doc.meta.t||0)){ doc.meta=normMeta(d.meta); applyMarks(); }
+    if(d.meta&&d.meta.t){ const was=JSON.stringify(metaItems(doc.meta)); doc.meta=normMeta(mergeMeta(doc.meta,d.meta)); snapMeta(doc); if(JSON.stringify(metaItems(doc.meta))!==was) applyMarks(); }
   }
   if(view==="home") renderRecent(); if(view==="dict") renderWords(); if(view==="lib") renderLib();
 }
@@ -4119,10 +4205,16 @@ async function loadNote(d){
   refreshNoteUI(); paintPages();
 }
 function paintPages(){ if(doc&&doc.pages) doc.pages.forEach(pg=>pg.inkS&&paintSurface(pg.inkS)); }
-let nsT=null;
+let nsT=null, nsD=null;
+async function writeNote(d){
+  nsT=null; const n=d.note; if(!n) return; n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name;
+  try{ await DB.nput(n); if(doc===d) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ if(doc===d) $("#npSaved").textContent="儲存失敗"; }
+  syncSoon();
+}
+function flushNote(){ if(!nsT) return Promise.resolve(); clearTimeout(nsT); return writeNote(nsD); }
 function saveNote(){
-  if(!doc||!doc.note) return; const d=doc; $("#npSaved").textContent="儲存中…"; clearTimeout(nsT);
-  nsT=setTimeout(async()=>{ const n=d.note; n.t=Date.now(); n.name=d.name; try{ await DB.nput(n); if(doc===d) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ $("#npSaved").textContent="儲存失敗"; } syncSoon(); },700);
+  if(!doc||!doc.note) return; const d=doc; $("#npSaved").textContent="儲存中…";
+  if(nsT&&nsD!==d) flushNote(); clearTimeout(nsT); nsD=d; nsT=setTimeout(()=>writeNote(d),700);
 }
 function cleanHTML(h){
   const d=new DOMParser().parseFromString(String(h||""),"text/html");
@@ -4453,12 +4545,60 @@ $("#capLayer").addEventListener("pointerup",()=>{
 });
 
 /* ---- note sync (one small file per document in your Drive app folder) ---- */
+/* 兩台都改過同一本筆記：另一台獨有的段落接在後面，手寫和畫線取聯集，兩邊都不丟 */
+const NOTE_ALT="另一台裝置的版本（";
+function noteBlocks(h){ // 切成一段一段；template 裡的內容不會執行，也不會載入圖片
+  const t=document.createElement("template"), out=[]; t.innerHTML=String(h||""); let run="";
+  const push=x=>{ if(x) out.push(x); };
+  t.content.childNodes.forEach(n=>{ if(n.nodeType===1&&/^(DIV|P|FIGURE|UL|OL|BLOCKQUOTE|H[1-6]|TABLE|BR|HR)$/.test(n.tagName)){ push(run); run=""; if(n.tagName!=="BR") push(n.outerHTML); } else run+=n.nodeType===1?n.outerHTML:n.nodeType===3?esc(n.data):""; });
+  push(run); return out;
+}
+const blockId=h=>h.replace(/<(?!img)[^>]*>/gi,"").replace(/&nbsp;|\s/g,"");
+function mergeNote(a,b){
+  const w=(a.t||0)>=(b.t||0)?a:b, l=w===a?b:a, out=Object.assign({},l,w);
+  const uni=(x,y)=>{ x=x||[]; y=y||[]; const have=new Set(x.map(i=>JSON.stringify(i))); return x.concat(y.filter(i=>!have.has(JSON.stringify(i)))); };
+  const have=new Set(noteBlocks(w.html).map(blockId)), extra=noteBlocks(l.html).filter(x=>{ const i=blockId(x); return i&&!have.has(i)&&!i.startsWith(NOTE_ALT); });
+  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+NOTE_ALT+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>").join(""):"");
+  out.ink=uni(w.ink,l.ink); out.h=Math.max(w.h||0,l.h||0); out.ann={};
+  for(const p of new Set([...Object.keys(w.ann||{}),...Object.keys(l.ann||{})])) out.ann[p]=uni((w.ann||{})[p],(l.ann||{})[p]);
+  if(w.mm||l.mm) out.mm=Object.assign({},l.mm,w.mm);
+  if(w.chat||l.chat) out.chat=uni(l.chat,w.chat).slice(-40);
+  out.t=Math.max(Date.now(),(a.t||0)+1,(b.t||0)+1); return out;
+}
+/* 換掉筆記內容；游標停在筆記框時也要更新畫面，不然下一次打字會用舊畫面蓋掉新內容 */
+function showNote(k,n){
+  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); if(Array.isArray(n.chat)) doc.chat=doc.note.chat.slice();
+  const t=$("#nText"), on=document.activeElement===t; let line=null, at=0;
+  if(on){ const f=getSelection(); if(f.focusNode&&f.focusNode.nodeType===3&&t.contains(f.focusNode)){ line=f.focusNode.data; at=f.focusOffset; } t.blur(); }
+  refreshNoteUI(); paintPages();
+  if(on){ // 游標回到原本那一行；那一行不在了就放到最後
+    t.focus(); const w=document.createTreeWalker(t,4), r=document.createRange(), q=getSelection(); let x; r.selectNodeContents(t); r.collapse(false);
+    if(line!=null) while((x=w.nextNode())) if(x.data===line){ r.setStart(x,at); r.collapse(true); break; }
+    q.removeAllRanges(); q.addRange(r);
+  }
+}
 async function syncNotes(M){
-  M.notes=M.notes||{}; let local=[]; try{ local=await DB.nall(); }catch(e){ return; }
-  const L=new Map(local.map(n=>[n.key,n]));
-  for(const n of local){ const r=M.notes[n.key]; if(n.t&&(!r||n.t>(r.t||0))){ const id=await driveUpload("note-"+hashS(n.key)+".json",new Blob([JSON.stringify(n)],{type:"application/json"}),r&&r.id); M.notes[n.key]={t:n.t,id}; } }
-  for(const [k,r] of Object.entries(M.notes)){ const n=L.get(k); if(r&&r.id&&(!n||(n.t||0)<(r.t||0))){ try{ const j=await (await driveGet(r.id)).json(); if(j&&j.key===k){ await DB.nput(j); if(doc&&doc.key===k&&(!doc.note||(doc.note.t||0)<(j.t||0))){ doc.note=normNote(j); refreshNoteUI(); paintPages(); } } }catch(e){} } }
-  store.set("yidu:nidx",JSON.stringify(M.notes));
+  M.notes=M.notes||{}; await flushNote(); let local=[]; try{ local=await DB.nall(); }catch(e){ return; }
+  // base＝這台上次同步到的版本，用來分辨「只有一邊改過」和「兩邊都改過」
+  const L=new Map(local.map(n=>[n.key,n])), base=getJSON("yidu:nidx",{}), have=Object.assign({},base); let both=0;
+  const file=k=>"note-"+hashS(k)+".json", busy=k=>(nsT&&nsD&&nsD.key===k)||(askBusy&&doc&&doc.key===k);
+  const up=async(k,n,id)=>{ const t=n.t, body=JSON.stringify(n), nid=await driveUpload(file(k),new Blob([body],{type:"application/json"}),id); M.notes[k]=have[k]={t,id:nid}; };
+  for(const k of new Set([...L.keys(),...Object.keys(M.notes)])){
+    const n=L.get(k), r=M.notes[k], nt=n&&n.t||0, bt=(base[k]||{}).t||0; let id=r&&r.id;
+    if(nt===(id&&r.t||0)){ if(nt) have[k]=r; continue; }
+    // 以雲端檔案本身為準，不只看索引：另一台可能剛上傳、索引還沒更新
+    let j=null; if(!id&&nt){ const f=await driveFind(file(k)); id=f&&f.id; }
+    if(id){ try{ j=await (await driveGet(id)).json(); }catch(e){ if(e&&e.code==="gauth") throw e; if(!(e&&e.status===404)) continue; id=null; } if(j&&j.key!==k){ if(r&&r.id) continue; j=null; id=null; } }
+    if(busy(k)) continue; // 正在打字或等 Pip 回答，下一次同步再處理
+    const jt=j&&j.t||0;
+    if(!nt&&!jt) continue;
+    if(jt===nt) M.notes[k]=have[k]={t:jt,id};
+    else if(!jt||(nt!==bt&&jt===bt)) await up(k,n,id);
+    else if(!nt||nt===bt){ await DB.nput(j); M.notes[k]=have[k]={t:jt,id}; showNote(k,j); }
+    else { const x=mergeNote(n,j); await DB.nput(x); showNote(k,x); both++; await up(k,x,id); }
+  }
+  store.set("yidu:nidx",JSON.stringify(have));
+  if(both) toast("有 "+both+" 本筆記在兩台裝置都改過，兩份內容都留下來了");
 }
 
 /* ---- search across the whole library ---- */
@@ -5222,8 +5362,8 @@ $("#ctxMenu").addEventListener("click",e=>{
   else if(c==="word"){ closePop(); openPara(pid,ctx.word,ctx.x,ctx.y); if(ctx.wa&&pop&&pop.view==="word") pop.mk={node:ctx.wa.node,a:ctx.wa.a,b:ctx.wa.b}; showMark(ctx.wa&&pop&&pop.view==="word"?ctx.wa:null); }
   else if(c==="para"){ closePop(); openPara(pid,"",ctx.x,ctx.y); }
   else if(c==="plain"){ closePop(); openPara(pid,"",ctx.x,ctx.y); plainPara(); }
-  else if(c==="mk"){ const k=b.dataset.k; if(k) doc.meta.hl[pid]=k; else delete doc.meta.hl[pid]; saveMeta(); applyMarks(); if(pop&&pop.pid===pid) drawPop(); toast(k?"已畫成「"+MKN[k]+"」重點":"已取消重點"); }
-  else if(c==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); saveMeta(); toast(i>=0?"已移除書籤":"已加書籤"); }
+  else if(c==="mk"){ const k=b.dataset.k; if(k) doc.meta.hl[pid]=k; else delete doc.meta.hl[pid]; const ok=saveMeta(); applyMarks(); if(pop&&pop.pid===pid) drawPop(); if(ok) toast(k?"已畫成「"+MKN[k]+"」重點":"已取消重點"); }
+  else if(c==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); if(saveMeta()) toast(i>=0?"已移除書籤":"已加書籤"); }
   else if(c==="note"){ closePop(); openPara(pid,"",ctx.x,ctx.y); if(pop){ pop.editNote=true; pop.noteDraft=null; pop.noteFocus=true; drawPop(); } }
   else if(c==="quote"){ const t=doc.paras[pid].t, lk=doc.type==="pdf"&&doc.pp&&doc.pp[pid]!=null?'<a class="plink" data-pg="'+(doc.pp[pid]+1)+'" contenteditable="false">p.'+(doc.pp[pid]+1)+"</a>":'<a class="plink" data-pid="'+pid+'" contenteditable="false">第'+(pid+1)+"段</a>";
     insertNote('<p>“'+esc(t.length>400?t.slice(0,400)+"…":t)+'” '+lk+"</p><div><br></div>"); toast("已引用到筆記本"); }
