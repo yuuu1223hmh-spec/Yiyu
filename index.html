@@ -1041,6 +1041,26 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 @media (max-width:760px){.landnav a.lkeep{display:inline-flex!important}}
 .mvb{display:flex;flex-wrap:wrap;gap:8px}#moveBanner button{min-height:44px}#moveBanner>span:first-child{flex:1 1 420px}
 .fblink{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
+/* 手機選單：電腦的導覽列放得下，所以只在窄畫面出現 */
+.tb button.menub{display:none}
+@media (max-width:760px){
+.tb .webnav.appnav{order:0;flex:0 1 auto;overflow:visible}.appnav a:not([data-v="home"]){display:none!important}.webnav.landnav a.lkeep,.tb .navfb{display:none!important}
+.tb button.menub{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;box-shadow:none;color:inherit}body.reading .tb button.menub{display:none}
+.tb button.menub:active{transform:none}}
+.tb.up{pointer-events:none}.tb.up>:not(.menub){visibility:hidden}.tb.up button.menub{pointer-events:auto;border-radius:50%;background:#FBF7EF;color:#1E1A17;box-shadow:0 2px 10px rgba(20,14,10,.35)}.tb.up .menub svg{width:24px;height:24px}
+.menub svg{width:28px;height:28px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+#menu{box-sizing:border-box;position:fixed;inset:0 0 0 auto;width:min(420px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-left:1.5px solid var(--line);background:var(--chrome);color:var(--ink);font-family:var(--f-ui);padding:calc(6px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+#menu[open]{animation:menuin .24s cubic-bezier(.2,.8,.2,1)}@keyframes menuin{from{transform:translateX(100%)}}
+#menu::backdrop{background:rgba(20,14,10,.5)}
+@media (prefers-reduced-motion:reduce){#menu[open]{animation:none}}
+.mtop{display:flex;justify-content:space-between;align-items:center;min-height:56px}.mtop b{font:600 27px/1 var(--f-en)}
+#menuX{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;margin-right:-12px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+#menu h2{margin:0;padding:12px 0 2px;border:0;border-top:1px solid color-mix(in srgb,var(--line) 28%,transparent);color:var(--accent);font:700 15px/1.5 var(--f-ui);letter-spacing:0}
+#menu nav{position:relative;padding-bottom:8px}
+#menu nav a,#menu nav button{display:flex;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 21px/1.3 var(--f-ui);text-align:left;text-decoration:none;cursor:pointer}
+#menu nav a[hidden]{display:none}#menu nav a[aria-current]{color:var(--accent)}#menu nav a:active,#menu nav button:active{color:var(--accent)}
+#menu :focus-visible{outline:3px solid var(--sky);outline-offset:-2px}
+#menu .mpip{position:absolute;right:4px;bottom:12px;width:88px;height:121px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1085,7 +1105,15 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
     <button id="syncChip" hidden>☁ 重新連線</button>
     <input type="file" id="file" accept=".pdf,.docx,.txt,.md,application/pdf" hidden>
   </div>
+  <button type="button" class="menub" id="menuBtn" aria-label="打開選單" aria-haspopup="dialog"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 8h20M4 14h20M4 20h20"/></svg></button>
 </header>
+<dialog id="menu" aria-label="選單">
+  <div class="mtop"><b lang="en">Pip</b><button type="button" id="menuX" aria-label="關閉選單"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l16 16M22 6L6 22"/></svg></button></div>
+  <nav aria-label="開始讀"><h2>開始讀</h2><a href="#read" data-m="read" hidden>正在讀的這篇</a><a href="#desk">書桌</a><a href="#files">我的文件</a><a href="#words">生字本<span class="tbadge" id="menuBadge" hidden></span></a><svg class="mpip" viewBox="0 0 200 275" aria-hidden="true"><use href="#pip"/></svg></nav>
+  <nav aria-label="認識 Pip"><h2>認識 Pip</h2><a href="#can">能做什麼</a><a href="#how">怎麼開始</a><button type="button" data-m="film">看介紹影片</button><a href="#story">Pip 的故事</a></nav>
+  <nav aria-label="幫助"><h2>幫助</h2><a href="#settings" data-m="key">設定 AI 金鑰</a><a href="#where">資料放哪裡</a><a href="#feedback">問題回饋</a></nav>
+  <nav aria-label="其他"><h2>其他</h2><a href="#settings">設定</a><a href="privacy.html">隱私權政策</a></nav>
+</dialog>
 <div id="layMenu" class="laymenu" hidden>
   <span class="lab pdfonly">頁面排列</span>
   <div class="chips pdfonly"><button data-pv="scroll">連續捲動</button><button data-pv="single">單頁</button><button data-pv="double">雙頁</button></div>
@@ -2002,6 +2030,27 @@ function route(){
   else if(h==="read"&&doc) goRead(); else goHome();
 }
 addEventListener("hashchange",route);
+/* 手機的選單 */
+(()=>{
+  const m=$("#menu");
+  $("#menuBtn").onclick=()=>{
+    m.querySelector('[data-m="read"]').hidden=!doc;
+    const b=$("#rvBadge"), mb=$("#menuBadge"); mb.hidden=b.hidden; mb.textContent=b.textContent;
+    m.querySelectorAll("a").forEach(a=>{ if(a.getAttribute("href")==="#"+curHash()&&!a.dataset.m) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    m.showModal(); m.scrollTop=0;
+  };
+  $("#menuX").onclick=()=>m.close();
+  m.addEventListener("click",e=>{
+    if(e.target===m){ m.close(); return; }
+    const a=e.target.closest("nav a,nav button"); if(!a) return;
+    const h=a.getAttribute("href"), k=a.dataset.m; if(h&&h[0]!=="#") return;
+    e.preventDefault(); m.close();
+    if(k==="film"){ if(view!=="land") goLand(""); $("#lp-full").click(); return; }
+    if("#"+curHash()===h) route(); else location.hash=h;
+    if(k==="key") setTimeout(()=>$("#setAi").scrollIntoView(),60);
+  });
+  matchMedia("(max-width:760px)").addEventListener("change",e=>{ if(!e.matches&&m.open) m.close(); });
+})();
 const NEWHOME="https://readwithpip.pages.dev/", OLDHOME=location.hostname==="yuuu1223hmh-spec.github.io";
 /* 每次打開都先看到首頁；重新整理、從登入回來、直接打開設定或回饋時，留在原本那一頁 */
 let backFromG=false;
@@ -2094,10 +2143,10 @@ function drawB(p){const {W,H,h,ph,top,gy}=G.b,pan=S(p,.2,.58)*(h-H),w=Math.min(p
 
 let v='';const near=(p,a)=>quiet?a.reduce((x,y)=>Math.abs(y-p)<Math.abs(x-p)?y:x):p,top=viewer.getBoundingClientRect.bind(viewer);
 const pr=e=>C((top().top-e.getBoundingClientRect().top)/(e.offsetHeight-vh())),bar=document.querySelector('.tb');
-const draw=()=>{if(v=='land'){bar.style.transform=`translateY(${-Math.min(viewer.scrollTop,120)}px)`;drawA(near(pr($('mor')),[0,.35,.6,1]));drawL()}else if(v=='story')drawB(near(pr($('story')),[0,.35,.63,.78,1]))};
+const draw=()=>{if(v=='land'){const up=viewer.scrollTop>120&&innerWidth<=760;bar.classList.toggle('up',up);bar.style.transform=up?'':`translateY(${-Math.min(viewer.scrollTop,120)}px)`;drawA(near(pr($('mor')),[0,.35,.6,1]));drawL()}else if(v=='story')drawB(near(pr($('story')),[0,.35,.63,.78,1]))};
 const lay=()=>{if(!v)return;document.body.style.setProperty('--H',vh()+'px');v=='land'?layA():layB();draw()};
 /* showView 換頁時呼叫：影片只在首頁載入和播放 */
-function show(n){v=n=='land'||n=='story'?n:'';if(v!='land'){bar.style.transform='';ov.pause();if($('dlg').open)$('dlg').close()}else if(!loaded){loaded=true;vid()}else if(want)ov.play().catch(()=>{});lay()}
+function show(n){v=n=='land'||n=='story'?n:'';if(v!='land'){bar.style.transform='';bar.classList.remove('up');ov.pause();if($('dlg').open)$('dlg').close()}else if(!loaded){loaded=true;vid()}else if(want)ov.play().catch(()=>{});lay()}
 $('full').onclick=()=>{$('dlg').showModal();ov.pause();$('fv').play().catch(()=>{})};$('cl').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('fv').pause();if(want&&v=='land')ov.play().catch(()=>{})};
 let lw=0,lh=0;new ResizeObserver(()=>{if(v&&(vw()!=lw||vh()!=lh)){lw=vw();lh=vh();lay()}}).observe(viewer);
 let q=0;viewer.addEventListener('scroll',()=>{if(v&&!q)q=requestAnimationFrame(()=>{q=0;draw()})},{passive:true});
