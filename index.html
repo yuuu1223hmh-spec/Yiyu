@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pip｜把讀不完的英文，讀完</title>
-<meta name="description" content="在瀏覽器打開英文論文，點一個字查意思，點一段看翻譯，原本的版面不會動。">
+<title>Pip｜英文論文翻譯與閱讀，把讀不完的英文讀完</title>
+<meta name="description" content="在瀏覽器打開英文論文 PDF，點一個字查中文意思，點一段看翻譯，原本的版面不會動。還有全文摘要、心智圖、生字本和引用格式。">
+<!-- 搜尋與分享用。換網址時，這裡、privacy.html、sitemap.xml 和 robots.txt 要一起改 -->
+<link rel="canonical" href="https://readwithpip.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pip">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://readwithpip.pages.dev/">
+<meta property="og:image" content="https://readwithpip.pages.dev/media/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深夜書桌上的一頁論文，Pip 從後面探出頭">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Pip｜把讀不完的英文，讀完">
+<meta property="og:description" content="點一個字查意思，點一段看翻譯，原本的版面不會動。">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pip", "url": "https://readwithpip.pages.dev/", "description": "在瀏覽器打開英文論文 PDF，點一個字查中文意思，點一段看翻譯，原本的版面不會動。還有全文摘要、心智圖、生字本和引用格式。", "applicationCategory": "EducationalApplication", "operatingSystem": "Web", "inLanguage": "zh-Hant", "image": "https://readwithpip.pages.dev/media/share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TWD"}, "featureList": ["點字查中文意思", "段落翻譯與白話說明", "全文摘要", "心智圖", "根據文件回答問題", "生字本與複習", "匯出 Word、PPT、PDF", "APA、MLA、Chicago 引用格式"]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1024,6 +1038,7 @@ body[data-view="story"] #viewer{padding:0}body[data-view="story"] .tb{display:no
 body[data-view="land"] .tb{position:absolute;z-index:22;left:0;right:0;top:env(safe-area-inset-top,0px);background:none;border:0;box-shadow:none;color:#FFF6EC;padding-inline:max(24px,calc(50vw - 600px))}
 body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{text-decoration:underline;text-underline-offset:6px}
 @media (max-width:760px){.landnav a.lkeep{display:inline-flex!important}}
+.mvb{display:flex;flex-wrap:wrap;gap:8px}#moveBanner button{min-height:44px}#moveBanner>span:first-child{flex:1 1 420px}
 .fblink{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
 </style>
 </head>
@@ -1163,6 +1178,10 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 
   <div id="home" hidden>
     <div class="dk-top"><section class="dk-cont" id="contCard"></section><section class="dk-rv" id="deskRv" hidden></section></div>
+    <div class="banner" id="moveBanner" hidden>
+      <span><b>Pip 搬家了，新網址是 readwithpip.pages.dev</b><br>這裡還能用，但資料不會自動搬過去。搬之前，先到設定用 Google 登入同步，再把要帶走的 PDF 按「⋯」→「上傳到雲端」。沒有 Google 帳號，就匯出備份，再到新網址匯入（備份不含 PDF 和 API 金鑰）。</span>
+      <span class="mvb"><button type="button" id="mvSync">去設定同步</button><button type="button" id="mvExp">匯出備份</button><button type="button" id="mvGo">打開新網址</button></span>
+    </div>
     <div class="banner" id="keyBanner" hidden>
       <span id="keyBannerTx">還沒設定 API 金鑰，翻譯功能需要它才能運作。</span>
       <button id="keyBannerBtn">前往設定</button>
@@ -1895,7 +1914,7 @@ function applyLang(){
   const t=document.querySelector('[data-tool="dual"]'); if(t){ const tb=t.querySelector("b"), ts=t.querySelector("small"); if(tb) tb.textContent=doc.zh?"逐段重點":"全文翻譯"; if(ts) ts.textContent=doc.zh?"左邊原文、右邊每段一句重點":"一次翻完，左右對照"; }
   const lt=document.querySelector('[data-tool="lang"] small'); if(lt) lt.textContent="目前："+(doc.zh?"中文文件（點段落看重點）":"英文文件（點段落翻譯）");
 }
-function setTitle(name,sub){ $("#docTitle").textContent=name; $("#docSub").textContent=sub||"\u00a0"; document.title=name?name+" · Pip":sub?sub+" · Pip":"Pip｜把讀不完的英文，讀完"; }
+function setTitle(name,sub){ $("#docTitle").textContent=name; $("#docSub").textContent=sub||"\u00a0"; document.title=name?name+" · Pip":sub?sub+" · Pip":"Pip｜英文論文翻譯與閱讀，把讀不完的英文讀完"; }
 let view="home";
 const reading=()=>view==="pdf"||view==="text";
 const sideMQ=matchMedia("(orientation: landscape) and (min-width: 900px)");
@@ -1982,11 +2001,14 @@ function route(){
   else if(h==="read"&&doc) goRead(); else goHome();
 }
 addEventListener("hashchange",route);
+const NEWHOME="https://readwithpip.pages.dev/", OLDHOME=location.hostname==="yuuu1223hmh-spec.github.io";
 /* 第一次來的人看到首頁；已經在用的人直接回書桌 */
 async function startRoute(){
-  if(curHash()){ route(); return; }
+  if(curHash()&&!OLDHOME){ route(); return; }
   const used=matchMedia("(display-mode: standalone)").matches||navigator.standalone||activeKey()||store.get("yidu:gsigned")||Object.keys(dict).length||(await allDocs()).length;
-  if(doc||curHash()) return; if(used) goHome(); else goLand();
+  /* 舊網址：沒有資料的人直接到新網址；正在登入或有資料的人留下來 */
+  if(OLDHOME&&!used&&!doc&&!store.get("yidu:gstate")){ location.replace(NEWHOME+location.hash); return; }
+  if(doc) return; if(curHash()){ route(); return; } if(used) goHome(); else goLand();
 }
 /* ---- 首頁和「認識 Pip」的捲動畫面 ---- */
 const LP=(()=>{
@@ -3515,6 +3537,8 @@ function openDrawer(which){
 $("#drawerClose").onclick=()=>closeDrawer();
 function closeDrawer(){ const d=$("#drawer"); d.hidden=true; if(d.classList.contains("dock")){ dTab=npOpen?"note":"tr"; if(npOpen){ npTab="note"; layoutSplit(); showNpTab(); } syncDTabs(); updateSide(); } }
 $("#keyBannerBtn").onclick=()=>openDrawer("set");
+/* 舊網址（GitHub）的搬家提醒 */
+$("#moveBanner").hidden=!OLDHOME; $("#mvSync").onclick=()=>goMe(); $("#mvExp").onclick=()=>$("#bkExp").click(); $("#mvGo").onclick=()=>open(NEWHOME,"_blank","noopener");
 function goToPara(pid){
   if(innerWidth<900) $("#drawer").hidden=true;
   if(!reading()) goRead();

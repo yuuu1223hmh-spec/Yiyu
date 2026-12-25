@@ -1,6 +1,6 @@
 // Pip：離線快取。App 本體優先抓最新版；字典、PDF 元件、繁體轉換和字型存起來重複使用。
-const V = "pip-v36";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const V = "pip-v37";
+const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 // 中文（繁、簡）和日韓 PDF 用的字型對照表：先存起來，第一次讀中文 PDF 時沒網路也讀得到
 const CMAP = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/";
@@ -35,7 +35,7 @@ self.addEventListener("fetch", e => {
   if (req.headers.has("range") || u.pathname.endsWith(".mp4")) return;
   if (u.origin === location.origin) {
     if (req.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith(".html")) {
-      e.respondWith(fetch(req).then(r => keep(req, r)).catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
+      e.respondWith(fetch(req).then(r => keep(req, r)).catch(() => caches.match(req).then(r => r || caches.match("./"))));
       return;
     }
     if (u.pathname.endsWith("dict.json")) {
