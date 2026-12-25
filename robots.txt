@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yuuu1223hmh-spec.github.io/Yiyu/sitemap.xml
+Sitemap: https://readwithpip.pages.dev/sitemap.xml
