@@ -20,7 +20,8 @@ const NOTE='畫面為功能示意，論文與譯文為虛構示範內容；AI �
 function endcard(t0,t1,line,o={}){const s=zTop(scene(o.id||'end',t0,t1+1,o.cls||'wine'),o.z||60);const c=o.cls==='cream'?'var(--ink)':'#FFF6EC';
  lockup(s,W/2,V?800:420,V?1.35:1.3,t0+(o.lag??.15),{c:o.cls==='cream'?'#9B2F35':CREAM});head(s,line,0,V?1180:735,V?84:80,t0+1.5,null,{w:W,align:'center',color:c,st:.04});
  sub(s,'Pip　陪你讀論文',0,V?1420:870,V?38:34,t0+2.0,null,{w:W,align:'center',color:o.cls==='cream'?'var(--accent)':'#F1D9B8',st:{letterSpacing:'.12em',fontWeight:700}});
- sub(s,V?NOTE.replace('；','；<br>'):NOTE,0,V?1660:985,24,t0+2.3,null,{w:W,align:'center',color:o.cls==='cream'?'#85776a':'#dcb3a6'});S(t0+1.5,'final',.8);return s}
+ if(!o.nourl){const u=el(s,'abs en','readwithpip.pages.dev',V?{left:'190px',top:'1500px',width:'700px',textAlign:'center',fontSize:'56px',fontWeight:600,color:INK,background:'#F6D23E',borderRadius:'14px',padding:'18px 0'}:{left:'680px',top:'934px',width:'560px',textAlign:'center',fontSize:'44px',fontWeight:600,color:INK,background:'#F6D23E',borderRadius:'12px',padding:'10px 0'});A(u,t0+2.5,.6,{y:0,o:1},'back',{y:60,o:0})}
+ sub(s,V?NOTE.replace('；','；<br>'):NOTE,0,V?1660:1030,24,t0+2.3,null,{w:W,align:'center',color:o.cls==='cream'?'#85776a':'#dcb3a6'});S(t0+1.5,'final',.8);return s}
 // caption that lives in the vertical safe area
 const cap=(s,txt,t0,t1,o={})=>head(s,txt,V?(o.x??80):(o.x??120),o.y??(V?220:350),o.size??(V?96:92),t0,t1,{align:o.align||'left',w:o.w,color:o.color,st:o.st??.03});
 const capS=(s,txt,t0,t1,o={})=>sub(s,txt,V?(o.x??84):(o.x??126),o.y??(V?500:620),o.size??(V?42:34),t0,t1,o);
