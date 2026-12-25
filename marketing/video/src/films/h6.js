@@ -10,7 +10,7 @@ const step=(s,n,ttl,t,t1)=>{const k=el(s,'abs en',String(n),{left:'110px',top:'1
  const s=zTop(scene('b',4.5,17.4,'cream'),19);step(s,1,'打開第一份 PDF',5.3);const T=tablet(s,['set_home','read']);A(T.d,4.9,1,{x:0,ry:0},'out5',{x:700,ry:-24});
  say(s,'點「開啟檔案」，\n選你的論文。',5.8,10.6,'PDF、Word、文字檔都可以。');
  T.cam(7.0,1,377,560,1.7);ring(T.w,272,538,210,102,8.0,9.3);T.tap(377,590,8.9);T.cam(9.6,.8,590,410,1);T.show('read',9.7,.5,{y:300});S(9.7,'page',.9);
- say(s,'還沒有論文？\n先試讀範例。',11.1,null,'首頁就有「試讀範例論文」。');A(T.im.read,11.1,.4,{o:0},'out');T.cam(11.4,.9,300,300,1.7);ring(T.w,284,346,148,54,12.4);T.tap(358,373,13.4);A(T.im.read,13.8,.5,{o:1},'out');T.cam(13.8,.9,590,410,1);S(13.8,'page',.8);whip(s,zTop(scene('c',16.2,24.6,'dark'),18),16.2);}
+ say(s,'還沒有論文？\n先試讀範例。',11.1,null,'首頁就有「試讀範例論文」。');A(T.im.read,11.1,.4,{o:0},'out');T.cam(11.4,.9,300,300,1.7);ring(T.w,284,346,148,54,12.4,13.6);T.tap(358,373,13.4);A(T.im.read,13.8,.5,{o:1},'out');T.cam(13.8,.9,590,410,1);S(13.8,'page',.8);whip(s,zTop(scene('c',16.2,24.6,'dark'),18),16.2);}
 {// 2a why
  const s=SID('c');head(s,'翻譯和摘要，要請 AI 幫忙。',0,170,76,16.7,20.2,{w:W,align:'center',color:'#FFF2DA'});head(s,'所以，先給 Pip 一把鑰匙。',0,170,76,20.5,null,{w:W,align:'center',color:'#F6D23E'});
  const pw=pos(el(s,'abs'),520,400);pip(pw,400,{look:[[17.4,6,-3],[20.5,8,2],[22.4,0,0]]});A(pw,16.8,.7,{y:0},'back',{y:800});
