@@ -12,8 +12,8 @@ const clockAt=t=>{const K=[[0,0],[4.8,0],[4.9,1],[9.6,1],[21.6,46]];let i=0;whil
  cap(s,'明天，要交報告。',.95,2.6,{y:690,align:'center',w:W,x:0,color:'#FFF2DA',size:92});
  cap(s,'三篇英文，\n一篇都還沒讀。',4.2,7.1,{y:690,align:'center',w:W,x:0,color:'#FFF2DA',size:92});
  // Pip pops out of the pile
- const hold=el(s,'abs',null,{left:'460px',top:'900px',width:'380px',height:'490px',overflow:'hidden'});const pw=pos(el(hold,'abs'),30,42);pip(pw,320,{look:[[7.8,-5,4],[8.4,5,0],[8.9,0,-3]]});A(pw,7.2,.7,{y:0},'back',{y:470});S(7.2,'pop',1);A(ps[2],7.15,.14,{y:-34},'out');A(ps[2],7.29,.4,{y:0},'spring');
- const say=el(s,'abs','我陪你。',{left:'0',top:'730px',width:W+'px',textAlign:'center',fontFamily:'var(--f-pip)',fontSize:'104px',color:'#F6D23E'});A(say,8.0,.5,{o:1,s:1},'back',{o:0,s:.7});S(8.0,'chime',.8);
+ const hold=el(s,'abs',null,{left:'460px',top:'760px',width:'380px',height:'630px',overflow:'hidden'});const pw=pos(el(hold,'abs'),30,182);pip(pw,320,{look:[[7.8,-5,4],[8.4,5,0],[8.9,0,-3]]});A(pw,7.2,.7,{y:0},'back',{y:570});S(7.2,'pop',1);A(ps[2],7.15,.14,{y:-34},'out');A(ps[2],7.29,.4,{y:0},'spring');
+ const say=el(s,'abs','我陪你。',{left:'0',top:'680px',width:W+'px',textAlign:'center',fontFamily:'var(--f-pip)',fontSize:'104px',color:'#F6D23E'});A(say,8.0,.5,{o:1,s:1},'back',{o:0,s:.7});S(8.0,'chime',.8);
  window._star=[620,985];}
 {const s=zTop(scene('b',9.4,22.6,'cream'),11);iris(s,9.4,625,1010,.9);
  const cl=el(s,'abs en',null,{left:'84px',top:'150px',fontSize:'52px',fontWeight:600,color:'var(--accent)',fontVariantNumeric:'tabular-nums'});F(9,23,(p,t)=>cl.textContent=clockAt(t));

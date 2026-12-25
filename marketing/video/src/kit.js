@@ -7,10 +7,12 @@ function iris(s,t,x,y,d=.8){F(t,t+d,p=>{s.style.clipPath=p>=1?'':`circle(${E.io(
 const doodle=(d,c=INK,w=7,f='none',x='')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" filter="url(#boil)" ${x}/>`;
 const LEAF='M6 30 C14 6 50 2 74 14 C62 40 26 48 6 30 Z';
 const leaf=(p,st,c='#5DB35E')=>svg(p,80,50,doodle(LEAF,INK,6,c),st);
+// every Pip has a leaf floating above the star; {noleaf:1} opts out
+const pip0=window.pip;window.pip=(p,size,o={})=>{const d=pip0(p,size,o);if(o.noleaf)return d;const k=size/250,lf=leaf(d,{transformOrigin:'0 0'}),ph=size*.013;F(0,1e6,(_,t)=>{lf.style.transform=`translate(${(89+Math.sin(t*1.7+ph)*7)*k}px,${(-76+Math.sin(t*2.3+ph)*7)*k}px) rotate(${-6+Math.sin(t*1.9+ph)*7}deg) scale(${k})`});return d};
 const Pp='M0 150 L0 0 C34 -10 92 -4 90 44 C88 92 34 92 4 84';
 function lockup(s,cx,cy,k,t,o={}){const g=el(s,'abs',null,{left:cx+'px',top:cy+'px',width:'0',height:'0'}),inn=el(g,'abs',null,{width:'0',height:'0',transform:`scale(${k})`});
  const pp=(l,tp,r)=>svg(inn,120,170,`<path d="${Pp}" fill="none" stroke="${o.c||CREAM}" stroke-width="29" stroke-linecap="round" stroke-linejoin="round" filter="url(#boil)"/>`,{left:l,top:tp,rotate:r});
- const l=pp('-292px','-110px','-17deg'),r=pp('176px','-122px','16deg'),pw=el(inn,'abs',null,{left:'-125px',top:'-190px'}),p=pip(pw,250,{look:[[t+1.2,5,0],[t+1.8,-5,0],[t+2.4,0,0]]});pw.style.transformOrigin='125px 270px';
+ const l=pp('-292px','-110px','-17deg'),r=pp('176px','-122px','16deg'),pw=el(inn,'abs',null,{left:'-125px',top:'-190px'}),p=pip(pw,250,{noleaf:1,look:[[t+1.2,5,0],[t+1.8,-5,0],[t+2.4,0,0]]});pw.style.transformOrigin='125px 270px';
  A(pw,t+.1,.3,{y:0},'in',{y:-1100});A(pw,t+.4,.09,{sy:.78,sx:1.18},'out');A(pw,t+.49,.75,{sy:1,sx:1},'spring');S(t+.4,'land',.9);S(t+.45,'pop',.6);
  draw(l.querySelector('path'),t+.75,.35);draw(r.querySelector('path'),t+1,.35);S(t+.75,'brush',.7,-.4);S(t+1,'brush',.7,.4);
  const lf=leaf(inn,{});F(t,t+30,(_,u)=>{const q=clamp((u-t-.9)/1.5);lf.style.transform=`translate(${-36+Math.sin(q*9)*90*(1-q)}px,${lerp(-900,-262,E.out(q))+Math.sin(u*2)*3*q}px) rotate(${Math.sin(q*9+1)*30*(1-q)-6}deg)`});return{g,pw,p}}
