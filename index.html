@@ -1655,7 +1655,9 @@ addEventListener("beforeunload",e=>{ if(PEND.size){ e.preventDefault(); e.return
 const WORD=/^[A-Za-z][A-Za-z'’-]*$/;
 const viewer=$("#viewer"), pagesEl=$("#pages"), articleEl=$("#article"), homeEl=$("#home");
 /* PDF 和 Word 元件在背景下載；開檔時如果還沒好，就等一下 */
-let libsOk=false;
+let libsOk=false, libsN=0;
+/* 回傳 false：等的時候使用者又開了別份，這份就不用開了 */
+const needLibs=async()=>{ if(libsOk) return true; const n=++libsN, g=gen; showLoading("正在開啟…"); await LIBS; return n===libsN&&g===gen; };
 const LIBS=new Promise(r=>document.addEventListener("DOMContentLoaded",()=>{ libsOk=true; try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){} r(); },{once:true}));
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* 字典也排在元件後面下載；急著查字時，查字那邊會自己先載入 */
@@ -2624,7 +2626,7 @@ function pageBroken(items,blankW,allW){
 }
 async function openPdf(buf,name,meta){
   meta=meta||{};
-  if(!libsOk){ const g=++gen; showLoading("正在開啟…"); await LIBS; if(g!==gen) return; }
+  if(!await needLibs()) return;
   if(!window.pdfjsLib) throw new Error("PDF 元件沒有載入，請確認網路後重新開啟");
   const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showView("pdf"); pagesEl.replaceChildren(); showLoading("正在開啟…");
   const keep=buf.slice(0);
@@ -5678,7 +5680,7 @@ async function openFile(f){
   const ext=(f.name.split(".").pop()||"").toLowerCase();
   try{
     if(ext==="pdf") await openPdf(await f.arrayBuffer(),f.name);
-    else if(ext==="docx"){ if(!libsOk){ const g=++gen; showLoading("正在開啟…"); await LIBS; if(g!==gen) return; } if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    else if(ext==="docx"){ if(!await needLibs()) return; if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else if(ext==="txt"||ext==="md"){ const ps=textParas(await f.text()); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else toast("目前支援 PDF、Word（.docx）和純文字檔。");
   }catch(e){ hideLoading(); toast("開啟失敗："+((e&&e.message)||"檔案可能有密碼或已損壞")); }
