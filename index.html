@@ -1655,9 +1655,9 @@ addEventListener("beforeunload",e=>{ if(PEND.size){ e.preventDefault(); e.return
 const WORD=/^[A-Za-z][A-Za-z'’-]*$/;
 const viewer=$("#viewer"), pagesEl=$("#pages"), articleEl=$("#article"), homeEl=$("#home");
 /* PDF 和 Word 元件在背景下載；開檔時如果還沒好，就等一下 */
-let libsOk=false, libsN=0;
+let libsOk=false, libsN=0, libsW=false;
 /* 回傳 false：等的時候使用者又開了別份，這份就不用開了 */
-const needLibs=async()=>{ if(libsOk) return true; const n=++libsN, g=gen; showLoading("正在開啟…"); await LIBS; return n===libsN&&g===gen; };
+const needLibs=async()=>{ if(libsOk) return true; const n=++libsN, g=gen; libsW=true; showLoading("正在開啟…"); await LIBS; const ok=n===libsN&&g===gen; if(n===libsN) libsW=false; return ok; };
 const LIBS=new Promise(r=>document.addEventListener("DOMContentLoaded",()=>{ libsOk=true; try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){} r(); },{once:true}));
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* 字典也排在元件後面下載；急著查字時，查字那邊會自己先載入 */
@@ -2105,7 +2105,7 @@ function showView(v){
   layoutSplit(); deskLayout();
   updateSide(); LP.show(v);
 }
-function softReset(){ closePop(); hideSel(); $("#drawer").hidden=true; }
+function softReset(){ if(libsW){ libsN++; libsW=false; hideLoading(); }   /* 等元件時離開了：那份檔案就不開了 */ closePop(); hideSel(); $("#drawer").hidden=true; }
 function goHome(){
   softReset(); hideLoading();
   showView("home"); setTitle("","書桌"); viewer.scrollTop=0; renderRecent(); refreshKeyBanner();
@@ -2203,7 +2203,7 @@ const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ov=$('ov'),tall=matchMedia('(max-aspect-ratio:1/1)'),PLAY='M3 1l11 7-11 7z',PAUSE='M3 1h3.5v14H3zM9.5 1H13v14H9.5z';let want=!quiet&&!(navigator.connection&&navigator.connection.saveData),loaded=false;
 const mark=()=>{$('pzp').setAttribute('d',want?PAUSE:PLAY);$('pz').setAttribute('aria-label',want?'暫停開場影片':'播放開場影片')};
 /* 先放封面圖；影片很大，等 PDF 和 Word 元件下載完才開始，才不會搶網路 */
-const kind=()=>tall.matches?'v':'h',vid=()=>{ov.poster=`media/open-${kind()}.jpg`;mark();LIBS.then(()=>{const u=`media/open-${kind()}.mp4`;if(ov.getAttribute('src')===u)return;ov.src=u;if(want&&v=='land')ov.play().catch(()=>{})})};
+const kind=()=>tall.matches?'v':'h',vid=()=>{ov.poster=`media/open-${kind()}.jpg`;mark();LIBS.then(()=>{const u=`media/open-${kind()}.mp4`;if($('dlg').open||ov.getAttribute('src')===u)return;ov.src=u;if(want&&v=='land')ov.play().catch(()=>{})})};
 tall.addEventListener('change',()=>{if(loaded)vid()});$('pz').onclick=()=>{want=!want;want?ov.play().catch(()=>{}):ov.pause();mark()};
 const BK=[['1. Introduction','Early integration scholarship assumed a permissive <span class="w">consensus</span> in which citizens deferred to elite bargaining over the direction of the European project. More recent work instead describes a constraining dissensus that limits what national governments can agree to in Brussels.','1. 緒論','早期的整合研究假定存在一種寬容共識：公民對歐洲計畫的走向，順從菁英之間的協商。較近期的研究改以「約束性異議」來描述，各國政府在布魯塞爾能同意的事，因此受到限制。','研究問題','為什麼有些人信任歐盟，有些人不信任？'],
 ['2. Data and methods','We draw on pooled Eurobarometer waves covering all twenty-seven member states between 2010 and 2024. We estimate multilevel logistic regression models with respondents nested in country-years, controlling for income, education and age.','2. 資料與方法','我們使用 2010 至 2024 年間、涵蓋二十七個會員國的歐洲民意調查合併資料，以多層次邏輯迴歸進行估計，並控制收入、教育和年齡。','資料與方法','2010 到 2024 年，二十七國的民意調查。'],
@@ -2280,7 +2280,7 @@ const draw=()=>{if(v=='land'){const up=viewer.scrollTop>120&&innerWidth<=760;bar
 const lay=()=>{if(!v)return;document.body.style.setProperty('--H',vh()+'px');v=='land'?(layA(),layW()):layB();draw()};
 /* showView 換頁時呼叫：影片只在首頁載入和播放 */
 function show(n){v=n=='land'||n=='story'?n:'';if(v!='land'){bar.style.transform='';bar.classList.remove('up');ov.pause();if($('dlg').open)$('dlg').close()}else if(!loaded){loaded=true;vid()}else if(want)ov.play().catch(()=>{});lay()}
-$('full').onclick=()=>{$('dlg').showModal();ov.pause();$('fv').play().catch(()=>{})};$('cl').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('fv').pause();if(want&&v=='land')ov.play().catch(()=>{})};
+$('full').onclick=()=>{$('dlg').showModal();ov.pause();$('fv').play().catch(()=>{})};$('cl').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('fv').pause();if(loaded&&!ov.getAttribute('src')){vid();return}if(want&&v=='land')ov.play().catch(()=>{})};
 let lw=0,lh=0;new ResizeObserver(()=>{if(v&&(vw()!=lw||vh()!=lh)){lw=vw();lh=vh();lay()}}).observe(viewer);
 let q=0;viewer.addEventListener('scroll',()=>{if(v&&!q)q=requestAnimationFrame(()=>{q=0;draw()})},{passive:true});
 document.fonts.ready.then(lay);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",lay); /* 字型比程式晚到，換上後要重新量位置 */
