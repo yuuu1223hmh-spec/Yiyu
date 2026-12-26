@@ -21,7 +21,7 @@
 - `index.html`：整個 App，樣式和程式都在裡面，沒有建置步驟。檔案很大，用搜尋找位置，不要整份讀。
 - `sw.js`：離線快取，版本號在 `V`。
 - `privacy.html`：隱私權政策。改了資料的存放或傳送方式，就要一起更新。
-- `updates.html`、`更新說明.txt`：版本紀錄。`cloudflare-worker.js`：Google 登入續約。
+- `updates.html`、`更新說明.txt`：版本紀錄。`updates.html` 給使用者看，每版只寫一句白話；細節寫在 `更新說明.txt`。`cloudflare-worker.js`：Google 登入續約。
 
 ## 測試
 - `node _test/check.js`：快速檢查，約 1 秒。改網站檔案後會自動跑。
