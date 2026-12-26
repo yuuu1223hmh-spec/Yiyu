@@ -30,10 +30,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* Layout: doodle sticker-book shell — cream grainy desk, thick hand-drawn outlines on chrome only (pages stay quiet), greeting + big open-file card with Pip standing on it, bottom tab bar; landscape iPad pins translations in a right column. */
 :root{
@@ -1069,9 +1065,29 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 #menu details nav{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;padding-bottom:10px}
 #menu :focus-visible{outline:3px solid var(--sky);outline-offset:-2px;border-radius:6px}
 #menu .mpip{position:absolute;right:4px;bottom:26px;width:104px;height:143px;pointer-events:none}
+/* 程式還沒跑完前，首頁先只顯示第一個畫面 */
+body.early{background:#17110D}
+body.early #lp-hero~*{display:none!important}
+body>#inkBar{display:none}
 </style>
+<script>
+/* 先套用使用者選的主題和顏色，畫面才不會先閃一下預設樣式。規則和 applyLook 一致；只讀不寫 */
+try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){ var v=localStorage.getItem("yidu:"+x[0]); if(v&&v!==x[1]) document.documentElement.setAttribute("data-"+x[0],v); }); }catch(e){}
+</script>
 </head>
 <body>
+<script>
+/* 不等整個程式下載完，先顯示首頁的第一個畫面。條件要和 startRoute 一致；只讀設定，不寫入。這段時間按到的按鈕先記著，程式好了再執行 */
+(function(){
+  var b=document.body, h=location.hash.slice(1), n=performance.getEntriesByType("navigation")[0];
+  var fresh=(!n||n.type==="navigate")&&document.referrer.indexOf(location.origin+"/")!==0;
+  if(location.hostname==="yuuu1223hmh-spec.github.io"||(h&&h!=="home"&&!(fresh&&["desk","files","words","read"].indexOf(h)>=0))) return;
+  b.dataset.view="land"; b.classList.add("early");
+  var hit=null, on=function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; var a=e.target.closest&&e.target.closest('button,a[href^="#"]'); if(a){ e.preventDefault(); e.stopImmediatePropagation(); hit=a; } };
+  addEventListener("click",on,true);
+  window.__early=function(){ removeEventListener("click",on,true); b.classList.remove("early"); delete window.__early; return hit; };
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="pip" viewBox="0 -50 200 275">
     <path d="M76 -22 C82 -40 110 -44 130 -34 C120 -13 92 -8 76 -22 Z" fill="#5DB35E" stroke="#1E1A17" stroke-width="5" stroke-linejoin="round"/><path d="M84 -22 Q104 -31 122 -31" fill="none" stroke="#1E1A17" stroke-width="3" stroke-linecap="round"/>
@@ -1185,6 +1201,7 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
  <div id="lp-ht"><h1 class="lp-big"><span>把讀不完的</span><span>英文，讀完。</span></h1><p class="lp-sub">點一個字查意思，點一段看翻譯。</p><div class="lp-bs"><a class="lp-go" href="#desk">打開我的論文</a><button type="button" class="lp-go lp-ln" id="lp-full">看完整影片</button></div></div>
  <button id="lp-pz" aria-label="暫停開場影片"><svg width="16" height="16" viewBox="0 0 16 16" fill="#FFF6EC"><path id="lp-pzp" d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z"/></svg></button><i class="lp-lp" style="right:14%;bottom:12%"></i>
 </section>
+<script>if(window.__early){ document.getElementById("landView").hidden=false; document.body.style.setProperty("--H",document.getElementById("viewer").clientHeight+"px"); }</script>
 <section id="lp-wd" aria-label="不懂的字，點一下"><div class="lp-st" id="lp-ws">
  <div class="lp-abs" id="lp-wp" lang="en" aria-hidden="true"><b class="lp-wt">Trust, Distance, and Delegation</b><b>1. Introduction</b><p>Early integration scholarship assumed a permissive <span id="lp-ww">consensus</span> in which citizens deferred to elite bargaining over the direction of the European project. More recent work instead describes a constraining dissensus that limits what national governments can agree to in Brussels.</p><b>2. Data and methods</b><p id="lp-w2">We draw on pooled Eurobarometer waves covering all twenty-seven member states between 2010 and 2024. We estimate multilevel logistic regression models with respondents nested in country-years, controlling for income, education and age.</p><b>3. Findings</b><p>Respondents who report greater familiarity with EU decision-making procedures are significantly more likely to express trust in the Commission.</p></div>
  <div id="lp-wl"></div><h2 class="lp-cap lp-big" id="lp-wc">不懂的字，<br>點一下。</h2>
@@ -1610,9 +1627,6 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 <button id="citeBack" class="primary" hidden>↩ 回到剛剛讀的地方</button>
 <div id="srcSheet" hidden><div class="srcpop" id="srcPop" role="dialog" aria-label="原文"></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1640,9 +1654,14 @@ function showFull(e){
 addEventListener("beforeunload",e=>{ if(PEND.size){ e.preventDefault(); e.returnValue=""; } });
 const WORD=/^[A-Za-z][A-Za-z'’-]*$/;
 const viewer=$("#viewer"), pagesEl=$("#pages"), articleEl=$("#article"), homeEl=$("#home");
-try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){}
+/* PDF 和 Word 元件在背景下載；開檔時如果還沒好，就等一下 */
+let libsOk=false, libsN=0;
+/* 回傳 false：等的時候使用者又開了別份，這份就不用開了 */
+const needLibs=async()=>{ if(libsOk) return true; const n=++libsN, g=gen; showLoading("正在開啟…"); await LIBS; return n===libsN&&g===gen; };
+const LIBS=new Promise(r=>document.addEventListener("DOMContentLoaded",()=>{ libsOk=true; try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){} r(); },{once:true}));
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
-setTimeout(()=>{ loadDict(); loadCC(); },1200);
+/* 字典也排在元件後面下載；急著查字時，查字那邊會自己先載入 */
+LIBS.then(()=>setTimeout(()=>{ loadDict(); loadCC(); },1200));
 
 /* ================= Settings ================= */
 const S={engine:store.get("yidu:engine")||"gemini",gkey:store.get("yidu:gkey")||"",key:store.get("yidu:key")||"",model:store.get("yidu:model")||"claude-haiku-5-5",reader:store.get("yidu:reader")||"jina",proxy:store.get("yidu:proxy")||""};
@@ -2183,7 +2202,8 @@ const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 開場影片：直式螢幕用直式版本 */
 const ov=$('ov'),tall=matchMedia('(max-aspect-ratio:1/1)'),PLAY='M3 1l11 7-11 7z',PAUSE='M3 1h3.5v14H3zM9.5 1H13v14H9.5z';let want=!quiet&&!(navigator.connection&&navigator.connection.saveData),loaded=false;
 const mark=()=>{$('pzp').setAttribute('d',want?PAUSE:PLAY);$('pz').setAttribute('aria-label',want?'暫停開場影片':'播放開場影片')};
-const vid=()=>{const k=tall.matches?'v':'h';ov.poster=`media/open-${k}.jpg`;ov.src=`media/open-${k}.mp4`;if(want)ov.play().catch(()=>{});mark()};
+/* 先放封面圖；影片很大，等 PDF 和 Word 元件下載完才開始，才不會搶網路 */
+const kind=()=>tall.matches?'v':'h',vid=()=>{ov.poster=`media/open-${kind()}.jpg`;mark();LIBS.then(()=>{const u=`media/open-${kind()}.mp4`;if(ov.getAttribute('src')===u)return;ov.src=u;if(want&&v=='land')ov.play().catch(()=>{})})};
 tall.addEventListener('change',()=>{if(loaded)vid()});$('pz').onclick=()=>{want=!want;want?ov.play().catch(()=>{}):ov.pause();mark()};
 const BK=[['1. Introduction','Early integration scholarship assumed a permissive <span class="w">consensus</span> in which citizens deferred to elite bargaining over the direction of the European project. More recent work instead describes a constraining dissensus that limits what national governments can agree to in Brussels.','1. 緒論','早期的整合研究假定存在一種寬容共識：公民對歐洲計畫的走向，順從菁英之間的協商。較近期的研究改以「約束性異議」來描述，各國政府在布魯塞爾能同意的事，因此受到限制。','研究問題','為什麼有些人信任歐盟，有些人不信任？'],
 ['2. Data and methods','We draw on pooled Eurobarometer waves covering all twenty-seven member states between 2010 and 2024. We estimate multilevel logistic regression models with respondents nested in country-years, controlling for income, education and age.','2. 資料與方法','我們使用 2010 至 2024 年間、涵蓋二十七個會員國的歐洲民意調查合併資料，以多層次邏輯迴歸進行估計，並控制收入、教育和年齡。','資料與方法','2010 到 2024 年，二十七國的民意調查。'],
@@ -2263,7 +2283,8 @@ function show(n){v=n=='land'||n=='story'?n:'';if(v!='land'){bar.style.transform=
 $('full').onclick=()=>{$('dlg').showModal();ov.pause();$('fv').play().catch(()=>{})};$('cl').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{$('fv').pause();if(want&&v=='land')ov.play().catch(()=>{})};
 let lw=0,lh=0;new ResizeObserver(()=>{if(v&&(vw()!=lw||vh()!=lh)){lw=vw();lh=vh();lay()}}).observe(viewer);
 let q=0;viewer.addEventListener('scroll',()=>{if(v&&!q)q=requestAnimationFrame(()=>{q=0;draw()})},{passive:true});
-document.fonts.ready.then(lay);return {show,draw};
+document.fonts.ready.then(lay);document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",lay); /* 字型比程式晚到，換上後要重新量位置 */
+return {show,draw};
 })();
 document.addEventListener("click",e=>{ if(e.target.closest("[data-sample]")) openSample(); });
 /* ---- 意見回饋：送到 Google 表單。url 填表單的 formResponse 網址，其餘填各題的 entry 編號 ---- */
@@ -2670,6 +2691,7 @@ function pageBroken(items,blankW,allW){
 }
 async function openPdf(buf,name,meta){
   meta=meta||{};
+  if(!await needLibs()) return;
   if(!window.pdfjsLib) throw new Error("PDF 元件沒有載入，請確認網路後重新開啟");
   const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showView("pdf"); pagesEl.replaceChildren(); showLoading("正在開啟…");
   const keep=buf.slice(0);
@@ -5758,7 +5780,7 @@ async function openFile(f){
   const ext=(f.name.split(".").pop()||"").toLowerCase();
   try{
     if(ext==="pdf") await openPdf(await f.arrayBuffer(),f.name);
-    else if(ext==="docx"){ if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    else if(ext==="docx"){ if(!await needLibs()) return; if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else if(ext==="txt"||ext==="md"){ const ps=textParas(await f.text()); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else toast("目前支援 PDF、Word（.docx）和純文字檔。");
   }catch(e){ hideLoading(); toast("開啟失敗："+((e&&e.message)||"檔案可能有密碼或已損壞")); }
@@ -5792,7 +5814,7 @@ let tt=null;
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,4200); }
 
 try{ Object.defineProperty(window,"__pip",{value:{get doc(){ return doc; },get view(){ return view; },buildExport:s=>buildExport(s),toDOCX,toPPTX,toTXT,toPDFiOS,mapPNG}}); }catch(e){}
-startRoute(); try{ updRvBadge(); }catch(e){}
+{ const hit=window.__early&&window.__early(); startRoute(); if(hit&&!backFromG) hit.click(); } try{ updRvBadge(); }catch(e){}
 // Windows：在檔案總管對 PDF 按右鍵「開啟檔案 → Pip」時，直接打開那個檔案
 if("launchQueue" in window){ try{ window.launchQueue.setConsumer(async p=>{ if(p.files&&p.files.length){ const f=await p.files[0].getFile(); $("#drawer").hidden=true; openFile(f); } }); }catch(e){} }
 })();
@@ -5802,5 +5824,13 @@ if("launchQueue" in window){ try{ window.launchQueue.setConsumer(async p=>{ if(p
     l.forEach(a=>{ const m=/^第(\d+)段$/.exec(a.textContent.trim()); if(m){ a.title="第"+m[1]+"段"; a.textContent=m[1]; } }); };
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(fix))).observe(document.body,{childList:true,subtree:true}); fix(document.body); })();
 </script>
+<!-- 字型放在最後、不擋畫面：先用裝置內建的字，下載好再換上。PDF 和 Word 元件也在背景下載，開檔時還沒好才會等 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+Sung+HK:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 </body>
 </html>
