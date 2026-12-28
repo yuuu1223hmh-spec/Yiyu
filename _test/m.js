@@ -1,0 +1,23 @@
+const L=require('./lib.js');const R=L.R;const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
+const P=L.P;exports.P=P;exports.L=L;
+// 每個 token 對應一個帳號，每個帳號一個雲端
+exports.world=()=>({acc:{A:{files:{}},B:{files:{}}},n:0,log:[],delay:{},failInfo:false});
+const who=t=>/A$/.test(t)?'A':/B$/.test(t)?'B':null;
+exports.ctx=async(b,w)=>{const c=await b.newContext({viewport:{width:1280,height:800},serviceWorkers:'block',acceptDownloads:true});
+await c.route(u=>!/localhost/.test(u.host),r=>r.abort());
+for(const [g,f] of [['**/pdf.min.js','pdf.min.js'],['**/pdf.worker.min.js','pdf.worker.min.js'],['**/mammoth.browser.min.js','mammoth.browser.min.js'],['**/opencc-js@**','opencc.js']])await c.route(g,r=>r.fulfill({path:R+'/.cache/libs/'+f,contentType:'text/javascript',headers:H}));
+await c.route('**/pip-auth.*/**',async r=>{const q=r.request();if(q.method()=='OPTIONS')return r.fulfill({headers:H});if(/refresh/.test(q.url())){const rt=JSON.parse(q.postData()).rt;w.log.push('refresh '+rt);return r.fulfill({headers:H,contentType:'application/json',body:JSON.stringify({access_token:'tok'+rt.slice(-1),expires_in:3600})})}return r.fulfill({headers:H,body:'{}'})});
+await c.route('**/www.googleapis.com/**',async r=>{const q=r.request(),u=new URL(q.url()),m=q.method();if(m=='OPTIONS')return r.fulfill({headers:H});
+const a=who(q.headers().authorization||'');const J=(o,s)=>r.fulfill({status:s||200,headers:H,contentType:'application/json',body:JSON.stringify(o)});if(!a)return J({},401);const F=w.acc[a].files;
+if(u.pathname.includes('userinfo')){if(w.failInfo)return J({},500);return J({email:a+'@x.com',name:a})}
+if(u.pathname.startsWith('/upload')){let body=q.postDataBuffer().toString('utf8'),id=u.pathname.split('/files/')[1],nm;if(!id){const s=body.split(/\r\n--/);nm=JSON.parse(s[0].split('\r\n\r\n')[1]).name;id='file0'+a+(++w.n);F[id]={name:nm,body:s[1].split('\r\n\r\n').slice(1).join('\r\n\r\n')}}else{if(!F[id])return J({},404);F[id].body=body;nm=F[id].name}w.log.push(a+' PUT '+nm);if(w.delay.put)await new Promise(z=>setTimeout(z,w.delay.put));return J({id})}
+const id=u.pathname.split('/files/')[1];if(id){if(!F[id])return J({},404);if(m=='DELETE'){w.log.push(a+' DEL '+F[id].name);delete F[id];return r.fulfill({status:204,headers:H})}if(u.searchParams.get('alt')=='media'){const bd=F[id].body;if(w.delay.get)await new Promise(z=>setTimeout(z,w.delay.get));return r.fulfill({headers:H,contentType:'application/json',body:bd})}return J({id,name:F[id].name})}
+const nm=(u.searchParams.get('q').match(/'(.*)'/)||[])[1];return J({files:Object.entries(F).filter(([i,f])=>f.name==nm).map(([i,f])=>({id:i,name:f.name}))})});return c};
+exports.page=async(c,h)=>{const p=await c.newPage();p.setDefaultTimeout(7000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message.slice(0,200)));await p.goto('http://localhost:'+P+'/'+(h||'#desk'),{waitUntil:'load'});return p};
+exports.signin=async(p,a,rt)=>{await p.evaluate(([a,rt])=>{localStorage['yidu:gsigned']='1';const v=JSON.stringify({t:'tok'+a,exp:Date.now()+3e6});localStorage['yidu:gtok']=v;if(rt)localStorage['yidu:grt']='rt'+a},[a,rt])};
+exports.names=(w,a)=>Object.values(w.acc[a].files).map(f=>f.name);
+exports.sj=(w,a)=>{const f=Object.values(w.acc[a].files).find(f=>f.name=='pip-sync.json');return f?JSON.parse(f.body):null};
+exports.login=async(p,a,rt)=>{await p.evaluate(()=>{localStorage['yidu:gstate']='abc'});await p.goto('about:blank');await p.goto('http://localhost:'+P+'/#pip_at=tok'+a+'&pip_n=abc&pip_exp=3600'+(rt?'&pip_rt=rt'+a:''),{waitUntil:'load'})};
+exports.menu=async(p,a)=>{await p.evaluate(()=>location.hash='#files');await p.waitForTimeout(400);await p.click('#libList [data-menu]');await p.waitForTimeout(150);await p.click('#rowMenu [data-m='+a+']')};
+exports.ls=p=>p.evaluate(()=>({docs:Object.keys(localStorage).filter(k=>/doc:/.test(k)).length,words:Object.keys(JSON.parse(localStorage['yidu:dict']||'{}')),gkey:localStorage['yidu:gkey']||null,cloud:JSON.parse(localStorage['yidu:cloud']||'[]').map(c=>c.name+'|'+c.cloudId),prof:localStorage['yidu:gprof']||null,signed:localStorage['yidu:gsigned']||null}));
+exports.setupA=async(p)=>{await exports.signin(p,'A',true);await p.evaluate(()=>{localStorage['yidu:gkey']='AIzaKEY_OF_A';localStorage['yidu:keyT']='1000';localStorage['yidu:dict']=JSON.stringify({secretA:{lemma:'secretA',senses:['甲'],t:Date.now()}})});await p.reload();await p.waitForTimeout(500);await L.open(p,'long.txt');await L.mark(p,1);await p.evaluate(()=>document.querySelector('#noteBtn').click());await p.waitForTimeout(300);await L.type(p,'<div>NOTE_OF_A</div>');await L.sync(p)};
