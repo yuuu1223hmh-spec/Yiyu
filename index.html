@@ -4357,7 +4357,7 @@ async function syncNow(quiet){
     await flushNote();
     const f=await driveFind("pip-sync.json");
     const remote=f?await (await driveGet(f.id)).json():null; if(!acctSame()&&!(await acctOK(quiet))||syncAcct!==G.acct) throw {code:"gacct"};
-    const mark=store.get("yidu:dirty"), join=store.get("yidu:join")===G.acct; if(join) await keepMine(remote);
+    const mark=store.get("yidu:dirty"), jn=getJSON("yidu:join",{}), join=jn.h===G.acct; if(join&&!sameCloud(remote,jn.ids)) await keepMine(remote);
     const merged=mergeSync(await collectLocal(),remote);
     await applyMerged(merged);
     const nr=await syncNotes(merged);
@@ -4458,6 +4458,8 @@ function dropAllDels(){
   for(const k of store.keys()) if(k&&k.startsWith("yidu:meta:")){ const m=getJSON(k,null); if(m) store.set(k,JSON.stringify(dropDels(normMeta(m)))); }
   if(doc) dropDels(doc.meta); store.del("yidu:wdel"); store.del("yidu:rdel"); const f=folders(); f.del={}; store.set("yidu:folders",JSON.stringify(f));
 }
+/* 雲端清單裡有這台以前記下的編號，就是同一個帳號：照平常的方式同步，在別台刪掉的才不會跑回來 */
+function sameCloud(R,ids){ const s=new Set(ids||[]); return !!R&&s.size>0&&(Object.values(R.notes||{}).some(x=>x&&s.has(x.id))||(R.recent||[]).some(r=>s.has(r.cloudId))); }
 /* 新帳號刪過、但這台還有的：時間改成比刪除晚一點，同步時才不會被刪掉。重做幾次結果都一樣 */
 async function keepMine(R){
   if(!R||!R.v) return; const wd=R.wdel||{}, rd=R.rdel||{}, fd=(R.folders||{}).del||{};
@@ -4494,8 +4496,9 @@ async function acctCheck(quiet){
   if(a==="other"||stale()) return acctSame()&&gValid();   // 別的分頁已經處理好了
   adoptTok(); if(G.token!==tok) return false;
   if(a==="merge"){ // 舊帳號的雲端編號在新帳號沒有用，留著會以為已經備份
-    try{ for(const r of await DB.all()) if(r.cloudId){ r.cloudId=""; await DB.put(r); } }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
-    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); dropAllDels(); store.set("yidu:join",h); return take(); }
+    const ids=own?[]:Object.values(getJSON("yidu:nidx",{})).map(x=>x&&x.id).concat(getJSON("yidu:cloud",[]).map(c=>c.cloudId));   // 不知道之前是誰：留著舊的雲端編號，同步時才認得出是不是同一個帳號
+    try{ for(const r of await DB.all()) if(r.cloudId){ if(!own) ids.push(r.cloudId); r.cloudId=""; await DB.put(r); } }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
+    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); dropAllDels(); store.set("yidu:join",JSON.stringify({h,ids:ids.filter(Boolean)})); return take(); }
   if(a==="wipe"){ await eraseAll({p,h}); return false; }
   signOut(); toast("已取消登入，資料沒有同步。"); return false;
 }
