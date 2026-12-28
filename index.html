@@ -4357,11 +4357,12 @@ async function syncNow(quiet){
     await flushNote();
     const f=await driveFind("pip-sync.json");
     const remote=f?await (await driveGet(f.id)).json():null; if(!acctSame()&&!(await acctOK(quiet))||syncAcct!==G.acct) throw {code:"gacct"};
-    const mark=store.get("yidu:dirty");
+    const mark=store.get("yidu:dirty"), join=store.get("yidu:join")===G.acct; if(join) await keepMine(remote);
     const merged=mergeSync(await collectLocal(),remote);
     await applyMerged(merged);
     const nr=await syncNotes(merged);
     await driveUpload("pip-sync.json",new Blob([JSON.stringify(merged)],{type:"application/json"}),f&&f.id);
+    if(join) store.del("yidu:join");   // 雲端已經存好合併後的版本
     try{ await syncKeys(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; }
     // 有筆記沒同步到，或途中又有修改，就留著「未同步」的記號，等一下再同步一次
     if(nr.fail||nr.wait||store.get("yidu:dirty")!==mark){ again=nr.fail?Math.min(6e4*2**syncFails++,9e5):6000; if(!store.get("yidu:dirty")) store.set("yidu:dirty","1"); } else store.del("yidu:dirty");
@@ -4450,6 +4451,29 @@ $("#gOut").onclick=async()=>{
 };
 $("#outKeep").onclick=()=>{ $("#dlgOut").hidden=true; signOut(); toast("已登出。資料和金鑰仍留在這台裝置，雲端的資料也還在。"); };
 $("#outWipe").onclick=()=>{ $("#dlgOut").hidden=true; signOut(); eraseAll(); };
+/* 換帳號選「合併」：兩邊的內容都留。
+   dropDels：這台的刪除紀錄是對舊帳號說的，不帶進新帳號 */
+function dropDels(m){ if(m.mt){ const has=metaItems(m); for(const k of Object.keys(m.mt)) if(!(k in has)) delete m.mt[k]; } return m; }
+function dropAllDels(){
+  for(const k of store.keys()) if(k&&k.startsWith("yidu:meta:")){ const m=getJSON(k,null); if(m) store.set(k,JSON.stringify(dropDels(normMeta(m)))); }
+  if(doc) dropDels(doc.meta); store.del("yidu:wdel"); store.del("yidu:rdel"); const f=folders(); f.del={}; store.set("yidu:folders",JSON.stringify(f));
+}
+/* 新帳號刪過、但這台還有的：時間改成比刪除晚一點，同步時才不會被刪掉。重做幾次結果都一樣 */
+async function keepMine(R){
+  if(!R||!R.v) return; const wd=R.wdel||{}, rd=R.rdel||{}, fd=(R.folders||{}).del||{};
+  for(const [k,e] of Object.entries(dict)) if(e&&wd[k]>=(e.t||0)) e.t=wd[k]+1;
+  store.set("yidu:dict",JSON.stringify(dict));
+  for(const r of await DB.all()) if(rd[r.id]>=(r.time||0)){ r.time=rd[r.id]+1; await DB.put(r); }
+  const f=folders(); for(const x of f.list) if(fd[x.id]>=(x.t||0)) x.t=fd[x.id]+1; store.set("yidu:folders",JSON.stringify(f));
+  for(const [k,d] of Object.entries(R.docs||{})){
+    const raw=store.get("yidu:meta:"+k); if(!raw||!d||!d.meta) continue; const m=normMeta(getJSON("yidu:meta:"+k,{})), r=normMeta(d.meta), A=metaItems(m), B=metaItems(r), rt=r.mt||{}; m.mt=m.mt||{};
+    for(const x in A){ const t=Math.max(m.mt[x]||0,rt[x]||0)+1;
+      if(!(x in B)){ if((rt[x]||0)>=(m.mt[x]||0)&&rt[x]) m.mt[x]=t; }
+      else if(x[0]==="n"&&A[x]!==B[x]){ const a=String(A[x]), b=String(B[x]); m.notes[x.slice(2)]=a.includes(b)?a:b.includes(a)?b:b+"\n"+a; m.mt[x]=t; } }   // 同一段兩邊都寫了筆記：接在一起
+    const v=JSON.stringify(m); if(v!==raw) store.set("yidu:meta:"+k,v);
+  }
+  if(doc) pullMeta();
+}
 /* 換了 Google 帳號：先問，不讓前一個帳號的資料混進去 */
 let acctP=null, acctDone=null;
 function acctOK(quiet){ return acctP||(acctP=acctCheck(quiet).finally(()=>{ acctP=null; })); }
@@ -4471,11 +4495,12 @@ async function acctCheck(quiet){
   adoptTok(); if(G.token!==tok) return false;
   if(a==="merge"){ // 舊帳號的雲端編號在新帳號沒有用，留著會以為已經備份
     try{ for(const r of await DB.all()) if(r.cloudId){ r.cloudId=""; await DB.put(r); } }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
-    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); return take(); }
+    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); dropAllDels(); store.set("yidu:join",h); return take(); }
   if(a==="wipe"){ await eraseAll({p,h}); return false; }
   signOut(); toast("已取消登入，資料沒有同步。"); return false;
 }
-addEventListener("storage",e=>{ if(!/^yidu:(gtok|gsigned|glast|gprof)$/.test(e.key||"")) return; if(acctDone&&(!store.get("yidu:gsigned")||acctSame())) acctDone("other"); renderSync(); });
+addEventListener("storage",e=>{ if(e.key==="yidu:join"&&e.newValue&&doc) dropDels(doc.meta);   // 別的分頁選了合併：這裡記得的刪除也一起放掉
+  if(!/^yidu:(gtok|gsigned|glast|gprof)$/.test(e.key||"")) return; if(acctDone&&(!store.get("yidu:gsigned")||acctSame())) acctDone("other"); renderSync(); });
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flushNote(true); if(document.visibilityState==="hidden"&&syncT&&gValid()){ clearTimeout(syncT); syncT=null; syncNow(true); } });
 async function uploadRecent(id){
   if(!gValid()){ toast("請先連線 Google，才能上傳檔案。"); openDrawer("set"); return; }
