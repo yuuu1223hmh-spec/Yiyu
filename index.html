@@ -400,6 +400,7 @@ body.nink.inkfinger #nInk,body.annon.inkfinger .page canvas.ink{touch-action:non
 /* 點引用文獻 */
 .cl{position:absolute;inset:0;pointer-events:none}
 .citeul{position:absolute;pointer-events:auto;cursor:pointer;border-bottom:1.5px dotted rgba(155,47,53,.6);border-radius:2px}
+.citeul.s::after{content:"";position:absolute;inset:-5px -4px}
 .citeul:hover,.citeul.on{background:rgba(246,210,62,.3)}
 body.annon .cl,body.annon .citeul{pointer-events:none}
 #article .cite{text-decoration:underline dotted rgba(155,47,53,.6);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer;border-radius:2px}
@@ -2520,7 +2521,7 @@ function addNote(cur,nt,k){
 }
 async function adoptRenamed(d){
   if(!d.rid||d.src) return; let r=null; try{ r=await DB.get(d.rid); }catch(e){}
-  const c=getJSON("yidu:cloud",[]).find(x=>x.id===d.rid), n=d.paras.length, prev=r&&r.key||"", keys=new Set([d.name,r&&r.name,c&&c.name].filter(Boolean).map(x=>"yidu:doc:"+x+":"+n)); if(prev.endsWith(":"+n)) keys.add(prev);
+  const c=getJSON("yidu:cloud",[]).find(x=>x.id===d.rid), n=d.segN||d.paras.length, prev=r&&r.key||"", keys=new Set([d.name,r&&r.name,c&&c.name].filter(Boolean).map(x=>"yidu:doc:"+x+":"+n)); if(prev.endsWith(":"+n)) keys.add(prev);
   const org="yidu:doc:"+docBase(d.rid,d.name)+":"+n, split=d.key!==org&&d.name!==docBase(d.rid,d.name)&&!prev.startsWith(sizeKey(d.rid))&&!store.get("yidu:meta:"+d.key); if(split) keys.add(org);   // 剛和同名的那份分開：把原本共用的帶過來
   keys.delete(d.key);
   let all=null, moved=0;
@@ -2548,26 +2549,38 @@ const normT=t=>String(t||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g,""
 async function migrateKey(d){
   try{ if(d&&d.key) await adoptRenamed(d); }catch(e){}
   try{
-    if(!d||!d.key||store.get("yidu:mig:"+d.key)) return;
+    if(!d||!d.key) return; const done=store.get("yidu:mig:"+d.key);
     const pre=d.key.replace(/:\d+$/,"")+":", olds=[], took=k=>store.keys().some(x=>x&&x.startsWith("yidu:mig:"+k+">"));   // 已經接回別份改過名的文件，就不是這一份的
-    for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k!==d.key&&!took(k)&&k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))) olds.push(k); }
-    try{ const r=d.rid&&await DB.get(d.rid); if(r&&r.key&&r.key!==d.key&&!olds.includes(r.key)&&!r.key.endsWith(":"+d.paras.length)) olds.push(r.key); }catch(e){}   // 改過名、段落切法也變過的
+    for(let i=0;i<localStorage.length;i++){ const k=(localStorage.key(i)||"").replace(/^yidu:meta:(?=yidu:doc:)/,""); if(k&&k!==d.key&&!olds.includes(k)&&!took(k)&&k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))) olds.push(k); }
+    try{ const r=d.rid&&await DB.get(d.rid); if(r&&r.key&&r.key!==d.key&&!olds.includes(r.key)&&!r.key.endsWith(":"+(d.segN||d.paras.length))) olds.push(r.key); }catch(e){}   // 改過名、段落切法也變過的
+    /* 先用新切法留了內容，後來別台的舊切法內容才同步過來：這份以前就算搬過，也要把新切法那邊的再接回來 */
+    const segOf=k=>+(k.match(/\d*$/)||[0])[0], isNeo=k=>segOf(k)>=SEG2&&segOf(d.key)<SEG2, sib={};
+    if(segOf(d.key)<SEG2) for(const k of olds.slice().concat(store.keys().filter(k=>k&&k.startsWith("yidu:meta:"+pre)).map(k=>k.slice(10)),(await DB.nall()).map(n=>n.key))) if(k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length))&&isNeo(k)&&!olds.includes(k)) olds.push(k);
+    for(const k of olds.filter(isNeo)){ const n=await DB.nget(k); sib[k]=((getJSON("yidu:meta:"+k,{}).t)||0)+"/"+((n&&n.t)||0); }
+    for(let i=olds.length-1;i>=0;i--){ const k=olds[i]; if(isNeo(k)?store.get("yidu:mig:"+d.key+"|"+k)===sib[k]:done) olds.splice(i,1); }
+    if(done&&!olds.length) return;
     if(!olds.length){ store.set("yidu:mig:"+d.key,"1"); return; }
     const T={}; (await DB.all()).forEach(r=>{ if(!r||!r.key) return; const tx=Array.isArray(r.texts)?r.texts:Array.isArray(r.paras)?r.paras.map(p=>typeof p==="string"?p:(p&&p.t)||""):null; if(tx) T[r.key]=tx; });
     const idx={}; d.paras.forEach((p,i)=>{ const k=normT(p.t); if(k&&idx[k]==null) idx[k]=i; });
+    const nt=d.paras.map(p=>normT(p.t)), near=t=>{ const k=normT(t); if(k.length<12) return null; let j=nt.findIndex(x=>x.includes(k)); if(j<0) j=nt.findIndex(x=>x.length>=12&&k.includes(x)); if(j<0) j=nt.findIndex(x=>x.includes(k.slice(0,40))); return j<0?null:j; };   // 切法不同：找包含這段字的那一段
     olds.sort((a,b)=>((getJSON("yidu:meta:"+b,{}).t)||0)-((getJSON("yidu:meta:"+a,{}).t)||0));
-    let moved=0; const cur=d.meta||normMeta({}), rk=olds.find(k=>k!==d.key&&!k.startsWith(pre));
+    let moved=0, extra=false; const cur=d.meta||normMeta({}), rk=olds.find(k=>k!==d.key&&!k.startsWith(pre));
     for(const ok of olds){
       const tx=T[ok], zh=getJSON(ok,[]), m=normMeta(getJSON("yidu:meta:"+ok,{})), nd=getJSON("yidu:nd:"+ok,{});
-      if(Array.isArray(tx)) tx.forEach((t,i)=>{ const j=idx[normT(t)]; if(j==null) return;
-        if(zh[i]&&!d.paras[j].zh){ d.paras[j].zh=zh[i]; moved++; }
+      if(Array.isArray(tx)) tx.forEach((t,i)=>{ const own=m.hl[i]!=null||m.notes[i]!=null||nd[i]||m.bm.includes(i), ex=idx[normT(t)], j=ex!=null?ex:own?near(t):null; if(j==null) return;
+        if(ex!=null&&zh[i]&&!d.paras[j].zh){ d.paras[j].zh=zh[i]; moved++; }
         if(m.hl[i]!=null&&cur.hl[j]==null){ cur.hl[j]=m.hl[i]; moved++; }
-        if(m.notes[i]!=null&&cur.notes[j]==null){ cur.notes[j]=m.notes[i]; moved++; }
+        if(m.notes[i]!=null&&bothNotes(cur.notes[j],m.notes[i])!==cur.notes[j]){ cur.notes[j]=bothNotes(cur.notes[j],m.notes[i]); moved++; }
         if(nd[i]&&!getDraft(d.key,j)){ putDraft(d.key,j,nd[i]); putDraft(ok,i,null); }
         if(m.bm.includes(i)&&!cur.bm.includes(j)){ cur.bm.push(j); moved++; } });
-      try{ const n=await DB.nget(ok), here=await DB.nget(d.key); if(n&&!here){ n.key=d.key; await DB.nput(n); moved++; } else if(n&&rk&&!noteBusy(d.key)) await DB.nmod(d.key,c=>{ const y=addNote(c,n,ok); if(y&&!sameNote(y,c)) moved++; return y; }); }catch(e){}
+      try{ const n=await DB.nget(ok), here=await DB.nget(d.key); if(n&&!here){ n.key=d.key; await DB.nput(n); moved++; } else if(n&&(rk||isNeo(ok))&&!noteBusy(d.key)) await DB.nmod(d.key,c=>{ const y=addNote(c,n,ok); if(y&&!sameNote(y,c)) moved++; return y; }); }catch(e){}
+      /* 沒有重點的文件也有讀到的頁數、中英文設定和引用資料 */
+      if(!cur.pos&&m.pos){ cur.pos=m.pos; extra=true; if(doc===d&&viewer.scrollTop<40) restorePos(); }
+      if(!cur.lang&&m.lang){ cur.lang=m.lang; extra=true; } if(m.bib&&!Object.values(cur.bib||{}).some(Boolean)&&Object.values(m.bib).some(Boolean)){ cur.bib=m.bib; extra=true; }
+      if(isNeo(ok)&&(Array.isArray(tx)||!(m.bm.length||Object.keys(m.hl).length||Object.keys(m.notes).length||Object.keys(nd).length))) store.set("yidu:mig:"+d.key+"|"+ok,sib[ok]);
     }
     store.set("yidu:mig:"+d.key,"1");
+    if(extra&&doc===d){ if(d.meta!==cur) d.meta=normMeta(mergeMeta(d.meta,cur)); saveMeta(); applyLang(); }
     if(moved&&doc===d){ if(d.meta!==cur) d.meta=normMeta(mergeMeta(d.meta,cur)); save(); applyMarks(); if(d.dual&&typeof updDz==="function") d.paras.forEach((p,i)=>p.zh&&updDz(i)); toast("已把這份文件之前的翻譯和筆記接回來"); }
   }catch(e){}
 }
@@ -2654,10 +2667,28 @@ function resetUI(){ $("#ocrBar").hidden=true; closePop(); hideSel(); sumCtl&&sum
 function showLoading(t){ const l=$("#loading"); l.textContent=t; l.hidden=false; }
 function hideLoading(){ $("#loading").hidden=true; }
 
+/* ---- 讀壞的字形：連字（fi、ff）和括號碎片 ---- */
+const LIG={"\u001b":"ff","\u001c":"fi","\u001d":"fl","\u001e":"ffi","\u001f":"ffl","\u000b":"ff","\u000c":"fi","\u000d":"fl","\u000e":"ffi"};
+/* 舊版 LaTeX 的 PDF：前後是英文字母的控制碼就是連字（di\u001berent → different） */
+const ligs=t=>t.replace(/([A-Za-z]{2}|[A-Za-z](?=[\u000b-\u000e\u001b-\u001f][a-z]))([\u000b-\u000e\u001b-\u001f])/g,(m,a,c)=>a+LIG[c]).replace(/(^|[\s(“"\-\u0010])([\u001c\u001d])\s?(?=[a-z])/g,(m,a,c)=>a+LIG[c]);
+const SYM={0x20:" ",0x25:"%",0x28:"(",0x29:")",0x2b:"+",0x2c:",",0x2d:"−",0x2e:".",0x2f:"/",0x3c:"<",0x3d:"=",0x3e:">",0x7e:"~",0xa3:"≤",0xa5:"∞",0xae:"→",0xb0:"°",0xb1:"±",0xb3:"≥",0xb4:"×",0xb9:"≠",0xbb:"≈"};
+"aα bβ cχ dδ eε fφ gγ hη iι jφ kκ lλ mμ nν pπ qθ rρ sσ tτ wω xξ yψ zζ DΔ FΦ GΓ LΛ PΠ QΘ SΣ WΩ YΨ".split(" ").forEach(p=>SYM[p.charCodeAt(0)]=p[1]);
+function fixGlyph(t,t1){
+  if(!/[\u0000-\u0008\u000b-\u001f\ue000-\uf8ff]/.test(t)) return t;
+  t=ligs(t).replace(/\ue103/g,"fi").replace(/\ue104/g,"fl").replace(/\ue09d/g,"ft").replace(/\ue098/g,"fh");
+  if(t1) t=t.replace(/\u0010/g,"“").replace(/\u0011/g,"”").replace(/\u0015/g,"–").replace(/\u0016/g,"—");
+  /* Symbol 字型的希臘字母和數學符號（\uf06d＝μ）；單位後面的 \u0000 是負號（mL\u00001 → mL−1） */
+  t=t.replace(/[\uf020-\uf0ff]/g,(c,i)=>SYM[c.charCodeAt(0)-0xf000]&&!(t.length===1&&/[\uf06c\uf06e\uf071\uf076]/.test(c))?SYM[c.charCodeAt(0)-0xf000]:c).replace(/([A-Za-z])\u0000 ?(?=\d)/g,"$1−");
+  return t.replace(/^\u000f(?= )|\uf0b7|\uf0a7/g,"•").replace(/\u000f/g,"ε").replace(/\uf0e0/g,"→").replace(/\uf6be/g,"j").replace(/[\uf8e5-\uf8fe]/g,"");
+}
 /* ---- PDF paragraph building ---- */
 const CJKE=/[\u3400-\u9fff，。、；：！？「」『』（）《》〈〉…—]/, CJKS=/[\u3400-\u9fff，。、；：！？「」『』（）《》〈〉…—]/;
 let refMode=false; /* 讀到「參考文獻」之後：每一條文獻是凸排，往左凸出的那行才是新的一條 */
 const REF_HEAD=/^(參考文獻|參考書目|引用文獻|References|Bibliography|Works Cited|Literature Cited)$/i;
+const REF_HEAD2=/^[■●▪•]?(authormanuscript)?((\d+|[ivx]+)[.、]?)?(參考文獻|参考文献|參考書目|引用文獻|references?(andnotes|cited|list)?|notesandreferences|bibliography|workscited|literature(cited)?|références|bibliographie|bibliografía|referencias|literaturverzeichnis)[:：.]?$/i;
+/* 切段規則有兩套：segNeo＝新的。已經有重點、筆記或翻譯的舊文件一律用原本那套，段落編號才不會跑掉。
+   新規則的文件，段數加上 SEG2 當作代號，兩套不會混在一起 */
+let segNeo=false; const SEG2=1000000;
 const CJK_END=/[。！？：」』）)]$/;
 /* 中英文都適用：把「H s i e h」「1 9 9 6」這種被拆開的字母、數字接回去 */
 const unspace=t=>t.replace(/(^|[^A-Za-z])((?:[A-Za-z] ){2,}[A-Za-z])(?=$|[^A-Za-z])/g,(m,a,b)=>a+b.replace(/ /g,"")).replace(/(^|\D)([12]) ([09]) (\d) (\d)(?=\D|$)/g,"$1$2$3$4$5");
@@ -2671,14 +2702,20 @@ function joinLines(parts){
 }
 function groupParas(g,cjk){
   g=g.slice().sort((a,b)=>(b.y-a.y)||(a.x-b.x));
-  const lines=[];
+  const lines=[]; let small=[];
+  /* 上標、下標的小字先拿開，等大字排好行再放回去，才不會自己變成一行、把句子切斷 */
+  if(segNeo&&!refMode){ const bz=bodyZOf(g,i=>i.s.length), sm=new Set(g.filter(i=>i.z<bz*0.82&&(cjk?/^[\[［\]］\d,，、;\-–−~～\s]{1,40}$|^[^\u3400-\u9fff]{1,8}$/.test(i.s):i.s.length<=24))); if(sm.size<g.length*0.7){ small=g.filter(i=>sm.has(i)); g=g.filter(i=>!sm.has(i)); } }
   for(const it of g){ const L=lines[lines.length-1];
     if(L&&Math.abs(L.y-it.y)<Math.max(L.z,it.z)*0.5){ L.items.push(it); L.z=Math.max(L.z,it.z); }
     else lines.push({y:it.y,z:it.z,items:[it]}); }
+  if(small.length){ let rest=small, more=true;
+    while(more&&rest.length){ more=false; const left=[]; for(const it of rest){ let best=null,bd=1e9; for(const L of lines){ const dy=Math.abs(L.y-it.y); if(dy>L.z*0.75||dy>=bd) continue; if(L.items.some(o=>it.x-(o.x+o.w)<L.z*0.7&&o.x-(it.x+it.w)<L.z*0.7)){ best=L; bd=dy; } } if(best){ best.items.push(it); more=true; } else left.push(it); } rest=left; }
+    for(const it of rest){ const L=lines.find(l=>Math.abs(l.y-it.y)<it.z*0.15)||lines.find(l=>l.own&&Math.abs(l.y-it.y)<Math.max(l.z,it.z)*0.5); if(L) L.items.push(it); else lines.push({y:it.y,z:it.z,items:[it],own:true}); }
+    lines.sort((a,b)=>b.y-a.y); }
   for(const L of lines){
     L.items.sort((a,b)=>a.x-b.x); let t="",end=null;
     for(const it of L.items){ if(end!==null&&it.x-end>L.z*0.12&&!/\s$/.test(t)&&!/^\s/.test(it.s)) t+=" "; t+=it.s; end=Math.max(end===null?-1e9:end,it.x+it.w); }
-    L.t=t.replace(/\s+/g," ").trim(); if(cjk) L.t=unspace(L.t); L.x0=L.items[0].x; L.x1=end;
+    L.t=t.replace(/\s+/g," ").trim(); if(segNeo&&!cjk){ const zc={}; L.items.forEach(i=>{ const k=Math.round(i.z*2)/2; zc[k]=(zc[k]||0)+i.s.length; }); L.z=+Object.keys(zc).sort((a,b)=>zc[b]-zc[a]||b-a)[0]; L.t=L.t.replace(/([a-z]{2})- (?=[a-z]{3})(?!(?:and|or|to|und)\b)/g,"$1-"); } if(cjk) L.t=unspace(L.t); L.x0=L.items[0].x; L.x1=end;
   }
   /* 中文論文：行距只用正文字級的行來算，不讓註腳、表格的小字把基準拉低 */
   const bodyZ=cjk?bodyZOf(lines,L=>L.t.length):null, bodyZA=bodyZOf(lines,L=>L.t.length);
@@ -2689,12 +2726,15 @@ function groupParas(g,cjk){
   const lgOf=z=>{ const a=zg[Math.round(z*2)/2]; if(!cjk||!a||a.length<2) return lg; a.sort((x,y)=>x-y); return a[Math.floor(a.length/2)]; };
   let minX=Infinity,maxX=-Infinity; for(const L of lines){ minX=Math.min(minX,L.x0); maxX=Math.max(maxX,L.x1); }
   const width=Math.max(1,maxX-minX), out=[]; let cur=null,prev=null;
+  const outX=segNeo?hangX(lines,refMode):null;
   for(const L of lines){
     if(!L.t) continue;
     let brk=!cur;
     if(cur&&prev){ const d=prev.y-L.y;
       if(refMode&&L.x0<prev.x0-L.z*0.8) brk=true;
-      if(d>lgOf(L.z)*1.4||d<0) brk=true;
+      if(refMode&&outX!==null&&Math.abs(L.x0-outX)<L.z*0.3) brk=true;
+      if(segNeo&&(REF_HEAD2.test(L.t.replace(/\s/g,""))||cur.parts.length===1&&REF_HEAD2.test(prev.t.replace(/\s/g,"")))) brk=true;
+      if((d>lgOf(L.z)*1.4||d<0)&&!(segNeo&&!cjk&&d>0&&d<lg*2.4&&Math.abs(L.z-prev.z)<0.6&&/[a-z,\-]$/.test(prev.t)&&/^[a-z]/.test(L.t))) brk=true;
       if(Math.abs(L.z-prev.z)>1) brk=true;
       if(!refMode&&L.x0-minX>L.z*0.9&&/[.?!:"”)]$/.test(prev.t)) brk=true;
       if((prev.x1-minX)<width*0.7&&/[.?!:"”]$/.test(prev.t)) brk=true;
@@ -2702,21 +2742,29 @@ function groupParas(g,cjk){
                if(!refMode&&(prev.x1-minX)<width*0.8&&CJK_END.test(prev.t)) brk=true;
                if(/^[壹貳參肆伍陸柒捌玖拾][、．.]|^[一二三四五六七八九十]+[、．]|^（[一二三四五六七八九十]+）|^\d+[、．]\s*[\u3400-\u9fff]|^(表|圖)[一二三四五六七八九十\d]+/.test(L.t)) brk=true;
                if(/^[壹貳參肆伍陸柒捌玖拾][、．.]|^[一二三四五六七八九十]+[、．]|^(摘要|關鍵字|參考文獻|附錄)/.test(prev.t)&&prev.t.length<30&&cur.parts.length===1) brk=true; }
-      if(prev.t.length<70&&/^((\d+\.)+\d*|[IVX]+\.|[A-Z]\.)\s+[A-Z]/.test(prev.t)&&!/[.?!,;:]$/.test(prev.t)&&cur.parts.length===1) brk=true;
+      if(prev.t.length<70&&/^((\d+\.)+\d*|[IVX]+\.|[A-Z]\.)\s+[A-Z]/.test(prev.t)&&!/[.?!,;:]$/.test(prev.t)&&cur.parts.length===1&&!(segNeo&&cjk&&prev.x1-minX>width*0.93)) brk=true;
       if(/^(Abstract|Keywords|References|Introduction|Conclusions?|Acknowledg(e)?ments)$/i.test(prev.t)&&cur.parts.length===1) brk=true; }
     /* 大字標題換行：同樣的大字級、行距正常，就算同一段（例如兩行的論文標題） */
     if(brk&&cur&&prev&&cur.parts.length<4&&Math.abs(L.z-prev.z)<0.5&&L.z>=bodyZA*1.25&&prev.y-L.y>0&&prev.y-L.y<L.z*1.9) brk=false;
     if(brk){ cur={parts:[L.t],z:L.z,items:L.items.slice(),ind:L.x0-minX>L.z*0.8}; out.push(cur); } else { cur.parts.push(L.t); cur.items.push(...L.items); }
-    if(REF_HEAD.test(L.t.replace(/\s/g,""))) refMode=true;
+    if((segNeo?REF_HEAD2:REF_HEAD).test(L.t.replace(/\s/g,""))) refMode=true;
     else if(refMode&&/^(附錄|Appendix)/i.test(L.t)&&L.t.length<40) refMode=false;
+    else if(refMode&&segNeo&&L.z>=bodyZA*1.15&&L.t.length<110&&/^(?:[A-Z]|\d{1,2}|[IVX]+)[.\s]\s*[A-Z][a-z]{2}|^Suppl|^Supporting/.test(L.t)) refMode=false;
     prev=L;
   }
   return out.map(c=>({t:joinLines(c.parts),z:c.z,items:c.items,ind:c.ind}));
 }
+/* 文獻是凸排的（第一行靠左、後面幾行縮進去）：回傳第一行的位置，每一行只要靠在那裡就是新的一條 */
+function hangX(lines,on){
+  const a=[]; for(const L of lines){ if(on&&L.t.length>5) a.push(L); if(REF_HEAD2.test(L.t.replace(/\s/g,""))) on=true; } if(a.length<8) return null;
+  const z=a[a.length>>1].z, x=Math.min(...a.map(L=>L.x0)), o=a.filter(L=>Math.abs(L.x0-x)<z*0.3), h=a.filter(L=>L.x0-x>z*0.5&&L.x0-x<z*4), nm=L=>/^(?:[\[(]?\d|\[[A-Z]|(?:van|von|de|di|del|den|der|la|le|al|el|d['’])\b|\p{Lu}[\p{L}\p{M}'’´¨`\- ]*,?\s*\p{Lu}[.\-])/u.test(L.t);
+  if(h.length<a.length*0.05||o.length<a.length*0.15) return null;
+  const f=l=>l.filter(nm).length/l.length; return f(o)>=0.7&&f(o)>f(h)+0.25?x:null;
+}
 function mergeInto(all,next){
   if(all.length&&next.length){ const isEdge=q=>q.items.length&&q.items.every(i=>i.hf); let ai=all.length-1; while(ai>0&&(all[ai].fn||isEdge(all[ai]))) ai--; let bi=0; while(bi<next.length-1&&isEdge(next[bi])) bi++; const a=all[ai], b=next[bi];
     const cjkJoin=CJKE.test(a.t.slice(-1))&&CJKS.test(b.t[0])&&!CJK_END.test(a.t)&&!/^[壹貳參肆伍陸柒捌玖拾一二三四五六七八九十][、．]/.test(b.t);
-    if(!a.fn&&((refMode&&b.ind)||cjkJoin||(!/[.?!:"”)]$/.test(a.t)&&/^[a-z(]/.test(b.t)))&&Math.abs(a.z-b.z)<0.6){ a.t=joinLines([a.t,b.t]); a.items=a.items.concat(b.items); next=next.slice(0,bi).concat(next.slice(bi+1)); } }
+    if(!a.fn&&!(segNeo&&REF_HEAD2.test(b.t.replace(/\s/g,"")))&&((refMode&&b.ind)||cjkJoin||(!/[.?!:"”)]$/.test(a.t)&&/^[a-z(]/.test(b.t)))&&Math.abs(a.z-b.z)<0.6){ a.t=joinLines([a.t,b.t]); a.items=a.items.concat(b.items); next=next.slice(0,bi).concat(next.slice(bi+1)); } }
   return all.concat(next);
 }
 
@@ -2730,7 +2778,7 @@ const GARB=/[-�\u0000-\u0008\u000E-\u001F\u007F-\u009Fɐ-ͯҀ-ԯ֐-᷿�
 /* 缺字：有些 PDF 把字型裡沒有的字（例如「林啟耀」的啟）用線條畫出來，不是文字。
    兩個中文字中間空了約一個字寬、而且那裡畫了圖形，就補一個「□」，讓人知道這裡少一個字 */
 /* 和正文印在一起的註腳數字（「…的影響。1過去…」）：標點後面緊接 1～2 位數字、再接中文，就把數字拿掉 */
-const stripFnNum=t=>t.replace(/([。，；：」）！？])(\d{1,2})(?=[\u3400-\u9fff])(?![\d\s]*[年月日號個位名歲次條項章節點時分秒週周屆期卷頁冊人])/g,(m,p,d,o)=>/[》〉\d]/.test(t[o-1]||"")?m:p);
+const stripFnNum=t=>t.replace(/([。，；：」）！？])(\d{1,2})(?=[\u3400-\u9fff])(?![\d\s]*[年月日號個位名歲次條項章節點時分秒週周屆期卷頁冊人例项項只隻组組种種头頭株处處倍条點点篇本张張家台臺级級类類个号歲岁节節时時页册届对對%％大小多余餘者成万萬千百亿億排])/g,(m,p,d,o)=>/[》〉\d]/.test(t[o-1]||"")?m:p);
 async function missingGlyphs(page,tcItems){
   const cand=[], CJ=/[\u3400-\u9fff]/;
   for(let k=1;k<tcItems.length;k++){
@@ -2770,6 +2818,137 @@ function pageBroken(items,blankW,allW){
   if(allW>200&&blankW>allW*0.35) return "missing";
   return "";
 }
+/* 直排的邊欄（arXiv 編號、Author Manuscript、下載聲明）和藏在圖裡的程式碼不算內文 */
+function neoItems(items,heads){
+  const rot=i=>i.tr&&Math.abs(i.tr[1])>Math.abs(i.tr[0]), n=items.reduce((a,i)=>a+i.s.length,0), rn=items.reduce((a,i)=>a+(rot(i)?i.s.length:0),0);
+  const bz=bodyZOf(items,i=>i.s.length);
+  return items.filter(i=>i.s.trim()&&!(heads.has(i)&&i.z<bz*1.25)&&!(rn<n*0.3&&rot(i))&&!/^[■▪◆◼]+$/.test(i.s.trim())&&!/latexit|sha1_base64|^[A-Za-z0-9+/=]{45,}$/.test(i.s));
+}
+/* 找出兩欄中間的空白在哪裡（不一定在正中間），橫跨兩欄的行另外放 */
+function splitCols(body,W){
+  const lines=[]; for(const it of body.slice().sort((a,b)=>(b.y-a.y)||(a.x-b.x))){ const L=lines[lines.length-1]; if(L&&Math.abs(L.y-it.y)<Math.max(L.z,it.z)*0.5){ L.items.push(it); L.z=Math.max(L.z,it.z); } else lines.push({y:it.y,z:it.z,items:[it]}); }
+  const segs=[]; for(const L of lines){ L.items.sort((a,b)=>a.x-b.x); let g=null; L.segs=[]; for(const it of L.items){ if(g&&it.x-g.r<Math.max(7,Math.min(L.z,14)*0.75)){ g.items.push(it); g.r=Math.max(g.r,it.x+it.w); g.n+=it.s.length; } else { g={l:it.x,r:it.x+it.w,n:it.s.length,items:[it]}; L.segs.push(g); } } segs.push(...L.segs); }
+  /* 單獨的編號（文獻的 3、4…）不參與計算，免得被算進字比較少的那一欄 */
+  let best=null; const segT=segs.filter(g=>g.n>4), tot=segT.reduce((n,g)=>n+g.n,0);
+  for(let x=W*0.2;x<=W*0.8;x+=2){ let l=0,r=0,c=0,ln=0,rn=0; for(const g of segT){ if(g.r<=x+1){ l+=g.n; if(g.n>8) ln++; } else if(g.l>=x-1){ r+=g.n; if(g.n>8) rn++; } else c+=g.n; }
+    const sc=Math.min(l,r)*2-c*0.5-Math.abs(x-W/2)/W*tot*0.02; if((!best||sc>best.sc)) best={x,x2:x,sc,l,r,c,ln,rn}; else if(sc===best.sc) best.x2=x; }
+  if(!best||best.ln<5||best.rn<5) return null;
+  const m=Math.min(best.l,best.r), two=best.l+best.r; if(!(two>tot*0.35&&m>two*0.2)&&!(best.c<tot*0.12&&m>two*0.05)) return null;
+  const x=best.x, L=[],R=[],Sp=[]; for(const l of lines){ const span=l.segs.some(g=>g.l<x-1&&g.r>x+1); if(span) Sp.push(...l.items); else for(const g of l.segs) (g.r<=x+1?L:R).push(...g.items); }
+  if(!L.length||!R.length) return null;
+  let rTop=-Infinity; for(const it of R) rTop=Math.max(rTop,it.y); const gap=Math.max(12,R[0].z||10);
+  /* 右上角單獨一行的欄目名稱（「·綜述·」）不算右欄的開頭：從連續四行都分成兩欄的地方開始算 */
+  { const isSpan=l=>l.segs.some(g=>g.l<x-1&&g.r>x+1); let run=0,top=null; for(const l of lines){ if(isSpan(l)){ run=0; top=null; continue; } if(!l.segs.some(g=>g.n>8)) continue; if(!run) top=l.y; if(++run>=4) break; }
+    if(run>=4&&top<rTop-gap&&lines.some(l=>isSpan(l)&&l.y>top)){ const up=R.filter(i=>i.y>top+gap*0.3), n=up.reduce((a,i)=>a+i.s.length,0); if(n<80){ const u=new Set(up); for(let k=R.length-1;k>=0;k--) if(u.has(R[k])) R.splice(k,1); Sp.push(...up); rTop=top; } } }
+  if(!R.length) return null;
+  const head=Sp.filter(i=>i.y>rTop-gap*0.3).concat(L.filter(i=>i.y>rTop+gap*0.6)), hs=new Set(head);
+  return [head,L.filter(i=>!hs.has(i)),R,Sp.filter(i=>!hs.has(i))];
+}
+/* 每頁重複、位置也一樣的頁首頁尾：一行一行比對，黏在內文旁邊的也認得出來 */
+function runHeads(pages){
+  const seen={}, norm=t=>t.replace(/\d+/g,"#").replace(/\s+/g,"");
+  for(const pg of pages){ const ls=[]; for(const it of pg.items){ if(it.y<pg.h*0.88&&it.y>pg.h*0.1) continue; const L=ls.find(l=>Math.abs(l.y-it.y)<2); if(L) L.items.push(it); else ls.push({y:it.y,items:[it]}); }
+    for(const L of ls){ L.items.sort((a,b)=>a.x-b.x); const t=norm(L.items.map(i=>i.s).join("")); if(t.length<2) continue; const k=t+"|"+Math.round(L.y/3); (seen[k]=seen[k]||[]).push(L); } }
+  const out=new Set(), k0=Math.max(3,pages.length*0.2); for(const k in seen) if(seen[k].length>=k0||pages.length<=12&&seen[k].length===2&&k.length>12) seen[k].forEach(L=>L.items.forEach(i=>out.add(i))); return out;
+}
+/* 句子講到一半被圖說、表格、註腳或換頁隔開：把後半句接回來 */
+function rejoin(all,cjk){
+  const N={}; all.forEach(p=>{ const k=Math.round(p.z*2)/2; N[k]=(N[k]||0)+p.t.length; }); const bz=+Object.keys(N).sort((a,b)=>N[b]-N[a])[0], gone=new Set(), cap=/^(fig(ure|\.)?|table|scheme|box|supplementary)\s*\.?\s*[\dIVXS]|^[图圖表]\s*[\d一二三四五六七八九十]/i;
+  const body=p=>!p.fn&&Math.abs(p.z-bz)<0.7&&!cap.test(p.t), pageOf=p=>p.items[0]&&p.items[0].pn, head=t=>REF_HEAD2.test(t.replace(/\s/g,"")), full=cjk?20:40;
+  const cont=(a,b)=>cjk?/[\u3400-\u9fff，、；\w=<>≤≥＝＜＞（(～\-–−+/]$/.test(a)&&!/^([一二三四五六七八九十壹貳參肆伍]+[、．.]|[（(【\[•·①-⑳]|\d+[、）)]|\d+\.(?!\d)|\d{1,2}(\.\d+)*\s*[\u3400-\u9fff]{2,12}$|\d(\.\d){1,3}\s+[\u3400-\u9fffA-Z]|摘要|關鍵|关键|[图圖表]\s*\d)/.test(b)
+    :!/[.?!:;][”"’')\]\s]*$/.test(a)&&/^[a-zß-ÿ(]/.test(b)&&!/^\([a-z\d]{1,3}\)/i.test(b)||/(?:\b(?:and|or|the|a|an|of|to|in|for|with|by|is|are|was|were|that|as|on|at|from|between|than)|[a-z],)$/.test(a)&&/^[A-Z\d]/.test(b)&&!/^\d+(\.\d+)*[.\s]+[A-Z]/.test(b);
+  for(let i=0;i<all.length;i++){ const a=all[i]; if(head(a.t)) break; if(gone.has(a)||!body(a)||a.t.length<(cjk?40:60)) continue;
+    for(let hop=0;hop<6;hop++){ let b=null; for(let j=i+1,seen=0;j<all.length&&seen<14;j++){ const q=all[j]; if(gone.has(q)) continue; seen++; if(head(q.t)) break; if(body(q)&&(q.t.length>=full||(cjk?/[。！？]$/:/^[a-z][\s\S]*[.?!]$/).test(q.t))){ b=q; break; } }
+      if(!b||!cont(a.t,b.t)||Math.abs(a.z-b.z)>=0.7||pageOf(b)-a.items[a.items.length-1].pn>2||cjk&&pageOf(b)===a.items[a.items.length-1].pn&&a.items[a.items.length-1].y>b.items[0].y) break;
+      a.t=joinLines([a.t,b.t]); a.items=a.items.concat(b.items); gone.add(b); } }
+  return all.filter(p=>!gone.has(p));
+}
+/* 後面的欄位是不是還有正文（文獻排在兩欄下半部，要等兩欄正文都讀完才輪到它） */
+const bodyAfter=(groups,k,bz)=>groups.slice(k+1).some(g=>g.reduce((n,i)=>n+(Math.abs(i.z-bz)<0.6?i.s.length:0),0)>150&&g.some(i=>i.z<bz*0.92));
+/* 這一欄裡「參考文獻」標題的高度（沒有就是 null） */
+function refHeadY(g){ const ls=[]; for(const i of g){ const L=ls.find(l=>Math.abs(l.y-i.y)<Math.max(l.z,i.z)*0.4); if(L) L.a.push(i); else ls.push({y:i.y,z:i.z,a:[i]}); }
+  for(const L of ls){ L.t=L.a.sort((a,b)=>a.x-b.x).map(i=>i.s).join("").replace(/\s/g,""); if(L.t.length<40&&REF_HEAD2.test(L.t)) return L.y; }
+  /* 物理期刊常常沒寫標題，直接從 [1] [2] [3] 開始列 */
+  ls.sort((a,b)=>b.y-a.y); let n=1,y=null; for(const L of ls) if(L.t.startsWith("["+n+"]")){ if(n===1) y=L.y; if(++n>3) return y; } return null; }
+/* 把每一頁的文字排成段落。neo＝新規則；舊規則要用沒修過的字，切出來才會和以前一模一樣 */
+function segPages(pages,neo,t1){
+  segNeo=neo; refMode=false; let all=[]; if(!neo) for(const pg of pages) for(const it of pg.items) it.s=it.raw;
+  const heads=neo?runHeads(pages):null;
+  for(const pg of pages){
+    const items=neo?neoItems(pg.items,heads):pg.items, vp={width:pg.w,height:pg.h}; if(!items.length) continue; items.forEach(i=>{ i.edge=i.hf=false; i.pn=pg.n; });
+    const cjk=cjkRatio(items)>0.3;
+    /* 頁首頁尾：頁面最上、最下一成的區域（edge），最後看有沒有在很多頁重複出現 */
+    for(const it of items){ if(it.y>vp.height*0.91||it.y<vp.height*0.08) it.edge=true; }
+    /* 確定是頁首頁尾的（hf）先拿出來另外處理：在頁緣區域，而且字級和正文不同、只有頁碼，或和正文隔了一大段 */
+    const bz0=bodyZOf(items.filter(i=>!i.edge).length?items.filter(i=>!i.edge):items,i=>i.s.length);
+    const inner=items.filter(i=>!i.edge); let topIn=-Infinity, botIn=Infinity; inner.forEach(i=>{ topIn=Math.max(topIn,i.y); botIn=Math.min(botIn,i.y); });
+    for(const it of items){ if(!it.edge) continue;
+      const far=it.y>vp.height/2?it.y-topIn>bz0*2.4:botIn-it.y>bz0*2.4;
+      const alone=!items.some(o=>o!==it&&Math.abs(o.y-it.y)<it.z*0.5&&!/^[\d\s\-–—|·．.]{1,9}$/.test(o.s));
+      if((alone&&/^[\d\s\-–—|·．.]{1,9}$/.test(it.s))||far) it.hf=true; }
+    const hfs=items.filter(i=>i.hf), body=items.filter(i=>!i.hf);
+    const mid=vp.width/2; let lc=0,rc=0,tot=0;
+    for(const it of body){ tot+=it.s.length; if(it.x+it.w<mid+6) lc+=it.s.length; else if(it.x>mid-6) rc+=it.s.length; }
+    let groups=[body];
+    const colT=lc+rc, sc=neo?splitCols(body,vp.width):null;
+    if(sc) groups=sc;
+    else if(!(neo&&!cjk)&&colT>tot*0.35&&lc>colT*0.2&&rc>colT*0.2){
+      const L=[],R=[],Sp=[];
+      for(const it of body){ if(it.x+it.w<mid+6) L.push(it); else if(it.x>mid-6) R.push(it); else Sp.push(it); }
+      let rTop=-Infinity; for(const it of R) rTop=Math.max(rTop,it.y);
+      const gap=Math.max(12,(R[0]&&R[0].z)||10);
+      /* 標題、摘要這種橫跨兩欄的在最上面，先讀；接著左欄、右欄 */
+      const head=Sp.filter(i=>i.y>rTop-gap*0.3).concat(L.filter(i=>i.y>rTop+gap*0.6));
+      const hs=new Set(head);
+      groups=[head,L.filter(i=>!hs.has(i)),R,Sp.filter(i=>!hs.has(i))];
+    }
+    if(hfs.length) all=all.concat(groupParas(hfs,cjk));
+    let foot=[], feet=null;
+    if(cjk){ /* 頁底的小字註腳：每一欄各自看，字比正文小一截、而且在那一欄正文最後一行下面 */
+      const bz=bodyZOf(body.filter(i=>!i.edge).length?body.filter(i=>!i.edge):body,i=>i.s.length);
+      /* 正文裡的註腳上標數字（小字、只有數字）不參與分行，免得把一行切成兩段 */
+      const isSup=i=>/^[\d,，\-–*]{1,6}$/.test(i.s.trim())&&i.z<bz*0.8;
+      const sup=new Set(neo?[]:body.filter(isSup));
+      /* 文獻清單的字通常比較小，但不是註腳；從「參考文獻」標題開始，後面的都不拿開 */
+      let inRef=neo&&refMode; if(neo) for(const g of groups) for(const i of g) if(isSup(i)&&g.some(o=>o.z>i.z*1.2&&i.y-o.y>o.z*0.15&&i.y-o.y<o.z&&Math.abs(i.x-(o.x+o.w))<o.z*0.5&&/[\u3400-\u9fff，。；：」』）)”、]\s*$/.test(o.s))) sup.add(i);
+      for(const [gi,g] of groups.entries()){ const hd=neo&&!inRef&&!bodyAfter(groups,gi,bz)?refHeadY(g):null; let low=Infinity; g.forEach(i=>{ if(Math.abs(i.z-bz)<0.6) low=Math.min(low,i.y); });
+        if(!inRef) g.forEach(i=>{ if(i.z<bz*0.88&&i.y<low&&!sup.has(i)&&!(hd!==null&&i.y<=hd+1)) foot.push(i); }); if(hd!==null) inRef=true; }
+      const fs=new Set(foot); if(neo) feet=groups.map(g=>g.filter(i=>fs.has(i))).filter(g=>g.length); groups=groups.map(g=>g.filter(i=>!fs.has(i)&&!sup.has(i)));
+    }
+    if(neo&&!cjk&&!refMode){ /* 英文論文的頁底註腳也先拿開，左欄最後一句才接得上右欄第一句 */
+      const bz=bodyZOf(body.filter(i=>!i.edge).length?body.filter(i=>!i.edge):body,i=>i.s.length), ft=[], len=a=>a.reduce((n,i)=>n+i.s.length,0);
+      let inRef=false; for(const [gi,g] of groups.entries()){ const hd=inRef||bodyAfter(groups,gi,bz)?null:refHeadY(g); let low=Infinity; g.forEach(i=>{ if(Math.abs(i.z-bz)<0.6&&i.s.length>12) low=Math.min(low,i.y); }); if(low<Infinity&&!inRef) g.forEach(i=>{ if(i.z<bz*0.92&&i.y<low-bz*0.8&&!(hd!==null&&i.y<=hd+1)) ft.push(i); }); if(hd!==null) inRef=true; }
+      if(ft.length&&len(ft)<len(body)*0.35){ const fs=new Set(ft); const by=groups.map(g=>g.filter(i=>fs.has(i))); groups=groups.map(g=>g.filter(i=>!fs.has(i))); for(const g of groups) if(g.length) all=mergeInto(all,groupParas(g,cjk)); for(const g of by) if(g.length) all=all.concat(groupParas(g,cjk).map(p=>(p.fn=true,p))); groups=[]; } }
+    for(const g of groups) if(g.length) all=mergeInto(all,groupParas(g,cjk));
+    for(const ft of feet||(foot.length?[foot]:[])) all=all.concat(groupParas(ft,cjk).map(p=>(p.fn=true,p)));
+  }
+  /* 頁首頁尾：去掉頁碼數字後，同樣的字在 3 頁以上（或兩成頁面以上）重複出現，就不算正文 */
+  const norm=t=>t.replace(/\d+/g,"#").replace(/\s+/g,"");
+  /* 第一頁的大字標題常和每頁的頁首同一句話：字比正文大很多的不刪 */
+  const zs=[]; all.forEach(p=>{ for(let k=0;k<Math.min(40,p.t.length);k++) zs.push(p.z); }); zs.sort((a,b)=>a-b); const docZ=zs.length?zs[Math.floor(zs.length/2)]:10;
+  const big=p=>p.z>=docZ*1.25;
+  const count={},exact={}; all.forEach(p=>{ if(p.t.length<100){ count[norm(p.t)]=(count[norm(p.t)]||0)+1; exact[p.t]=(exact[p.t]||0)+1; } });
+  const rep=k=>count[k]>=3&&count[k]>=Math.min(3,pages.length*0.2);
+  /* 中文頁首有時和頁碼、英文縮寫黏在一起（例如「c63」）：只看中文字再數一次 */
+  const norm2=t=>t.replace(/[\dA-Za-z\s\p{P}]/gu,""), cnt2={}; all.forEach(p=>{ if(p.t.length<70){ const k=norm2(p.t); if(k.length>=6) cnt2[k]=(cnt2[k]||0)+1; } });
+  const hdr2=p=>{ if(p.t.length>=70) return false; const k=norm2(p.t); return k.length>=6&&cnt2[k]>=Math.max(3,pages.length*0.3); };
+  all=all.filter(p=>big(p)||(!hdr2(p)&&!(exact[p.t]>=3&&(p.items.every(i=>i.edge||i.hf)||p.t.replace(/\s/g,"").length<=6))&&!(rep(norm(p.t))&&(p.items.every(i=>i.edge)||count[norm(p.t)]>=pages.length*0.3))&&!/^[\d\s\-–—]{1,9}$/.test(p.t)&&p.t.length>1));
+  if(neo&&all.length) all=rejoin(all,cjkRatio(all.map(p=>({s:p.t})))>0.3);
+  if(!neo){ for(const pg of pages) for(const it of pg.items) it.s=it.fix; for(const p of all) p.t=fixGlyph(p.t,t1); }
+  segNeo=false; return all;
+}
+/* 這份文件以前有沒有留下重點、筆記、書籤或翻譯（用舊的切段編號記的） */
+async function oldMarks(rid,name,src){
+  try{ let r0=null; try{ r0=await DB.get(rid); }catch(e){} const c=getJSON("yidu:cloud",[]).find(x=>x.id===rid);
+    const pre=[...new Set([docBase(rid,name,src),name,r0&&r0.name,c&&c.name].filter(Boolean))].map(x=>"yidu:doc:"+x+":").concat(/^pdf:/.test(rid)?[sizeKey(rid)]:[]), old=k=>k&&(r0&&k===r0.key||pre.some(p=>k.startsWith(p)&&/^\d+$/.test(k.slice(p.length))))&&+k.match(/\d*$/)[0]<SEG2;
+    if(store.keys().some(k=>k&&k.startsWith("yidu:mig:")&&k.includes("|")&&old(k.slice(9).split("|yidu:doc:")[0]))) return true;   /* 接回舊切法之後就一直用它，刪光重點也不換回去 */
+    for(const k of store.keys()){ if(!k) continue; const b=k.replace(/^yidu:(meta|nd):(?=yidu:doc:)/,""); if(!old(b)) continue;
+      if(k.startsWith("yidu:meta:")){ const m=normMeta(getJSON(k,{})); if(m.bm.length||Object.keys(m.hl).length||Object.keys(m.notes).length) return true; }
+      else if(k.startsWith("yidu:nd:")) return true; else if(getJSON(k,[]).some(Boolean)) return true; }
+    for(const n of await DB.nall()) if(old(n.key)&&(n.html||n.sum||n.mm||(n.ink||[]).length||(n.chat||[]).length||Object.values(n.ann||{}).some(a=>a&&a.length))) return true;
+  }catch(e){ return true; }
+  return false;
+}
 async function openPdf(buf,name,meta){
   meta=meta||{};
   if(!await needLibs()) return;
@@ -2792,7 +2971,7 @@ async function openPdf(buf,name,meta){
     goHome(); const n=e&&e.name;
     throw new Error(noPw?"這份 PDF 需要密碼":n==="InvalidPDFException"?"檔案已損壞，或不是真正的 PDF。請重新下載一次再試":"這份 PDF 讀不出來，請重新下載一次，或換一個檔案");
   }
-  const pages=[]; let all=[]; refMode=false; let fontWatch=false;
+  const pages=[]; let all=[]; refMode=false; let fontWatch=false, neat=0;
   const rid0=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength)), ocr=rid0?await OCRC.get("yidu:ocr:"+rid0):null; if(myGen!==gen) return;
   for(let n=1;n<=pdf.numPages;n++){
     if(myGen!==gen) return;
@@ -2824,60 +3003,15 @@ async function openPdf(buf,name,meta){
     const pg={n:n-1,page,w:vp.width,h:vp.height,items,el:null,task:null,rendered:false,broken:items.length&&items[0].ocr?"":broken,miss:miss.length};
     pages.push(pg);
     if(!items.length) continue;
-    const cjk=cjkRatio(items)>0.3;
-    /* 頁首頁尾：頁面最上、最下一成的區域（edge），最後看有沒有在很多頁重複出現 */
-    for(const it of items){ if(it.y>vp.height*0.91||it.y<vp.height*0.08) it.edge=true; }
-    /* 確定是頁首頁尾的（hf）先拿出來另外處理：在頁緣區域，而且字級和正文不同、只有頁碼，或和正文隔了一大段 */
-    const bz0=bodyZOf(items.filter(i=>!i.edge).length?items.filter(i=>!i.edge):items,i=>i.s.length);
-    const inner=items.filter(i=>!i.edge); let topIn=-Infinity, botIn=Infinity; inner.forEach(i=>{ topIn=Math.max(topIn,i.y); botIn=Math.min(botIn,i.y); });
-    for(const it of items){ if(!it.edge) continue;
-      const far=it.y>vp.height/2?it.y-topIn>bz0*2.4:botIn-it.y>bz0*2.4;
-      const alone=!items.some(o=>o!==it&&Math.abs(o.y-it.y)<it.z*0.5&&!/^[\d\s\-–—|·．.]{1,9}$/.test(o.s));
-      if((alone&&/^[\d\s\-–—|·．.]{1,9}$/.test(it.s))||far) it.hf=true; }
-    const hfs=items.filter(i=>i.hf), body=items.filter(i=>!i.hf);
-    const mid=vp.width/2; let lc=0,rc=0,tot=0;
-    for(const it of body){ tot+=it.s.length; if(it.x+it.w<mid+6) lc+=it.s.length; else if(it.x>mid-6) rc+=it.s.length; }
-    let groups=[body];
-    const colT=lc+rc;
-    if(colT>tot*0.35&&lc>colT*0.2&&rc>colT*0.2){
-      const L=[],R=[],Sp=[];
-      for(const it of body){ if(it.x+it.w<mid+6) L.push(it); else if(it.x>mid-6) R.push(it); else Sp.push(it); }
-      let rTop=-Infinity; for(const it of R) rTop=Math.max(rTop,it.y);
-      const gap=Math.max(12,(R[0]&&R[0].z)||10);
-      /* 標題、摘要這種橫跨兩欄的在最上面，先讀；接著左欄、右欄 */
-      const head=Sp.filter(i=>i.y>rTop-gap*0.3).concat(L.filter(i=>i.y>rTop+gap*0.6));
-      const hs=new Set(head);
-      groups=[head,L.filter(i=>!hs.has(i)),R,Sp.filter(i=>!hs.has(i))];
-    }
-    if(hfs.length) all=all.concat(groupParas(hfs,cjk));
-    let foot=[];
-    if(cjk){ /* 頁底的小字註腳：每一欄各自看，字比正文小一截、而且在那一欄正文最後一行下面 */
-      const bz=bodyZOf(body.filter(i=>!i.edge).length?body.filter(i=>!i.edge):body,i=>i.s.length);
-      /* 正文裡的註腳上標數字（小字、只有數字）不參與分行，免得把一行切成兩段 */
-      const sup=new Set(body.filter(i=>/^[\d,，\-–*]{1,6}$/.test(i.s.trim())&&i.z<bz*0.8));
-      for(const g of groups){ let low=Infinity; g.forEach(i=>{ if(Math.abs(i.z-bz)<0.6) low=Math.min(low,i.y); });
-        g.forEach(i=>{ if(i.z<bz*0.88&&i.y<low&&!sup.has(i)) foot.push(i); }); }
-      const fs=new Set(foot); groups=groups.map(g=>g.filter(i=>!fs.has(i)&&!sup.has(i)));
-    }
-    for(const g of groups) if(g.length) all=mergeInto(all,groupParas(g,cjk));
-    if(foot.length) all=all.concat(groupParas(foot,cjk).map(p=>(p.fn=true,p)));
+    if(!broken) neat+=items.reduce((n,i)=>n+(/[A-Za-z]{2}[\u001b-\u001f][a-z]/.test(i.s)?1:0),0);
   }
   if(myGen!==gen) return;
-  /* 頁首頁尾：去掉頁碼數字後，同樣的字在 3 頁以上（或兩成頁面以上）重複出現，就不算正文 */
-  const norm=t=>t.replace(/\d+/g,"#").replace(/\s+/g,"");
-  /* 第一頁的大字標題常和每頁的頁首同一句話：字比正文大很多的不刪 */
-  const zs=[]; all.forEach(p=>{ for(let k=0;k<Math.min(40,p.t.length);k++) zs.push(p.z); }); zs.sort((a,b)=>a-b); const docZ=zs.length?zs[Math.floor(zs.length/2)]:10;
-  const big=p=>p.z>=docZ*1.25;
-  const count={},exact={}; all.forEach(p=>{ if(p.t.length<100){ count[norm(p.t)]=(count[norm(p.t)]||0)+1; exact[p.t]=(exact[p.t]||0)+1; } });
-  const rep=k=>count[k]>=3&&count[k]>=Math.min(3,pdf.numPages*0.2);
-  /* 中文頁首有時和頁碼、英文縮寫黏在一起（例如「c63」）：只看中文字再數一次 */
-  const norm2=t=>t.replace(/[\dA-Za-z\s\p{P}]/gu,""), cnt2={}; all.forEach(p=>{ if(p.t.length<70){ const k=norm2(p.t); if(k.length>=6) cnt2[k]=(cnt2[k]||0)+1; } });
-  const hdr2=p=>{ if(p.t.length>=70) return false; const k=norm2(p.t); return k.length>=6&&cnt2[k]>=Math.max(3,pdf.numPages*0.3); };
-  all=all.filter(p=>big(p)||(!hdr2(p)&&!(exact[p.t]>=3&&(p.items.every(i=>i.edge||i.hf)||p.t.replace(/\s/g,"").length<=6))&&!(rep(norm(p.t))&&(p.items.every(i=>i.edge)||count[norm(p.t)]>=pdf.numPages*0.3))&&!/^[\d\s\-–—]{1,9}$/.test(p.t)&&p.t.length>1));
+  for(const pg of pages) for(const it of pg.items){ it.raw=it.s; it.fix=fixGlyph(it.s,neat>2); it.s=it.fix; }
+  const rid=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength)), neo=!meta.sample&&!await oldMarks(rid,name,meta.src); if(myGen!==gen) return;
+  all=segPages(pages,neo,neat>2);
   const paras=all.map((p,i)=>{ p.items.forEach(it=>it.para=i); return {t:stripFnNum(fixCJK(p.t)),zh:"",busy:false}; });
-  const rid=meta.sample?"":(meta.id||("pdf:"+name+":"+keep.byteLength));
-  const key=await pdfKey(rid,name,meta.src,paras.length); if(myGen!==gen) return;
-  doc={type:"pdf",name,src:meta.src||"",rid,key,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
+  const segN=paras.length+(neo?SEG2:0), key=await pdfKey(rid,name,meta.src,segN); if(myGen!==gen) return;
+  doc={type:"pdf",name,src:meta.src||"",rid,key,segN,neo,paras,pages,pdf,cur:0,maxW:Math.max(...pages.map(p=>p.w)),maxH:Math.max(...pages.map(p=>p.h))};
   doc.col=scanCols(pages); doc.head=!!(doc.col&&doc.col.two&&pages[0].span&&PV.col!==false&&PV.fit==="width"); restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("pdf");
   buildPages(); hideLoading(); viewer.scrollTop=0; if(colOn()) viewer.scrollLeft=colLeft(pages[0],0); showColHint();
   doc.sub=pdf.numPages+" 頁"+(doc.zh?" · 中文文件":""); setTitle(name, doc.sub); updatePageNum(); restorePos();
@@ -3810,15 +3944,19 @@ articleEl.addEventListener("click",e=>{
 /* ================= 點引用文獻 ================= */
 /* ===== 引用文獻：解析與比對（正式版會沿用這段） ===== */
 const YEAR_RE=/((?:19|20)\d{2}[a-z]?|forthcoming(?:\s+(?:19|20)\d{2})?|in press|即將出版)/i;
+/* 比對名字時不管重音符號：V¨alim¨aki、Välimäki、Valimaki 都算同一個人 */
+const plainName=t=>t.replace(/[¨´`ˆ˜ˇ¸˚¯˙]\s?/g,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/ø/g,"o").replace(/ł/g,"l").replace(/[‐‑]/g,"-");
 function refKey(entry){
-  const t=entry.replace(/^\s*(\[\d+\]|\d+[.、])\s*/,"");
-  let first;
+  const t=plainName(entry.replace(/^\s*(\[[^\]]{1,14}\]|\(\d+\)|\d+[.、)])\s*/,"").replace(/^\d{1,3}\s+(?=[A-Z])/,"")).trim();
+  let first, alt="";
   if(/^[㐀-鿿]/.test(t)) first=t.split(/[、，,（(]/)[0];
-  else first=t.split(/,|\.\s|\s\(/)[0];
-  first=first.trim().replace(/^(\p{L}*\p{Ll}.*?)\s+(?:\p{Lu}-?){1,4}$/u,"$1").replace(/\s+Jr\.?$/i,""); /* 醫學、統計常見的寫法「Bates D」「Davis TA」：去掉名字縮寫 */
-  const ym=t.match(/(?:^|[\s，,（(])((?:19|20)\d{2}[a-z]?)(?=[\s，,.。）)]|$)/)||t.match(/(forthcoming|in press)/i);
+  else first=t.split(/,|[.:]\s|\s\(/)[0];
+  const tidy=x=>x.trim().replace(/^(\p{L}*\p{Ll}.*?)\s+(?:\p{Lu}-?){1,4}$/u,"$1").replace(/\s+Jr\.?$/i,"").trim().toLowerCase(); /* 醫學、統計常見的寫法「Bates D」「Davis TA」：去掉名字縮寫 */
+  /* 名在前、姓在後：「Andrew M. Dai and Quoc V. Le. 2015」「W. R. Thompson. On the…」 */
+  const g=t.replace(/\b([A-Z])\.\s*/g,"$1 ").split(/,|[.:]\s|\s\(|\s+and\s+|\s+&\s+/)[0].trim(); if(g.split(/\s+/).length<=5) alt=tidy(g);
+  const ym=t.match(/(?:^|[\s，,（(])((?:19|20)\d{2}[a-z]?)(?=[\s，,.。）);:]|$)/)||t.match(/(forthcoming|in press)/i);
   const num=(entry.match(/^\s*\[(\d+)\]|^\s*(\d+)[.、]\s/)||[]).slice(1).find(Boolean);
-  return {first:first.trim().toLowerCase(),year:ym?ym[1].toLowerCase():"",num:num?+num:null};
+  first=tidy(first); return {first,alt:alt!==first?alt:"",year:ym?ym[1].toLowerCase():"",num:num?+num:null};
 }
 function buildRefIndex(refs){ return refs.map((t,i)=>Object.assign({t,i},refKey(t))); }
 /* 一段文字裡的每一個引用：回傳 [{a,b,keys:[{first,year}] | nums:[...] }] */
@@ -3836,7 +3974,7 @@ function findCites(text){
         let auth=part.slice(0,ym.index).replace(/[,，\s]+$/,"").trim();
         if(!auth){ // 只有年份：作者寫在括號前面，例如 Kahneman（2011）、Pennycook and Rand（2020）
           const before=text.slice(0,m.index), bs=before.replace(/\s*(等人|等)\s*$/,"");
-          const am=bs.match(/([A-Z][A-Za-z'’\-]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z'’\-]+|\s+et al\.?)?)\s*$/)||bs.match(/([\u3400-\u9fff]{2,4})\s*$/);
+          const am=bs.match(/((?:\p{Lu}[\p{L}'’\-¨´`ˆ˜ˇ¸]+,\s+){1,4}(?:and|&)\s+\p{Lu}[\p{L}'’\-¨´`ˆ˜ˇ¸]+)\s*$/u)||bs.match(/(\p{Lu}[\p{L}'’\-¨´`ˆ˜ˇ¸]+(?:,?\s+(?:and|&)\s+\p{Lu}[\p{L}'’\-¨´`ˆ˜ˇ¸]+|\s+et al\.?)?)\s*$/u)||bs.match(/([\u3400-\u9fff]{2,4})\s*$/);
           if(am){ auth=am[1]; const st=bs.length-am[0].length; out.push({a:st,b:m.index+m[0].length,keys:[{first:firstAuthor(auth),more:moreAuthors(auth),year:yearOf(ym[1])}]}); }
         } else {
           const lead=part.length-part.trimStart().length;
@@ -3847,41 +3985,124 @@ function findCites(text){
     }
   }
   // 數字引用：[12]、[3, 5–7]
-  const N=/\[(\d{1,3}(?:\s*[,–\-]\s*\d{1,3})*)\]/g;
-  while((m=N.exec(text))){ const nums=[]; m[1].split(",").forEach(s=>{ const r=s.split(/[–\-]/).map(x=>+x.trim()); if(r.length===2&&r[1]>=r[0]&&r[1]-r[0]<30) for(let k=r[0];k<=r[1];k++) nums.push(k); else nums.push(r[0]); }); out.push({a:m.index,b:m.index+m[0].length,nums}); }
+  const N=/\[\s*(\d{1,3}(?:\s*[,;–−‐\-]\s*\d{1,3})*)\s*\]/g;
+  while((m=N.exec(text))) out.push({a:m.index,b:m.index+m[0].length,nums:numList(m[1]),st:"sq"});
+  // 圓括號的數字引用：(14, 15)。只有整份論文都這樣標的時候才算（見 docCites）
+  const Q=/[（(](?:(?:reviewed in|see|refs?\.?)\s+)?\s*(\d{1,3}(?:\s*[,;–−‐\-]\s*\d{1,3})*)\s*[)）]/g;
+  while((m=Q.exec(text))) if(!/(?:eqs?|equations?|figs?|figures?|steps?|tables?|cases?|schemes?)\.?\s*$/i.test(text.slice(Math.max(0,m.index-12),m.index))) out.push({a:m.index,b:m.index+m[0].length,nums:numList(m[1]),st:"par"});
+  // 上標數字和前面的字黏在一起：「restriction.12」「in trials,3–5」「work16」。一樣要大量對得上才算
+  const U=/(\p{L}+)([.,;:)\]”"’]{0,2})(\d{1,3}(?:[,–−‐\-]\d{1,3})*)(?=$|[\s)])/gu;
+  while((m=U.exec(text))){ if(/^(?:figs?|tables?|eqs?|no|nos|refs?|vol|pp|p|sec|ver|version|log|exp|chapter|step|phase|type|grade|stage|covid|day|week)$/i.test(m[1])||(m[2]?m[1].length<2:!/^[a-z]{3,}$/.test(m[1])||/[\d-]/.test(text[m.index-1]||""))) continue; const b=m.index+m[0].length; out.push({a:b-m[3].length,b,nums:numList(m[3]),st:"glue"}); }
+  // 縮寫標籤：[ADG+16]、[H 1, H 2]
+  const G=/\[([A-Za-z][^\[\]]{0,90})\]/g;
+  while((m=G.exec(text))){ const tags=m[1].split(/[,;]/).map(x=>x.replace(/\s+/g,"")).filter(Boolean); if(tags.every(x=>TAG_RE.test(x))) out.push({a:m.index,b:m.index+m[0].length,tags}); }
   return out.sort((x,y)=>x.a-y.a);
 }
-function firstAuthor(a){ return a.replace(/^(see|e\.g\.,?|cf\.|如|參見|請參見)\s*/i,"").split(/,|\s+and\s+|\s+&\s+|\s+et al\.?|、|等/)[0].trim().split(/\s+/).filter(w=>!/^[A-Z]\.?$/.test(w)).join(" ").replace(/^(Daniel|Matthew S\.?|[A-Z][a-z]+ [A-Z]\.)\s+/,"").replace(/\s+Jr\.?$/i,"").toLowerCase(); }
-function moreAuthors(a){ return a.replace(/\bet al\.?.*$/i,"").split(/,|\s+and\s+|\s+&\s+|、/).slice(1).map(x=>x.replace(/^\s*(and|&)\s+/i,"").trim().split(/\s+/).pop().toLowerCase()).filter(x=>x.length>2); }
+const TAG_RE=/^(?:[A-Za-z][A-Za-z+\-]{0,9}\d{0,3}[a-z]?)$/;
+function numList(t){ const nums=[]; t.split(/[,;]/).forEach(s=>{ const r=s.split(/[–−‐\-]/).map(x=>+x.trim()); if(r.length===2&&r[1]>=r[0]&&r[1]-r[0]<30) for(let k=r[0];k<=r[1];k++) nums.push(k); else nums.push(...r); }); return nums; }
+function firstAuthor(a){ return plainName(a).replace(/^(see|e\.g\.,?|cf\.|如|參見|請參見)\s*/i,"").split(/,|\s+and\s+|\s+&\s+|\s+et al\.?|、|等/)[0].trim().split(/\s+/).filter(w=>!/^[A-Z]\.?$/.test(w)).join(" ").replace(/^(Daniel|Matthew S\.?|[A-Z][a-z]+ [A-Z]\.)\s+/,"").replace(/\s+Jr\.?$/i,"").toLowerCase(); }
+function moreAuthors(a){ return plainName(a).replace(/\bet al\.?.*$/i,"").split(/,|\s+and\s+|\s+&\s+|、/).slice(1).map(x=>x.replace(/^\s*(and|&)\s+/i,"").trim().split(/\s+/).pop().toLowerCase()).filter(x=>x.length>2); }
 function yearOf(y){ const m=String(y).match(/(?:19|20)\d{2}[a-z]?/); return m?m[0].toLowerCase():(/forthcoming|in press|即將/i.test(y)?"forthcoming":""); }
 function matchCite(c,idx){
   if(c.nums) return c.nums.map(n=>idx.find(r=>r.num===n)).filter(Boolean);
+  if(c.tags) return c.tags.map(n=>idx.find(r=>r.tag===n)).filter(Boolean);
   const res=[];
   for(const k of c.keys){
     const short=r=>r.first.split(" ").length<=3; /* 內文句子剛好以作者結尾的不算 */
-    const sameAuth=idx.filter(r=>r.first===k.first||(/^[\u3400-\u9fff]{2,}$/.test(r.first)&&k.first.endsWith(r.first))||k.first.endsWith(" "+r.first)||(short(r)&&(r.first.endsWith(" "+k.first)||(r.first.split(" ").pop()===k.first.split(" ").pop()&&k.first.length>2))));
+    const sameAuth=idx.filter(r=>r.first===k.first||(r.alt&&k.first.length>1&&(r.alt===k.first||r.alt.endsWith(" "+k.first)))||(/^[\u3400-\u9fff]{2,}$/.test(r.first)&&k.first.endsWith(r.first))||k.first.endsWith(" "+r.first)||(short(r)&&(r.first.endsWith(" "+k.first)||(r.first.split(" ").pop()===k.first.split(" ").pop()&&k.first.length>2))));
     let hit=sameAuth.filter(r=>r.year===k.year||(k.year==="forthcoming"&&r.year==="forthcoming"));
     if(!hit.length) hit=sameAuth.filter(r=>r.year&&r.year.slice(0,4)===k.year.slice(0,4));
     if(!hit.length) hit=sameAuth.filter(r=>!r.year&&(r.num!=null||/^[^\d]/.test(r.t))); /* 文獻被切成兩段、年份在下一段時 */
-    if(hit.length>1&&k.more&&k.more.length){ const m=hit.filter(r=>k.more.every(w=>r.t.toLowerCase().includes(w))); if(m.length) hit=m; } /* 同作者同年：看第二作者 */
+    if(hit.length>1&&k.more&&k.more.length){ const m=hit.filter(r=>k.more.every(w=>plainName(r.t).toLowerCase().includes(w))); if(m.length) hit=m; } /* 同作者同年：看第二作者 */
     res.push(...hit);
   }
   return res;
 }
 
-/* 文件的參考文獻：找到「參考文獻／References」標題，到「附錄」為止 */
+/* 把有編號的文獻清單拆成一條一條。編號有五種寫法：[1]、(1)、1.、1)、1；一條可能斷成幾段，也可能好幾條黏在同一段 */
+const REF_MARK={sq:/\[(\d{1,3})\]\s*(?=\S)/g,par:/\((\d{1,3})\)\s*(?=[^\s\d])/g,dot:/(\d{1,3})[.、．]\s*(?=[^\s\d.,;)])/g,cl:/(\d{1,3})\)\s*(?=[^\s\d.,;)])/g,bare:/(\d{1,3})(?:\s+(?=[A-Z\u3400-\u9fff])|(?=[\u3400-\u9fff]|[A-Z]\. ?(?:[A-Z]|and\b)|[A-Z]\.-[A-Z]))/g};
+const REF_LIKE=/(?:1[6-9]|20)\d{2}|\bet al\b|https?:|\bdoi\b|arXiv/i;
+function numRefs(paras,from,to,strict){
+  let best=null;
+  for(const st in REF_MARK){
+    const head={}, all=[]; let ones=0;
+    for(let k=from;k<to;k++){ const t=paras[k].t, re=new RegExp(REF_MARK[st].source,"g"); let m;
+      while((m=re.exec(t))){ const at0=/^[\s■●▪•]*$/.test(t.slice(0,m.index)), n=+m[1]; if(!at0&&!/[\s.;]$/.test(t.slice(0,m.index))) continue; if(!n||n>999) continue;
+        const e={n,k,o:m.index,s:m.index+m[0].length,at0}; all.push(e); if(at0){ if(n===1&&REF_LIKE.test(t+" "+((paras[k+1]||{}).t||""))) ones++; if(!head[n]) head[n]=e; } } }
+    if(ones>2) return null; /* 好幾篇摘要合在一起，各有各的清單：對不準，不做 */
+    const pick={}; let max=0; for(const n in head) max=Math.max(max,+n);
+    for(let n=1;n<=max+40;n++){ let e=head[n]; const p=pick[n-1];
+      if(!e||p&&(e.k<p.k-3)){ const q=p||{k:from,o:-1}; const c=all.find(x=>x.n===n&&(x.k>q.k||x.k===q.k&&x.o>q.o)&&x.k<=q.k+4&&/^[^a-z\s\d]|^(?:van|von|de|der|den|da|di|al|el|http)/.test(paras[x.k].t.slice(x.s))); if(c&&(!e||c)) e=c; }
+      if(e) pick[n]=e; else if(n>max) break; }
+    const ks=Object.keys(pick).map(Number); if(!ks.length) continue; let top=0; for(const n of ks) if(ks.filter(x=>x<=n).length>=n*0.6) top=n;
+    const list=ks.filter(n=>n<=top).map(n=>pick[n]); if(list.length<(strict?6:3)||!(pick[1]||pick[2])||st==="bare"&&list.length<5||!list.some(e=>e.at0&&e.n<=3)) continue;
+    list.sort((a,b)=>a.k-b.k||a.o-b.o); const refs=list.map((e,i)=>{ const nx=list[i+1]; let t=paras[e.k].t.slice(e.o,nx&&nx.k===e.k?nx.o:undefined); for(let k=e.k+1;k<to&&k<e.k+7&&(nx?k<=nx.k:k===e.k+1&&!REF_LIKE.test(t))&&t.length<700;k++){ const p=paras[k].t; if(nx&&k===nx.k){ t+=" "+p.slice(0,nx.o); break; } if(p.length<8&&!nx) break; t+=" "+p; } return {pid:e.k,t:t.trim().slice(0,900),num:e.n}; });
+    if(refs.filter(x=>REF_LIKE.test(x.t)).length<refs.length*(strict?0.6:0.4)) continue;
+    const sc=refs.length+list.filter(e=>e.at0).length*0.5; if(!best||sc>best.sc) best={sc,refs,rs:refs.reduce((m,x)=>Math.min(m,x.pid),to)};
+  }
+  return best;
+}
+/* 縮寫標籤的清單：[ADG+16] …、[H 1] … */
+function tagRefs(paras,from,to){
+  const refs=[]; for(let k=from;k<to;k++) for(const t of paras[k].t.split(/\s(?=\[[A-Za-z][^\]]{0,11}\]\s*[A-Z])/)){ const m=/^\[([A-Za-z][^\]]{0,11})\]\s*\S/.exec(t); if(m&&TAG_RE.test(m[1].replace(/\s+/g,""))) refs.push({pid:k,t,tag:m[1].replace(/\s+/g,"")}); else if(refs.length&&k<=refs[refs.length-1].pid+2&&t.length>8&&refs[refs.length-1].t.length<700) refs[refs.length-1].t+=" "+t; }
+  return refs.length>=5&&refs.filter(x=>REF_LIKE.test(x.t)).length>=refs.length*0.6?refs:null;
+}
+/* 上標的引用數字（…trials.²³,²⁴）：看字小、位置高，不只看文字；單位（cm²）、符號（R²、χ²）不算 */
+function supCites(items){
+  let S=""; const segs=[], out=[]; let base=null, run=null;
+  const close=()=>{ if(!run) return; const t=run.t.replace(/\s+/g,"").replace(/[,;.)]+$/,""), pre=S.slice(0,run.a).trimEnd(); if(/^\d{1,3}(?:[,;–−‐\-]\d{1,3})*$/.test(t)&&/[\p{L}.,;:)\]”"’'%?!]$/u.test(pre)){
+      const w=(pre.match(/[^\s(]*$/)||[""])[0], one=/^[\p{L}]$/u.test(w)||/^[A-Z]{1,3}$/.test(w)&&t.length===1, unit=/^\d*(?:[kcdmnµμp]?m|s|h|min|L|ml|mL|dl|g|kg|mg|K|V|W|J|N|Hz|Pa|mol|M|eV|GeV|TeV|deg|rad|log|exp)$/.test(w)&&/^[−‐–\-]?\d$/.test(t);
+      if(!one&&!unit) out.push({a:run.a,b:run.b,nums:numList(t),st:"sup",pre:pre.slice(-8),t}); } run=null; };
+  for(const it of items){ let sep=""; if(S) sep=/[㐀-鿿，。、；：）」]$/.test(S)&&/^[㐀-鿿（「]/.test(it.s)?"":" ";
+    const up=base&&it.z<base.z*0.82&&it.y>base.y+base.z*0.15&&it.y<base.y+base.z&&/^[\s\d,;.–−‐\-]+\)?$/.test(it.s);
+    if(!up) close(); S+=sep; const a=S.length; S+=it.s; segs.push({s:a,e:S.length,it});
+    if(up){ if(run){ run.t+=it.s; run.b=S.length; } else run={a,b:S.length,t:it.s}; } else base=it; }
+  close(); return {S,segs,out};
+}
+/* 後面是不是真的接著一串文獻（短文章、或文獻特別多的論文，清單會從很前面開始） */
+const listAt=(P,k)=>{ if(P[k]&&/^\W?1\W/.test(P[k].t)&&P[k].t.length>20) return true; let n=0,y=0; for(;k<P.length&&n<8;k++) if(P[k].t.length>30){ n++; if(REF_LIKE.test(P[k].t)) y++; } return y>=2&&y>=n*0.6; };
+/* 沒有標題的「作者（年份）」清單：找文末連續一大串 */
+function yearRefs(P){ const is=t=>/^\p{Lu}[\p{L}'’\-]+,?\s[^]{2,400}?[\s(,.]((?:19|20)\d{2}[a-z]?)[).,;]/u.test(t)&&t.indexOf(t.match(/(?:19|20)\d{2}/)[0])<260, L=[]; for(let i=Math.floor(P.length*0.3);i<P.length;i++) if(P[i].t.length>40) L.push(i);
+  for(let a=0;a+8<=L.length;a++){ if(!is(P[L[a]].t)) continue; let y=0; const n=Math.min(12,L.length-a); for(let k=0;k<n;k++) if(is(P[L[a+k]].t)) y++; if(y>=n*0.8) return L[a]; } return -1; }
+const proseLike=t=>{ const w=t.match(/[\p{L}]{2,}/gu)||[]; return w.length>7&&w.filter(x=>/^\p{Ll}/u.test(x)).length>w.length*0.5; }; /* 作者名單、單位、表格的上標不是引用 */
+/* 文件的參考文獻：找到「參考文獻／References」標題，到「附錄」為止；沒有標題就找文末的編號清單 */
 function docCites(){
   if(!doc) return {refs:[],idx:[],rs:-1};
   if(doc._cx) return doc._cx;
-  let rs=-1; doc.paras.forEach((p,i)=>{ if(p.t.length<40&&REF_HEAD.test(p.t.replace(/\s/g,""))) rs=i; });
-  if(rs<0||rs<doc.paras.length*0.3) return doc._cx={refs:[],idx:[],rs:-1};
-  let re=doc.paras.length; for(let k=rs+1;k<doc.paras.length;k++){ if(doc.paras[k].t.length<40&&/^(附錄|附件|Appendix)/i.test(doc.paras[k].t)){ re=k; break; } }
-  const refs=[]; for(let k=rs+1;k<re;k++) if(doc.paras[k].t.length>15) refs.push({pid:k,t:doc.paras[k].t});
-  const idx=buildRefIndex(refs.map(r=>r.t)); idx.forEach((r,i)=>r.pid=refs[i].pid);
-  return doc._cx={refs,idx,rs};
+  const P=doc.paras, none={refs:[],idx:[],rs:-1}, hs=[]; P.forEach((p,i)=>{ if(p.t.length<48&&REF_HEAD2.test(p.t.replace(/\s/g,""))&&i>=P.length*0.08) hs.push(i); });
+  /* 太前面的標題（前三成）只在沒有別的選擇、而且後面真的是清單時才用 */
+  { let late=hs.filter(i=>i>=P.length*0.3); const run=k=>{ let n=0,miss=0; for(k++;k<P.length&&miss<6;k++){ if(P[k].t.length<30) continue; if(REF_LIKE.test(P[k].t)){ n++; miss=0; } else miss++; } return n; };
+    /* 後半本是審查意見、各自又附了小清單的：最長的那份才是論文的 */
+    const big=hs.find(i=>i<P.length*0.3&&run(i)>=25&&late.every(j=>run(i)>run(j)*2)); if(big!==undefined) late=hs.filter(i=>i>=big);
+    if(late.length) hs.splice(0,hs.length,...late); else { const ok=hs.filter(i=>listAt(P,i+1)); hs.splice(0,hs.length,...ok); } } let rs=hs.length?hs[hs.length-1]:-1;
+  let re=P.length; if(rs>=0) for(let k=rs+1;k<P.length;k++){ if(P[k].t.length<40&&/^(附錄|附件|Appendix)/i.test(P[k].t)){ re=k; break; } }
+  /* 沒有編號的條目遠比有編號的多，就是「作者＋年份」的清單（編號的那幾條可能是審查意見附的） */
+  const plain=(a,b)=>{ let n=0; for(let k=a;k<b;k++) if(P[k].t.length>40&&REF_LIKE.test(P[k].t)&&!/^\W?\d{1,3}\W/.test(P[k].t)) n++; return n; }, listIn=(a,b)=>{ const f=numRefs(P,a,b), n=plain(a,b); return {f:f&&f.refs.length>=n*0.5?f:null,n}; };
+  let nr=rs>=0?listIn(rs+1,re).f:null, more=[];
+  if(P.filter(p=>/^\W?1[.\])]\s*\p{Lu}/u.test(p.t)&&REF_LIKE.test(p.t)).length>2) return doc._cx=none; /* 好幾篇摘要合在一起，每篇各有自己的「1.」：對不準，不做 */
+  if(hs.length>1) for(let h=0;h<hs.length-1;h++){ const x=listIn(hs[h]+1,hs[h+1]); if(x.f){ nr=x.f; rs=hs[h]; break; } if(x.n>=5){ nr=null; for(let k=hs[h]+1;k<hs[h+1];k++) if(P[k].t.length>15&&REF_LIKE.test(P[k].t)) more.push({pid:k,t:P[k].t}); } } /* 正文和附錄（或來信與回覆）各有一份編號清單：正文用第一份；沒編號的就合在一起找 */
+  if(more.length) nr=null;
+  if(rs<0){ nr=numRefs(P,Math.floor(P.length*0.3),P.length,true); if(nr) rs=nr.rs; else { const y=yearRefs(P); if(y<0) return doc._cx=none; rs=y-1; } }
+  let refs=nr&&nr.refs, tg=null; if(!refs&&!more.length) refs=tg=tagRefs(P,rs+1,re);
+  if(!refs){ refs=more; for(let k=rs+1;k<re;k++) if(P[k].t.length>15) refs.push({pid:k,t:P[k].t}); }
+  const idx=buildRefIndex(refs.map(r=>r.t)); idx.forEach((r,i)=>{ r.pid=refs[i].pid; if(refs[i].num) r.num=refs[i].num; if(refs[i].tag) r.tag=refs[i].tag; });
+  const cx={refs,idx,rs,st:{sq:true}};
+  if(nr){ /* 這份論文用哪一種標法：圓括號、上標要對得上四成以上的文獻才算 */
+    const has=new Set(idx.map(r=>r.num)), seen={sq:new Set(),par:new Set(),sup:new Set(),glue:new Set()}, bad={par:0,sup:0,glue:0}; const add=c=>{ if(c.st) c.nums.forEach(n=>{ if(has.has(n)) seen[c.st].add(n); else if(c.st!=="sq") bad[c.st]++; }); };
+    for(let i=0;i<rs;i++) findCites(P[i].t).forEach(add);
+    cx.sup={}; if(doc.type==="pdf") for(const pg of doc.pages){ const by={}; pg.items.forEach(it=>{ if(it.para>=0&&it.para<rs) (by[it.para]=by[it.para]||[]).push(it); }); for(const pid in by){ if(!proseLike(P[pid].t)) continue; const o=supCites(by[pid]).out; if(o.length){ (cx.sup[pid]=cx.sup[pid]||[]).push(...o); o.forEach(add); } } }
+    const need=Math.max(2,has.size*0.4), sq=seen.sq.size>=need; for(const k of ["par","sup","glue"]) if(!sq&&!(k==="glue"&&(cx.st.sup||cx.st.par))&&seen[k].size>=need&&bad[k]<=seen[k].size) cx.st[k]=true;
+    if(cx.st.par&&cx.st.sup) delete cx.st[seen.par.size>=seen.sup.size?"sup":"par"];
+  }
+  return doc._cx=cx;
 }
-/* 一段文字裡的引用 → 對到哪幾條文獻（回傳 [{a,b,pids}]） */
-function citesIn(text){ const cx=docCites(); if(!cx.idx.length) return []; return findCites(text).map(c=>({a:c.a,b:c.b,pids:[...new Set(matchCite(c,cx.idx).map(r=>r.pid))]})).filter(c=>c.pids.length); }
+const refHits=(c,cx)=>[...new Set(matchCite(c,cx.idx))];
+const useCite=(c,cx)=>!c.st||cx.st[c.st];
+const withRefs=(cs,cx)=>cs.filter(c=>useCite(c,cx)).map(c=>{ const h=refHits(c,cx); return {a:c.a,b:c.b,pids:[...new Set(h.map(r=>r.pid))],ks:h.map(r=>r.i)}; }).filter(c=>c.pids.length);
+/* 一段文字裡的引用 → 對到哪幾條文獻（回傳 [{a,b,pids,ks}]） */
+function citesIn(text,pid){ const cx=docCites(); if(!cx.idx.length) return []; const cs=findCites(text);
+  if(cx.st.sup&&pid!=null&&cx.sup[pid]){ let from=0; for(const c of cx.sup[pid]){ const e=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), m=new RegExp(e(c.pre).replace(/\s+/g,"\\s*")+"\\s*("+[...c.t].map(e).join("\\s*")+")(?!\\d)").exec(text.slice(from)); if(!m) continue; const b=from+m.index+m[0].length; cs.push({a:b-m[1].length,b,nums:c.nums,st:"sup"}); from=b; } cs.sort((x,y)=>x.a-y.a); }
+  let end=-1; return withRefs(cs,cx).filter(c=>c.a>=end&&(end=c.b,true)); }
 /* PDF：在文字層上畫虛線底線 */
 function citeLayer(pg){
   if(!pg.el) return; const old=pg.el.querySelector(".cl"); if(old) old.remove();
@@ -3889,12 +4110,11 @@ function citeLayer(pg){
   const by={}; pg.items.forEach(it=>{ if(it.para>=0&&it.para<cx.rs&&it.el) (by[it.para]=by[it.para]||[]).push(it); });
   const box=pg.el.getBoundingClientRect(), layer=document.createElement("div"); layer.className="cl"; let n=0;
   for(const pid in by){
-    let S="", seg=[];
-    for(const it of by[pid]){ if(S){ const sep=/[㐀-鿿，。、；：）」]$/.test(S)&&/^[㐀-鿿（「]/.test(it.s)?"":" "; S+=sep; } seg.push({s:S.length,e:S.length+it.s.length,it}); S+=it.s; }
-    for(const c of citesIn(S)){
+    const u=supCites(by[pid]), S=u.S, seg=u.segs, sup=cx.st.sup&&proseLike(doc.paras[pid].t)?withRefs(u.out,cx):[];
+    for(const c of citesIn(S).concat(sup)){
       for(const g of seg){ const a=Math.max(c.a,g.s), b=Math.min(c.b,g.e); if(a>=b) continue; const tn=g.it.el.firstChild; if(!tn) continue;
         const r=document.createRange(); try{ r.setStart(tn,a-g.s); r.setEnd(tn,b-g.s); }catch(e){ continue; }
-        for(const q of r.getClientRects()){ if(q.width<1) continue; const d=document.createElement("div"); d.className="citeul"; d.dataset.r=c.pids.join(","); d.dataset.t=S.slice(c.a,c.b);
+        for(const q of r.getClientRects()){ if(q.width<1) continue; const d=document.createElement("div"); d.className="citeul"+(q.height<13?" s":""); d.dataset.r=c.pids.join(","); d.dataset.k=c.ks.join(","); d.dataset.t=S.slice(c.a,c.b);
           d.style.cssText="left:"+(q.left-box.left)+"px;top:"+(q.top-box.top)+"px;width:"+q.width+"px;height:"+q.height+"px"; layer.appendChild(d); n++; } }
     }
   }
@@ -3903,16 +4123,16 @@ function citeLayer(pg){
 /* 文字文件：直接把引用包成可點的字 */
 function citeHTML(t,pid){
   const cx=docCites(); if(!cx.idx.length||pid>=cx.rs) return esc(t);
-  let h="",p=0; for(const c of citesIn(t)){ h+=esc(t.slice(p,c.a))+'<span class="cite" data-r="'+c.pids.join(",")+'" data-t="'+esc(t.slice(c.a,c.b))+'">'+esc(t.slice(c.a,c.b))+"</span>"; p=c.b; } return h+esc(t.slice(p));
+  let h="",p=0; for(const c of citesIn(t,pid)){ h+=esc(t.slice(p,c.a))+'<span class="cite" data-r="'+c.pids.join(",")+'" data-k="'+c.ks.join(",")+'" data-t="'+esc(t.slice(c.a,c.b))+'">'+esc(t.slice(c.a,c.b))+"</span>"; p=c.b; } return h+esc(t.slice(p));
 }
 let citeBackPos=null;
 function openCite(el){
   closePop(); document.querySelectorAll(".citeul.on,.cite.on").forEach(x=>x.classList.remove("on")); el.classList.add("on");
-  const ids=el.dataset.r?el.dataset.r.split(",").map(Number).filter(i=>doc.paras[i]):[], card=$("#citeCard");
+  const ids=el.dataset.r?el.dataset.r.split(",").map(Number).filter(i=>doc.paras[i]):[], card=$("#citeCard"), txt=(el.dataset.k||"").split(",").filter(Boolean).map(k=>(docCites().idx[+k]||{}).t).filter(Boolean);
   let h='<div class="chd"><b>參考文獻</b><span>'+esc(el.dataset.t||"")+'</span><button class="cx" data-ca="x" aria-label="關閉">×</button></div>';
-  h+=ids.length?ids.map(i=>'<div class="ce">'+esc(doc.paras[i].t)+"</div>").join(""):'<div class="ce" style="color:var(--muted)">在這份文件的參考文獻裡找不到這一條。</div>';
+  h+=ids.length?txt.map(t=>'<div class="ce">'+esc(t)+"</div>").join(""):'<div class="ce" style="color:var(--muted)">在這份文件的參考文獻裡找不到這一條。</div>';
   if(ids.length) h+='<div class="cacts"><button class="pri" data-ca="go">跳到參考文獻</button><button data-ca="cp">複製這條</button></div>';
-  card.innerHTML=h; card.hidden=false; card._ids=ids; card._el=el;
+  card.innerHTML=h; card.hidden=false; card._ids=ids; card._txt=txt; card._el=el;
   const r=el.getBoundingClientRect(), W=card.offsetWidth, H=card.offsetHeight;
   let x=Math.min(innerWidth-W-10,Math.max(10,r.left+r.width/2-W/2)), y=r.bottom+8; if(y+H>innerHeight-10) y=Math.max(10,r.top-H-8);
   card.style.left=x+"px"; card.style.top=y+"px";
@@ -3920,7 +4140,7 @@ function openCite(el){
 function closeCite(){ $("#citeCard").hidden=true; document.querySelectorAll(".citeul.on,.cite.on").forEach(x=>x.classList.remove("on")); }
 $("#citeCard").addEventListener("click",e=>{ const b=e.target.closest("[data-ca]"); if(!b) return; const card=$("#citeCard"), ids=card._ids||[];
   if(b.dataset.ca==="x") closeCite();
-  else if(b.dataset.ca==="cp"){ const t=ids.map(i=>doc.paras[i].t).join("\n"); try{ navigator.clipboard.writeText(t).then(()=>toast("已複製這條文獻"),()=>toast("無法複製")); }catch(er){ toast("無法複製"); } }
+  else if(b.dataset.ca==="cp"){ const t=(card._txt||[]).join("\n"); try{ navigator.clipboard.writeText(t).then(()=>toast("已複製這條文獻"),()=>toast("無法複製")); }catch(er){ toast("無法複製"); } }
   else if(b.dataset.ca==="go"){ citeBackPos={top:viewer.scrollTop,left:viewer.scrollLeft,page:doc.type==="pdf"?curPage():0,doc}; closeCite(); goToPara(ids[0]); $("#citeBack").hidden=false; } });
 $("#citeBack").onclick=()=>{ const p=citeBackPos; $("#citeBack").hidden=true; citeBackPos=null; if(!p||p.doc!==doc) return;
   if(doc.type==="pdf"&&PV.mode!=="scroll"&&!doc.dual) gotoPage(p.page,true); viewer.scrollTo({top:p.top,left:p.left}); };
