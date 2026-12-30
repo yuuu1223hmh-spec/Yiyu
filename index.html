@@ -291,6 +291,7 @@ body.side #pgNext{right:calc(var(--sideW) + 28px)}
 body.nightpg .page{background:#151515}
 body.nightpg .page canvas{filter:invert(.9) hue-rotate(180deg)}
 .laymenu{position:fixed;z-index:25;top:calc(64px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 24px));background:var(--chrome);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--hard-lg);padding:12px 14px}
+@media (pointer:coarse){.laymenu{box-sizing:border-box;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto}.laymenu button{min-height:44px!important;min-width:44px!important;padding-left:12px!important;padding-right:12px!important}}
 .laymenu .lab{margin:8px 0 4px}
 .laymenu .lab:first-child{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -477,6 +478,17 @@ body.sport #npRail .irail{flex-direction:row;flex-wrap:wrap}
 body.sport #npRail .it{min-width:42px}
 body.sport #npRail .ivr{width:1px;height:auto;align-self:stretch;margin:4px 4px}
 body.sport #npRail .ipop{left:6px;top:100%;margin:6px 0 0}
+#npMore{display:none}
+body.nmini #npRail{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:3px 6px}
+body.nmini #npRail[hidden]{display:none}
+body.nmini #npRail #npBar:not([hidden]),body.nmini #npRail #txtTools:not([hidden]),body.nmini #npRail .inkbar:not([hidden]),body.nmini #npRail .irail{display:contents}
+body.nmini #npRail button:not(.dot):not(.th){min-width:0;min-height:46px;margin:0;padding:2px 0;font-size:13px;white-space:nowrap}
+body.nmini #npRail .it span{font-size:11px}
+body.nmini #npRail .ivr,body.nmini #npRail:not(.more) [data-cmd="color"],body.nmini #npRail:not(.more) [data-cmd="clear"],body.nmini #npRail:not(.more) [data-cmd="link"],body.nmini #npRail:not(.more) [data-cmd="cap"]{display:none}
+body.nmini #npRail [data-cmd="color"],body.nmini #npRail [data-cmd="clear"],body.nmini #npRail [data-cmd="link"],body.nmini #npRail [data-cmd="cap"]{grid-column:span 2;order:2}
+body.nmini #npRail #tColors:not([hidden]){grid-column:1/-1;order:3}
+body.nmini:not(.nink) #npRail #npMore{display:block;border:1px solid var(--line);border-radius:4px;background:var(--chrome);color:var(--ink);cursor:pointer;font-weight:700;font-size:min(13px,3.6vw);letter-spacing:-.02em}
+body.nmini:not(.nink) #npRail [data-it="pencil"],body.nmini:not(.nink) #npRail [data-it="hl"],body.nmini:not(.nink) #npRail [data-iu],body.nmini:not(.nink) #npRail [data-if]{display:none}
 #annBar .irail{flex-direction:row;flex-wrap:wrap}
 #annBar .irail .ivr{width:1px;height:auto;align-self:stretch;margin:4px 4px}
 #annBar .it span{display:none}
@@ -681,7 +693,7 @@ body{background-image:none}
 .foot,.hist{border-top-style:dotted}
 #wmark{background:rgba(246,210,62,.28);outline:none;box-shadow:inset 0 -2.5px 0 var(--accent);border-radius:0}
 #wmark{background:none!important;outline:none!important;box-shadow:none!important;left:0!important;top:0!important;width:0!important;height:0!important;border-radius:0!important}
-#wmark .wmb{position:fixed;background:rgba(246,210,62,.34);box-shadow:inset 0 -2.5px 0 var(--accent);pointer-events:none}
+#wmark .wmb{position:fixed;background:rgba(246,210,62,.34);box-shadow:inset 0 var(--u,-2.5px) 0 var(--accent);pointer-events:none}
 .dlgc{border-radius:6px;box-shadow:var(--hard-lg)}
 .dlgc h2,.dh b{font-family:var(--f-hand);font-weight:700}
 .pipsay,.sidempty span,.jsay{font-family:var(--f-pip)}
@@ -844,6 +856,7 @@ body.colbar #viewer{padding-bottom:120px}
 .dk-rv .hd{display:flex;justify-content:space-between;gap:12px}.dk-rv h2{margin:0;font-size:20px}.dk-rv .hd p{margin:4px 0 0;font-size:16px}.dk-rv .hd svg{width:60px;height:82px;flex:none}
 .dk-rv .wd{flex:1;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .dk-rv .wd b{font-family:var(--f-en);font-size:38px;line-height:1.15;font-weight:600;overflow-wrap:anywhere}.dk-rv .wd span{font-size:20px;font-weight:700;line-height:1.5}
+@media (max-height:640px) and (min-width:700px){.dk-rv{align-self:flex-start;padding:20px 22px}.dk-rv .wd{min-height:96px}}
 .dk-rv .bt{display:flex;gap:8px}.dk-rv .bt .lbtn{flex:1;padding:0 8px;font-size:17px;color:#1E1A17;border-color:#1E1A17}.dk-rv .bt .lbtn.dark{color:#FFF6EC}
 .dk-drop{display:flex;flex-wrap:wrap;gap:14px;padding:22px;border:2px dashed var(--muted);border-radius:8px}
 .dk-drop p{flex:1 1 200px;align-self:center;margin:0;font-size:18px;line-height:1.7}
@@ -1189,7 +1202,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
       <span class="tcolors" id="tColors" hidden><button class="dot" data-tc="#1E1A17" style="--c:#1E1A17" aria-label="黑"></button><button class="dot" data-tc="#5B5652" style="--c:#5B5652" aria-label="深灰"></button><button class="dot" data-tc="#E8452C" style="--c:#E8452C" aria-label="番茄紅"></button><button class="dot" data-tc="#2F6FD0" style="--c:#2F6FD0" aria-label="藍"></button><button class="dot" data-tc="#2E9A55" style="--c:#2E9A55" aria-label="綠"></button><button class="dot" data-tc="#F08A24" style="--c:#F08A24" aria-label="橘"></button><button class="dot" data-tc="#8A4FD0" style="--c:#8A4FD0" aria-label="紫"></button><button class="dot" data-tc="#D9A400" style="--c:#D9A400" aria-label="芥末黃"></button></span>
     </span>
   </div>
-  <div class="npwrap" id="npWrap"><div id="npRail"></div><div class="npbody" id="npBody"><div class="nsheet" id="nSheet"><div id="nText" contenteditable="true" spellcheck="false" data-ph="在這裡打字做筆記，會自動儲存。切到「手寫」是另一張可以用觸控筆寫的筆記紙。"></div><canvas id="nInk"></canvas></div></div></div>
+  <div class="npwrap" id="npWrap"><div id="npRail"><button type="button" class="it" id="npMore" aria-expanded="false">更多▾</button></div><div class="npbody" id="npBody"><div class="nsheet" id="nSheet"><div id="nText" contenteditable="true" spellcheck="false" data-ph="在這裡打字做筆記，會自動儲存。點「鋼筆」就能手寫。"></div><canvas id="nInk"></canvas></div></div></div>
   <div class="nptr" id="npTr" hidden>在左邊點單字或段落，翻譯會顯示在這裡。</div>
 </aside>
 <div id="annBar" hidden><span id="annSlot"></span><button class="done" id="annDone">完成</button></div>
@@ -3399,7 +3412,7 @@ function wmDraw(){
   if(wmTrack.pdf){ const sr=wmTrack.pdf.sp.getBoundingClientRect(); if(sr.width>0) rs=[{left:sr.left+wmTrack.pdf.fl*sr.width,top:sr.bottom-.9*sr.height,width:(wmTrack.pdf.fr-wmTrack.pdf.fl)*sr.width,height:1.12*sr.height}]; }
   else try{ const rg=document.createRange(); rg.setStart(wmTrack.node,wmTrack.a); rg.setEnd(wmTrack.node,wmTrack.b); rs=[...rg.getClientRects()].filter(r=>r.width>.5&&r.height>.5); }catch(e){}
   const key=rs.map(r=>[r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)).join(",")).join("|");
-  if(key!==wmTrack.key){ wmTrack.key=key; wmark.textContent=""; rs.forEach(r=>{ const d=document.createElement("div"); d.className="wmb"; d.style.cssText="left:"+(r.left-1)+"px;top:"+(r.top-1)+"px;width:"+(r.width+2)+"px;height:"+(r.height+2)+"px"; wmark.appendChild(d); }); }
+  if(key!==wmTrack.key){ wmTrack.key=key; wmark.textContent=""; rs.forEach(r=>{ const d=document.createElement("div"); const sm=r.height<14; d.className="wmb"; d.style.cssText=(sm?"--u:-1px;":"")+"left:"+(r.left-1)+"px;top:"+(r.top+(sm?.4:-1))+"px;width:"+(r.width+2)+"px;height:"+(r.height+2)+"px"; wmark.appendChild(d); }); }
   wmRaf=requestAnimationFrame(wmDraw);
 }
 /* 標記框：直接跟著那段文字的位置走（每一幀重新量），縮放、重新排版、彈窗開啟後都不會跑掉 */
@@ -4849,10 +4862,17 @@ $("#inkBar").addEventListener("click",e=>{
 $("#inkStab").addEventListener("input",e=>{ INK.stab=+e.target.value; $("#inkStabV").textContent=INK.stab; saveInk(); });
 document.addEventListener("pointerdown",e=>{ if(!$("#inkPop").hidden&&!e.target.closest("#inkBar")) $("#inkPop").hidden=true; },true);
 $("#inkCustom").addEventListener("input",e=>{ INK.color=e.target.value; if(INK.tool==="eraser") INK.tool="pen"; saveInk(); syncInkBar(); });
+function npMore(on){ $("#npRail").classList.toggle("more",on); $("#npMore").setAttribute("aria-expanded",on); $("#npMore").textContent=on?"收起▴":"更多▾"; if(!on) $("#tColors").hidden=true; }
+$("#npMore").addEventListener("pointerdown",e=>e.preventDefault());
+$("#npMore").onclick=()=>npMore(!$("#npRail").classList.contains("more"));
 function placeInkBar(){
   const ib=$("#inkBar");
   if(annOn) $("#annSlot").appendChild(ib); else $("#npRail").appendChild(ib);
-  $("#npRail").hidden=annOn||npTab!=="note"; ib.hidden=!(annOn||(npOpen&&npTab==="note")); $("#inkPop").hidden=true;
+  // 手機直放：格式和畫筆併成一排，其他收進「更多」
+  const mini=npOpen&&document.body.classList.contains("sport")&&innerWidth<600, bar=$("#npBar"), rail=$("#npRail");
+  if(mini){ if(bar.parentNode!==rail) rail.prepend(bar); } else if(bar.parentNode===rail) $("#npWrap").before(bar);
+  document.body.classList.toggle("nmini",mini); if(!mini||noteMode!=="text") npMore(false);
+  rail.hidden=(annOn&&!(mini&&noteMode==="text"))||npTab!=="note"; ib.hidden=!(annOn||(npOpen&&npTab==="note")); $("#inkPop").hidden=true;
 }
 document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&(annOn||(npOpen&&noteMode==="ink"))&&!(e.target.closest&&e.target.closest("input,textarea,[contenteditable=true]"))){ e.preventDefault(); e.shiftKey?inkRedo():inkUndo(); } });
 
