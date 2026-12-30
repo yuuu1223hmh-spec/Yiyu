@@ -604,6 +604,8 @@ body.desk.side:not(.split) #pop.side{right:12px;width:calc(var(--sideW) - 6px);b
 .actrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .act{border:1px solid var(--line);background:var(--chrome);color:var(--ink);border-radius:4px;padding:4px 10px;font-size:13.5px;font-weight:700;box-shadow:none}
 .act.on{background:var(--mustard);color:#1E1A17;border-color:#1E1A17}
+.clrow{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line);cursor:pointer}.clrow input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.clrow b,.clrow small{display:block}.clrow small{font-size:14.5px;color:var(--muted)}.clrow:has(input:disabled){cursor:default;opacity:.6}
+.dlgc .clnote{border-top:1px solid var(--line);padding-top:10px}#clGo:disabled{opacity:.45;cursor:default}
 .notebox{margin-top:10px}.ndlab{margin-bottom:4px;color:var(--muted);font-size:14px}
 .notebox textarea{width:100%;min-height:86px;font:15px/1.6 var(--f-ui);border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--desk);color:var(--ink);resize:vertical}
 /* dual view */
@@ -1349,6 +1351,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
         <button class="tool row narrowonly" data-tool="ann"><b>標註</b><s></s><small>直接在 PDF 上手寫</small></button>
         <button class="tool row narrowonly" data-tool="lay"><b>版面</b><s></s><small>單頁、雙頁、縮放</small></button>
         <button class="tool row narrowonly" data-tool="hide"><b>隱藏工具列</b><s></s><small>只留一個小按鈕</small></button>
+        <button class="tool row" data-tool="clear"><b>清除筆記和畫的痕跡</b><s></s><small>只清這份文件，清完可以復原</small></button>
       </div>
       <a class="fblink" href="#feedback">哪裡不好用？跟 Pip 說</a>
     </div>
@@ -1602,6 +1605,17 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
     <p><b>會保留：</b>生字本、金鑰和筆記本。</p>
     <p id="wipeWarn" class="wwarn" hidden></p>
     <div class="row"><button data-close>取消</button><button id="wipeExp">先匯出備份</button><button class="primary" id="wipeGo">清除</button></div>
+  </div>
+</div>
+<div class="dlg" id="dlgClear" hidden>
+  <div class="dlgc" role="dialog" aria-modal="true" aria-label="清除這份文件的內容">
+    <h2>清除這份文件的內容</h2>
+    <p>只會清掉「<b id="clName"></b>」裡勾選的部分。</p>
+    <label class="clrow"><input type="checkbox" id="clN"><span><b>筆記</b><small id="clNs"></small></span></label>
+    <label class="clrow"><input type="checkbox" id="clI"><span><b>畫的痕跡</b><small id="clIs"></small></span></label>
+    <label class="clrow"><input type="checkbox" id="clH"><span><b>重點</b><small id="clHs"></small></span></label>
+    <p class="clnote">原檔、譯文、生字本和其他文件都不會動。有登入的話，其他裝置同步後也會清掉。清完 8 秒內可以復原。</p>
+    <div class="row"><button data-close>取消</button><button class="primary" id="clGo"></button></div>
   </div>
 </div>
 <div class="dlg" id="dlgCloudDel" hidden>
@@ -3972,6 +3986,7 @@ $("#paneTools").addEventListener("click",e=>{
   else if(t==="lang"){ if(!doc) return; doc.meta.lang=doc.zh?"en":"zh"; doc.paras.forEach(p=>{ p.zh=""; p.failed=false; }); save(); saveMeta(); closePop(); applyLang(); doc.sub=doc.sub.replace(/ · 中文文件$/,"")+(doc.zh?" · 中文文件":""); setTitle(doc.name,doc.sub); if(doc.dual) renderArticle(); toast(doc.zh?"已切換成中文文件：點段落會整理重點":"已切換成英文文件：點段落會翻譯"); }
   else if(t==="ann"){ $("#drawer").hidden=true; if(!doc||doc.type!=="pdf"||doc.dual) toast("標註目前只支援 PDF 原版畫面。"); else setAnn(!annOn); }
   else if(t==="hide"){ $("#drawer").hidden=true; setBars(true); }
+  else if(t==="clear") openClear();
   else openDrawer(t);
 });
 
@@ -4179,7 +4194,7 @@ $("#bkFile").addEventListener("change",async e=>{
     let j=JSON.parse(await f.text()); if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔"); j=cleanImport(j);
     await applyMerged(mergeSync(await collectLocal(),j));
     await flushNote();
-    for(const n of j.notesData){ await flushNote(); await DB.nmod(n.key,o=>{ let x=n; if(o){ x=mergeNote(o,n,"備份裡的筆記（","匯入前的筆記（"); if(sameNote(x,o)) return null; x.key=o.key; x.name=o.name||n.name; } showNote(n.key,x); return x; }); }   // 兩邊都有就合併，不管哪份比較新，也不整本蓋掉
+    for(const n of j.notesData){ await flushNote(); await DB.nmod(n.key,o=>{ let x=n; if(o){ const o2=Object.assign({},o); setClr(o2,noteFps(n,true,true).filter(k=>(o.clr||{})[k]>0),-1);   /* 清掉後又匯入備份，就是要拿回來 */ x=mergeNote(o2,n,"備份裡的筆記（","匯入前的筆記（"); if(sameNote(x,o)) return null; x.key=o.key; x.name=o.name||n.name; } showNote(n.key,x); return x; }); }   // 兩邊都有就合併，不管哪份比較新，也不整本蓋掉
     if(j.settings){ const st=j.settings; if(st.theme){ S.theme=st.theme; store.set("yidu:theme",st.theme); $("#theme").value=st.theme; } if(st.zhs){ S.zhs=+st.zhs; store.set("yidu:zhs",String(S.zhs)); $("#zhs").value=S.zhs; } if(st.pv){ Object.assign(PV,st.pv); savePV(); } if("focus" in st){ S.focus=st.focus; store.set("yidu:focus",S.focus?"1":"0"); $("#focusOn").checked=S.focus; } if("terms" in st){ S.termsEn=st.terms; store.set("yidu:terms",S.termsEn?"1":"0"); $("#termsOn").checked=S.termsEn; } applyLook(); }
     const lost=Object.keys(j.words).filter(k=>!dict[k]).length;
     syncSoon(); toast("已合併備份：生字本 "+(Object.keys(j.words).length-lost)+" 個字，"+Object.keys(j.docs).length+" 份文件的紀錄。"+(lost?"另外 "+lost+" 個字你在備份後刪掉了，沒有加回來。":""));
@@ -4509,7 +4524,9 @@ async function acctCheck(quiet){
   if(a==="other"||stale()) return acctSame()&&gValid();   // 別的分頁已經處理好了
   adoptTok(); if(G.token!==tok) return false;
   if(a==="merge"){ // 舊帳號的雲端編號在新帳號沒有用，留著會以為已經備份
-    try{ for(const r of await DB.all()) if(r.cloudId){ r.cloudId=""; await DB.put(r); } }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
+    try{ for(const r of await DB.all()) if(r.cloudId){ r.cloudId=""; await DB.put(r); }
+      const back=n=>{ delete n.clr; setClr(n,noteFps(n,true,true),-1); return n; }; for(const n of await DB.nall()) await DB.nmod(n.key,c=>c&&back(c)); if(doc&&doc.note) back(doc.note);   /* 筆記本的清除紀錄不跨帳號：兩邊的內容都留 */
+    }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
     store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); return take(); }
   if(a==="wipe"){ await eraseAll({p,h}); return false; }
   signOut(); toast("已取消登入，資料沒有同步。"); return false;
@@ -4570,7 +4587,7 @@ const saveInk=()=>store.set("yidu:ink",JSON.stringify(INK));
 const PEN_W=[1.6,3,5], PENCIL_W=[2.4,3.8,6], HL_W=[10,16,26];
 const inkW=t=>t==="hl"?HL_W:t==="pencil"?PENCIL_W:PEN_W;
 let npOpen=false, npTab="note", noteMode=store.get("yidu:nmode")==="ink"?"ink":"text", annOn=false, penSeen=false;
-function normNote(n){ n=n||{}; n.html=n.html||""; n.ink=Array.isArray(n.ink)?n.ink:[]; n.ann=n.ann&&typeof n.ann==="object"?n.ann:{}; n.t=n.t||0; n.h=n.h||0; return n; }
+function normNote(n){ n=n||{}; n=cutNote(n,n.clr); n.html=n.html||""; n.ink=Array.isArray(n.ink)?n.ink:[]; n.ann=n.ann&&typeof n.ann==="object"?n.ann:{}; n.t=n.t||0; n.h=n.h||0; return n; }
 async function loadNote(d){
   let n=null; try{ n=await DB.nget(d.key); }catch(e){}
   if(doc!==d||(d.note&&noteBusy(d.key))) return;
@@ -4581,7 +4598,8 @@ function paintPages(){ if(doc&&doc.pages) doc.pages.forEach(pg=>pg.inkS&&paintSu
 let nsT=null, nsD=null;
 const noteBusy=k=>!!(nsT&&nsD&&nsD.key===k)||!!(askBusy&&doc&&doc.key===k);
 /* 內容一樣就不算改過（時間不算） */
-const sameNote=(a,b)=>["html","ink","ann","mm","sum","chat","h"].every(k=>JSON.stringify(a[k]||null)===JSON.stringify(b[k]||null));
+const clrS=n=>JSON.stringify(Object.entries(n.clr||{}).sort((x,y)=>x[0]<y[0]?-1:1));
+const sameNote=(a,b)=>["html","ink","ann","mm","sum","chat","h"].every(k=>JSON.stringify(a[k]||null)===JSON.stringify(b[k]||null))&&clrS(a)===clrS(b);
 /* 別的分頁或同步換了資料庫裡的筆記：這個分頁沒有在打字就換成最新的；正在打字的話，存檔時會合併 */
 async function pullNote(k){
   if(!doc||doc.key!==k||!doc.note) return; const d=doc; d.noteStale=true; if(noteBusy(k)) return;   // 還沒換成新的一版之前，都不能直接蓋過去
@@ -4592,8 +4610,8 @@ async function pullNote(k){
    quick＝正要關掉，來不及先讀再寫：確定沒有別的分頁改過才直接寫 */
 async function writeNote(d,quick){
   nsT=null; nsF=0; if(!d.note) return; const was=d.nBase;
-  try{ if(quick&&NCH&&!d.noteStale){ const n=d.note; n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; d.nBase=n.t; await DB.nput(n); }
-    else await DB.nmod(d.key,cur=>{ d.noteStale=false; const n=d.note, ct=cur&&cur.t||0; n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
+  try{ if(quick&&NCH&&!d.noteStale){ const n=d.note; keepBack(n); n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; d.nBase=n.t; await DB.nput(n); }
+    else await DB.nmod(d.key,cur=>{ d.noteStale=false; const n=d.note, ct=cur&&cur.t||0; keepBack(n); n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
       if(ct&&ct!==d.nBase&&!sameNote(cur,n)){ const x=mergeNote(n,cur); if(!sameNote(x,n)){ x.key=d.key; x.name=d.name; if(doc===d) showNote(d.key,x); else{ d.note=normNote(x); d.nBase=x.t; } return x; } }
       d.nBase=n.t; return n; }); if(doc===d&&!nsT) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; d.noteStale=true; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
   syncSoon();
@@ -4640,6 +4658,7 @@ function cleanImport(j){
   const ink=a=>arr(a).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length&&k.pts.every(pt)&&fin(k.w)&&k.w>0&&k.w<200&&/^#[0-9a-f]{3,8}$/i.test(k.c)&&/^\w{1,12}$/.test(k.t)).map(k=>map(k,(v,n)=>n==="pts"||Array.isArray(v)&&pt(v)||/^(string|number|boolean)$/.test(typeof v)?v:undefined));
   const tree=(n,d)=>{ n=obj(n); const o={t:str(n.t,200),c:d<60?arr(n.c).slice(0,12).map(c=>tree(c,d+1)):[]}; if(n.q) o.q=str(n.q); if(n.p!=null&&num(n.p)) o.p=num(n.p); if(n.ph!=null&&num(n.ph)) o.ph=num(n.ph); if(Number.isInteger(n.pid)&&n.pid>=0) o.pid=n.pid; if(fin(n._a)) o._a=n._a; return o; };
   const note=n=>{ if(!n||typeof n!=="object"||!key(str(n.key))) return null; const o={key:str(n.key),name:str(n.name,500),t:tm(n.t),h:Math.min(num(n.h),1e5),html:cleanHTML(str(n.html,1e9)),ink:ink(n.ink),ann:map(n.ann,v=>Array.isArray(v)?ink(v):undefined)};
+    const cl=Object.entries(obj(n.clr)).filter(([k,v])=>/^[tia][0-9a-z]{1,24}$/.test(k)&&fin(v)); if(cl.length) o.clr=Object.fromEntries(cl.map(([k,v])=>[k,v<0?-tm(-v):tm(v)]));
     if(n.sum) o.sum=str(n.sum,60000); if(Array.isArray(n.chat)) o.chat=n.chat.slice(-40).map(m=>({r:obj(m).r==="a"?"a":"u",t:str(obj(m).t,60000)}));
     if(n.mm) o.mm=map(n.mm,v=>v&&v.tree?Object.assign(map(v,x=>typeof x==="number"||typeof x==="boolean"?x:typeof x==="string"?str(x):undefined),{tree:tree(v.tree,0)}):undefined); return o; };
   const out={v:1,t:tm(j.t),words:map(j.words,word),wdel:{},srs:map(j.srs,v=>map(v,x=>typeof x==="number"&&isFinite(x)?x:undefined)),
@@ -4991,18 +5010,73 @@ function noteBlocks(h){ // 切成一段一段；template 裡的內容不會執�
   push(run); return out;
 }
 const blockId=h=>h.replace(/<(?!img)[^>]*>/gi,"").replace(/&nbsp;|\s/g,"");
+const uni=(x,y)=>{ x=x||[]; y=y||[]; const have=new Set(x.map(i=>JSON.stringify(i))); return x.concat(y.filter(i=>!have.has(JSON.stringify(i)))); };
+function mergeInk(w,l){ const ann={}; for(const p of new Set([...Object.keys(w.ann||{}),...Object.keys(l.ann||{})])) ann[p]=uni((w.ann||{})[p],(l.ann||{})[p]); return {ink:uni(w.ink,l.ink),ann}; }
 function mergeNote(a,b,altB,altA){   // altB／altA：b 或 a 被接在後面時的標題
-  const w=(a.t||0)>=(b.t||0)?a:b, l=w===a?b:a, out=Object.assign({},l,w);
-  const uni=(x,y)=>{ x=x||[]; y=y||[]; const have=new Set(x.map(i=>JSON.stringify(i))); return x.concat(y.filter(i=>!have.has(JSON.stringify(i)))); };
+  const C=mergeClr(a.clr,b.clr); a=cutNote(a,C); b=cutNote(b,C);
+  const w=(a.t||0)>=(b.t||0)?a:b, l=w===a?b:a, out=Object.assign({},l,w); if(Object.keys(C).length) out.clr=C;
   const have=new Set(noteBlocks(w.html).map(blockId)), extra=noteBlocks(l.html).filter(x=>{ const i=blockId(x); return i&&!have.has(i)&&!NOTE_ALTS.test(i); });
-  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+((l===b?altB:altA)||NOTE_ALT)+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>").join(""):"");
-  out.ink=uni(w.ink,l.ink); out.h=Math.max(w.h||0,l.h||0); out.ann={};
-  for(const p of new Set([...Object.keys(w.ann||{}),...Object.keys(l.ann||{})])) out.ann[p]=uni((w.ann||{})[p],(l.ann||{})[p]);
+  out.html=(w.html||"")+(extra.length?"<div><br></div><div><b>"+((l===b?altB:altA)||NOTE_ALT)+new Date(l.t||0).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+"）</b></div>"+extra.map(wrapB).join(""):"");
+  if(extra.length&&anyClr(C)&&!noteBlocks(w.html).some(blockId)) out.html=extra.map(wrapB).join("");   // 這邊清空了，另一邊新寫的直接放，不用標題
+  Object.assign(out,mergeInk(w,l)); out.h=Math.max(w.h||0,l.h||0);
   if(w.mm||l.mm) out.mm=Object.assign({},l.mm,w.mm);
   if(w.chat||l.chat) out.chat=uni(l.chat,w.chat).slice(-40);
   if(w.from||l.from){ out.from=Object.assign({},l.from,w.from); for(const k in l.from||{}) out.from[k]=Math.max(out.from[k],l.from[k]); }
   out.t=Math.max(Date.now(),(a.t||0)+1,(b.t||0)+1); return out;
 }
+/* 清除紀錄 note.clr＝{代碼:時間}：正數＝那時清掉了，負數＝那時又放回來。合併時只拿掉紀錄上清掉的，其他一律留著。
+   代碼由內容算出來：t＝筆記本的一段文字、i＝筆記本手寫的一筆、a＝PDF 上畫的一筆 */
+const fpr=(k,s)=>{ let a=0xdeadbeef, b=0x41c6ce57; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909); return k+(4294967296*(2097151&b)+(a>>>0)).toString(36)+s.length.toString(36); };
+const fpT=x=>{ const i=blockId(x); return i?fpr("t",i):""; }, fpI=x=>fpr("i",JSON.stringify(x)), fpA=(p,x)=>fpr("a",p+":"+JSON.stringify(x));
+const noteFps=(n,txt,ink)=>[...(txt?noteBlocks(n.html).map(fpT).filter(Boolean):[]),...(ink?(n.ink||[]).map(fpI).concat(...Object.entries(n.ann||{}).map(([p,a])=>(a||[]).map(x=>fpA(p,x)))):[])];
+const anyClr=C=>!!C&&Object.values(C).some(t=>t>0);
+function mergeClr(a,b){ const C=Object.assign({},a); for(const [k,t] of Object.entries(b||{})){ const o=C[k]; if(o===undefined||Math.abs(t)>Math.abs(o)||(Math.abs(t)===Math.abs(o)&&t<0)) C[k]=t; } return C; }   // 分不出先後就當作沒清
+function setClr(n,ks,sign){ if(!ks.length) return; const C=n.clr=Object.assign({},n.clr), t=Date.now(); for(const k of ks) C[k]=sign*Math.max(t,Math.abs(C[k]||0)+1); }
+/* 清掉後又寫了一樣的內容：是使用者自己要的，把清除紀錄改成「放回來」 */
+function keepBack(n){ if(anyClr(n.clr)) setClr(n,noteFps(n,true,true).filter(k=>n.clr[k]>0),-1); }
+const wrapB=x=>/^<(div|p|figure|ul|ol|blockquote|h\d|table|hr)/i.test(x)?x:"<div>"+x+"</div>";
+function cutNote(n,C){
+  if(!anyClr(C)) return n; const o=Object.assign({},n), on=k=>C[k]>0, all=noteBlocks(n.html), left=all.filter(x=>{ const k=fpT(x); return !k||!on(k); });
+  if(left.length<all.length){ const full=left.filter((x,i)=>{ if(!NOTE_ALTS.test(blockId(x))) return true; const nx=left.slice(i+1).find(y=>blockId(y)); return !!nx&&!NOTE_ALTS.test(blockId(nx)); }); o.html=full.some(x=>blockId(x))?full.map(wrapB).join(""):""; }   // 只剩標題就連標題一起拿掉
+  if(Array.isArray(n.ink)) o.ink=n.ink.filter(x=>!on(fpI(x))); if(n.ann) o.ann={}; for(const [p,a] of Object.entries(n.ann||{})) o.ann[p]=(a||[]).filter(x=>!on(fpA(p,x)));
+  return o;
+}
+/* 改某一份文件的筆記本；那份現在沒打開也可以 */
+async function editNoteOf(key,fn){
+  const d=doc; if(d&&d.key===key){ await flushNote(); if(!d.note) await loadNote(d); }
+  if(d&&d.key===key&&doc===d&&d.note){ fn(d.note); undoS=[]; redoS=[]; $("#nText").blur(); showNote(key,d.note); saveNote(); await flushNote(); return; }
+  await DB.nmod(key,cur=>{ const n=normNote(cur||{key}); fn(n); n.t=Math.max(Date.now(),(n.t||0)+1); return n; }); syncSoon();
+}
+/* ---- 工具：清除這份文件的筆記和畫的痕跡 ---- */
+let CL=null;
+async function openClear(){
+  const d=doc; if(!d) return; closePop(); await flushNote(); if(!d.note) await loadNote(d); if(doc!==d||!d.note) return; pullMeta(); $("#drawer").hidden=true; CL=d;
+  const m=d.meta, n=d.note, sum=a=>a.filter(Boolean).join("，"), cnt=o=>Object.keys(o).length;
+  const pn=cnt(m.notes), dn=cnt(getJSON("yidu:nd:"+d.key,{})), ann=Object.values(n.ann).reduce((x,a)=>x+(a||[]).length,0);
+  const rows={N:sum([noteFps(n,true).length&&"筆記本文字",pn&&pn+" 則段落筆記",dn&&dn+" 則草稿"]),I:sum([ann&&"PDF 上畫的 "+ann+" 筆",n.ink.length&&"筆記本手寫 "+n.ink.length+" 筆"]),H:cnt(m.hl)?cnt(m.hl)+" 個":""};
+  $("#clName").textContent=d.name; for(const k in rows){ const c=$("#cl"+k); c.disabled=!rows[k]; c.checked=!!rows[k]&&k!=="H"; $("#cl"+k+"s").textContent=rows[k]||"沒有"; }
+  clCount(); $("#dlgClear").hidden=false;
+}
+function clCount(){ const n=["N","I","H"].filter(k=>$("#cl"+k).checked).length; $("#clGo").disabled=!n; $("#clGo").textContent=n?"清除勾選的 "+n+" 項":"沒有勾選"; }
+$("#dlgClear").addEventListener("change",clCount);
+$("#clGo").onclick=async()=>{
+  const d=CL, N=$("#clN").checked, I=$("#clI").checked, H=$("#clH").checked; $("#dlgClear").hidden=true; CL=null; if(!d||doc!==d||stale()) return;
+  const key=d.key, cp=x=>JSON.parse(JSON.stringify(x)), was={notes:{},hl:{},nd:{},html:"",ink:[],ann:{},h:0,ks:[]};
+  pullMeta(); if(N){ was.notes=d.meta.notes; d.meta.notes={}; was.nd=getJSON("yidu:nd:"+key,{}); store.del("yidu:nd:"+key); } if(H){ was.hl=d.meta.hl; d.meta.hl={}; }
+  saveMeta(); applyMarks();
+  offerUndo("clear","已清除"+[N&&"筆記",I&&"畫的痕跡",H&&"重點"].filter(Boolean).join("、"),async()=>{
+    editMeta(key,m=>{ for(const [i,t] of Object.entries(was.notes)) m.notes[i]=bothNotes(m.notes[i],t); for(const [i,c] of Object.entries(was.hl)) if(!m.hl[i]) m.hl[i]=c; });
+    for(const [i,t] of Object.entries(was.nd)){ const o=getDraft(key,i); putDraft(key,i,o?{t:bothNotes(o.t,t.t),b:o.b}:t); }
+    if(doc&&doc.key===key) applyMarks();
+    await job.catch(()=>{}); if(N||I) await editNoteOf(key,n=>{ // 清掉後新寫的也留著
+      const have=new Set(noteBlocks(was.html).map(blockId)), more=noteBlocks(n.html).filter(x=>blockId(x)&&!have.has(blockId(x)));
+      if(N) n.html=was.html+more.map(wrapB).join("");
+      if(I){ const x=mergeInk(was,n); n.ink=x.ink; n.ann=x.ann; n.h=Math.max(n.h||0,was.h); }
+      setClr(n,was.ks,-1); }); toast("已復原"); });
+  const job=N||I?editNoteOf(key,n=>{ was.ks=noteFps(n,N,I); setClr(n,was.ks,1);
+    if(N){ was.html=n.html; n.html=""; } if(I){ was.ink=cp(n.ink); was.ann=cp(n.ann); was.h=n.h; n.ink=[]; n.ann={}; n.h=0; } }):Promise.resolve();
+  try{ await job; }catch(e){ toast("筆記本沒有清掉，請再試一次。"); }
+};
 /* 換掉筆記內容；游標停在筆記框時也要更新畫面，不然下一次打字會用舊畫面蓋掉新內容 */
 function showNote(k,n){
   if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); doc.nBase=n.t||0; relinkUndo(); if(Array.isArray(n.chat)&&!askBusy) doc.chat=doc.note.chat.slice();
@@ -5033,9 +5107,9 @@ async function syncNotes(M){
     if(jt===nt) M.notes[k]=have[k]={t:jt,id};
     else if(!jt||(nt!==bt&&jt===bt)) await up(k,n,id);
     else { // 下載要花時間，途中可能又打了字：存之前重新讀這台最新的一版，有改過就合併
-      let skip=false, mix=false; const x=await DB.nmod(k,cur=>{ if(noteBusy(k)){ skip=true; return null; } const ct=cur&&cur.t||0; let y=j; if(ct&&(ct!==bt||(base[k]||{}).id!==id)){   /* 雲端換過檔案時，也不能假設它包含這台的內容 */ y=mergeNote(cur,j); y.key=k; mix=true; } showNote(k,y); return y; });
+      let skip=false, mix=false, fix=false; const x=await DB.nmod(k,cur=>{ if(noteBusy(k)){ skip=true; return null; } const ct=cur&&cur.t||0; let y=j; if(ct&&(ct!==bt||(base[k]||{}).id!==id)){   /* 雲端換過檔案時，也不能假設它包含這台的內容 */ y=mergeNote(cur,j); y.key=k; mix=true; } else{ const C=mergeClr(j.clr,cur&&cur.clr); y=cutNote(j,C); if(Object.keys(C).length) y=Object.assign({},y,{clr:C}); if(sameNote(y,j)) y=j; else{ y.t=Math.max(Date.now(),jt+1); fix=true; } }   /* 舊版的裝置會把清掉的內容帶回來，或弄丟清除紀錄：照這台的紀錄再清一次 */ showNote(k,y); return y; });
       if(skip){ wait++; continue; }
-      if(mix){ both++; await up(k,x,id); } else M.notes[k]=have[k]={t:jt,id}; }
+      if(mix||fix){ if(mix) both++; await up(k,x,id); } else M.notes[k]=have[k]={t:jt,id}; }
   }
   store.set("yidu:nidx",JSON.stringify(have));
   if(both) toast("有 "+both+" 本筆記在兩台裝置都改過，兩份內容都留下來了");
