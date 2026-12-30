@@ -270,10 +270,23 @@ def salon():   # 127 bpm: skipping melody, low note on the beat, light chord off
         if L>=3:
             for q in(.5,1.5,2.5,3.5):P('perc',t+q*B,hat(.03),.7,.3)
     each(pr,f_)
-SONGS={'salon':(salon,{'lead':-20,'chord':-25,'arp':-29,'bass':-28,'pad':-29,'perc':-44}),'lofi':(lofi,{'arp':-24,'drum':-34}),'noir':(noir,{'perc':-37,'bass':-24,'chord':-24}),'folk':(folk,{'chord':-19}),'garden':(garden,{'chord':-18,'pad':-28,'bass':-31}),'uke':(uke,{'chord':-20,'drum':-31}),'chip':(chip,{'arp':-26,'lead':-22}),'bossa':(bossa,{'chord':-20,'drum':-34,'perc':-38}),'pop4':(pop4,{'arp':-24}),'east':(east,{'chord':-20,'arp':-27,'drum':-29}),'waltz':(waltz,{'kick':-36,'bass':-28,'perc':-35})}
+# ---------------------------------------------------------------- 10 drift: soft electric piano, flute and light brushes (nothing plucked)
+def drift():
+    pr=['G','A','F#m','Bm'];M=[[(1,78,.5),(1.5,81,.5),(2,83,1.5)],[(0,81,.5),(.5,78,.5),(1,76,1),(2.5,73,.5),(3,76)],[(0,78),(1,81,.5),(1.5,85,.5),(2,83,1.5),(3.5,81,.5)],[(0,78,.5),(.5,81,.5),(1,86,1.5),(2.5,85,.5),(3,81)]]
+    def f_(b,t,ch,L,pv):
+        for q,g in(((0,1),(1.5,.6),(2.5,.8)) if L<4 else ((0,1),(.75,.5),(1.5,.7),(2.5,.8),(3.25,.5))):
+            for j,m in enumerate(C[ch][1]):P('chord',t+q*B+j*.012,ep(m,1.5,.7),g,(j-1.5)*.25)
+        P('bass',t,sbass(C[ch][0],1.2),1);P('bass',t+2.5*B,sbass(C[ch][0]+12,.6),.6);P('pad',t,strings(C[ch][1][:3],BAR+.6),.8)
+        for q in((0,2) if L<4 else (0,1.5,2)):k_(t+q*B,.8)
+        for q in(1,3):P('drum',t+q*B,SNS,.8,.1)
+        for i in range(8):P('perc',t+i*B/2,hat(.035),[.5,1][i%2],.3)
+        if L>=3:line('lead',t,M[b%4],flute)
+        else:line('lead',t,M[b%4],lambda m,d:bell(m,1.5),g=.7)
+    each(pr,f_)
+SONGS={'drift':(drift,{'chord':-20,'drum':-35}),'salon':(salon,{'lead':-20,'chord':-25,'arp':-29,'bass':-28,'pad':-29,'perc':-44}),'lofi':(lofi,{'arp':-24,'drum':-34}),'noir':(noir,{'perc':-37,'bass':-24,'chord':-24}),'folk':(folk,{'chord':-19}),'garden':(garden,{'chord':-18,'pad':-28,'bass':-31}),'uke':(uke,{'chord':-20,'drum':-31}),'chip':(chip,{'arp':-26,'lead':-22}),'bossa':(bossa,{'chord':-20,'drum':-34,'perc':-38}),'pop4':(pop4,{'arp':-24}),'east':(east,{'chord':-20,'arp':-27,'drum':-29}),'waltz':(waltz,{'kick':-36,'bass':-28,'perc':-35})}
 LEVEL={'lead':-21,'chord':-21,'arp':-25,'bass':-26,'kick':-30,'drum':-32,'perc':-36,'pad':-31};LEVEL_R={'lead':.8,'chord':.4,'arp':.7,'pad':.5,'drum':.18,'perc':.1}
 fn,ov=SONGS[SC['song']];fn()
-END={'salon':lambda m:piano(m,4.5,.7)*.22,'lofi':lambda m:ep(m,4.5,1),'noir':lambda m:vib(m,4.5),'folk':lambda m:ks(m,4.5,4200,.4),'garden':lambda m:ks(m,4.8,5200,.5),'uke':lambda m:ks(m+12 if m<60 else m,2.5,6500,.15),'chip':lambda m:bell(m,2.6),'bossa':lambda m:ks(m,4,2100,.3),'pop4':lambda m:ep(m,4.5,1.2),'east':lambda m:ks(m,4.8,7500,.4),'waltz':lambda m:bell(m+12,4)}[SC['song']]
+END={'drift':lambda m:ep(m,4.5,1.0),'salon':lambda m:piano(m,4.5,.7)*.22,'lofi':lambda m:ep(m,4.5,1),'noir':lambda m:vib(m,4.5),'folk':lambda m:ks(m,4.5,4200,.4),'garden':lambda m:ks(m,4.8,5200,.5),'uke':lambda m:ks(m+12 if m<60 else m,2.5,6500,.15),'chip':lambda m:bell(m,2.6),'bossa':lambda m:ks(m,4,2100,.3),'pop4':lambda m:ep(m,4.5,1.2),'east':lambda m:ks(m,4.8,7500,.4),'waltz':lambda m:bell(m+12,4)}[SC['song']]
 tf=SC['final']
 for s in STEM.values(): # everything lands together: earlier notes let go at the last chord
     i=int(tf*SR);w=int(.25*SR);s[i:i+w]*=np.linspace(1,0,w)[:,None];s[i+w:]=0

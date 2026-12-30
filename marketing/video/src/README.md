@@ -10,3 +10,4 @@
 - 重新輸出：`node render2.js v2 sfx v2.json`、`python3 score.py v2.json v2.wav`、`node render2.js v2 frames 0 828 30 輸出資料夾`，再用 ffmpeg 合併
 - `songs.py` 為各片專屬配樂（lofi、noir、folk、garden、uke、chip、bossa、pop4、east、waltz），由片檔 `SCORE.song` 指定；合成後各片音量統一到約 −16 LUFS
 - 預覽：瀏覽器開 `stage2.html?f=v2#play`
+- `v10.js`（12 秒短片）用 v53 的實際截圖 `img/hk_*.png`，配樂是 `songs.py` 的 `drift`（沒有撥弦）
