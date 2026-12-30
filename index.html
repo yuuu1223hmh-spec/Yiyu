@@ -2685,7 +2685,7 @@ function fixGlyph(t,t1){
 const CJKE=/[\u3400-\u9fff，。、；：！？「」『』（）《》〈〉…—]/, CJKS=/[\u3400-\u9fff，。、；：！？「」『』（）《》〈〉…—]/;
 let refMode=false; /* 讀到「參考文獻」之後：每一條文獻是凸排，往左凸出的那行才是新的一條 */
 const REF_HEAD=/^(參考文獻|參考書目|引用文獻|References|Bibliography|Works Cited|Literature Cited)$/i;
-const REF_HEAD2=/^[■●▪•]?(authormanuscript)?((\d+|[ivx]+)[.、]?)?(參考文獻|参考文献|參考書目|引用文獻|references?(andnotes|cited|list)?|notesandreferences|bibliography|workscited|literature(cited)?|références|bibliographie|bibliografía|referencias|literaturverzeichnis)[:：.]?$/i;
+const REF_HEAD2={re:/^[■●▪•]?(authormanuscript)?((\d+|[ivx]+)[.、]?)?(參考文獻|参考文献|參考書目|引用文獻|references?(andnotes|cited|list)?|notesandreferences|bibliography|workscited|literature(cited)?|références|bibliographie|bibliografía|referencias|literaturverzeichnis)[:：.]?$/i,test(t){ return this.re.test(t)&&!/^[a-z]+\.$/.test(t); }};   /* 小寫加句點（「…in the literature.」）是句子的結尾，不是標題 */
 /* 切段規則有兩套：segNeo＝新的。已經有重點、筆記或翻譯的舊文件一律用原本那套，段落編號才不會跑掉。
    新規則的文件，段數加上 SEG2 當作代號，兩套不會混在一起 */
 let segNeo=false; const SEG2=1000000;
@@ -2848,8 +2848,12 @@ function splitCols(body,W){
 function runHeads(pages){
   const seen={}, norm=t=>t.replace(/\d+/g,"#").replace(/\s+/g,"");
   for(const pg of pages){ const ls=[]; for(const it of pg.items){ if(it.y<pg.h*0.88&&it.y>pg.h*0.1) continue; const L=ls.find(l=>Math.abs(l.y-it.y)<2); if(L) L.items.push(it); else ls.push({y:it.y,items:[it]}); }
-    for(const L of ls){ L.items.sort((a,b)=>a.x-b.x); const t=norm(L.items.map(i=>i.s).join("")); if(t.length<2) continue; const k=t+"|"+Math.round(L.y/3); (seen[k]=seen[k]||[]).push(L); } }
-  const out=new Set(), k0=Math.max(3,pages.length*0.2); for(const k in seen) if(seen[k].length>=k0||pages.length<=12&&seen[k].length===2&&k.length>12) seen[k].forEach(L=>L.items.forEach(i=>out.add(i))); return out;
+    for(const L of ls){ L.pg=pg; L.items.sort((a,b)=>a.x-b.x); const t=norm(L.items.map(i=>i.s).join("")); if(t.length<2) continue; const k=t+"|"+Math.round(L.y/3); (seen[k]=seen[k]||[]).push(L); } }
+  const out=new Set(), k0=Math.max(3,pages.length*0.2), hit=Object.values(seen).filter((v,j,a,k=Object.keys(seen)[j])=>v.length>=k0||pages.length<=12&&v.length===2&&k.length>12); hit.forEach(v=>v.forEach(L=>L.items.forEach(i=>out.add(i))));
+  /* 緊貼著下一行、字也一樣大的是內文，不是頁首（每頁開頭剛好寫得很像時） */
+  const glued=L=>{ const it=L.items.reduce((a,b)=>b.s.length>a.s.length?b:a), up=it.y<L.pg.h/2; return L.pg.items.some(o=>{ const d=up?o.y-it.y:it.y-o.y; return !out.has(o)&&d>it.z*0.6&&d<it.z*1.6&&Math.abs(o.z-it.z)<it.z*0.06&&Math.min(o.x+o.w,it.x+it.w)-Math.max(o.x,it.x)>it.z*4; }); };
+  for(let again=true;again;){ again=false; for(const v of hit) if(v.length&&v.filter(glued).length>v.length/2){ v.forEach(L=>L.items.forEach(i=>out.delete(i))); v.length=0; again=true; } }
+  return out;
 }
 /* 句子講到一半被圖說、表格、註腳或換頁隔開：把後半句接回來 */
 function rejoin(all,cjk){

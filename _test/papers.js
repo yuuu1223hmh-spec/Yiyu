@@ -62,6 +62,9 @@ c=await cites(p);L.ok('沒有標題的 [1][2][3] 清單，左右欄順序正確'
 const toc=[[72,770,14,'Contents'],...['Introduction 1','Methods 20','Results 60','References 123'].map((t,i)=>[72,740-i*24,11,t])],ind=y=>[[72,y,11,'We propose a method that is easy to use, needs little memory, and it is'],[90,y-14,11,'well suited for long texts, although the second line is moved to the'],[72,y-28,11,'right on this page and the reader still wants to see one whole piece.']];
 await open(p,'toc.pdf',pdf([toc,ind(740),[...ind(740),...ind(640)]]));
 let t=await p.evaluate(()=>__pip.doc.paras.map(x=>x.t));L.ok('目錄寫著 References 123，內文段落不會被切碎',t.filter(x=>/We propose/.test(x)&&/one whole piece/.test(x)).length===3,t);
+// 一段的最後一行剛好只剩「literature.」：不是文獻標題，後面的段落不能被切碎
+await open(p,'lit.pdf',pdf([[...ind(740),[72,640,11,'We looked at the new ideas and the older ones that were found in the many'],[72,626,11,'literature.'],...ind(600)],[...ind(740),...ind(640)]]));
+t=await p.evaluate(()=>__pip.doc.paras.map(x=>x.t));L.ok('段落最後一行是 literature.，後面不會被切碎',t.filter(x=>/We propose/.test(x)&&/one whole piece/.test(x)).length===4&&t.some(x=>/in the many literature\.$/.test(x)),t);
 L.ok('符號字型的 μ 和負號',await p.evaluate(()=>typeof fixGlyph!=='function'||(fixGlyph('5 \uf06dg')==='5 μg'&&fixGlyph('mL\u0000 1')==='mL−1')));
 // 中文雙欄：左欄下面開始列文獻（小字），編號 3、4 在右欄最左邊；數字「6例」不能不見；上標 [1] 不能切斷句子
 const g=await b.newPage(),at=(x,y,z,s)=>`<div style="position:absolute;white-space:nowrap;left:${x}px;top:${y}px;font-size:${z}px">${s}</div>`,line='本研究比較兩組學生的閱讀成績並且記錄每一次測驗的結果以及分數';
