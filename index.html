@@ -1583,6 +1583,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
     <span class="mmat" id="mmActT"></span>
     <button id="mmSrcB">看原文</button><button class="pri" id="mmGrow">AI 延伸</button><button class="x" id="mmActX" aria-label="取消選取">✕</button>
   </div>
+  <div class="mmfoot" id="mmCut" hidden></div>
   <p class="hintline mmfoot">點節點可以看原文或用 AI 往下延伸、點圓點收合或展開。頁碼都和原文核對過，對不上的就不顯示頁碼。</p>
 </div>
 <div class="dlg" id="dlgExport" hidden>
@@ -2130,16 +2131,16 @@ function histHTML(){
 /* 正在讀哪一段：離畫面上緣約 150px 的那一段 */
 function readingPara(){
   if(!doc||viewer.scrollTop<40&&(doc.dual||PV.mode==="scroll"||!doc.pages||!doc.cur)) return -1;
-  const y=viewer.getBoundingClientRect().top+150;
+  const v=viewer.getBoundingClientRect(), y=v.top+150, col=colOn();
   if(doc.type==="pdf"&&!doc.dual){ const n=curPage()-1; let best=-1;
-    for(const pg of doc.pages.slice(Math.max(0,n-1),n+2)) for(const it of pg.items){ if(it.para<0||!it.el||(best>=0&&it.para>=best)) continue; const r=it.el.getBoundingClientRect(); if(r.height&&r.bottom>y&&r.top<y+viewer.clientHeight/2) best=it.para; }
-    return best>=0?best:doc.pp?doc.pp.findIndex(p=>p>=n):-1; }
+    for(const pg of doc.pages.slice(Math.max(0,n-1),n+2)) for(const it of pg.items){ if(it.para<0||!it.el||(best>=0&&it.para>=best)) continue; const r=it.el.getBoundingClientRect(); if(r.height&&r.bottom>y&&r.top<y+viewer.clientHeight/2&&(!col||(r.right>v.left+20&&r.left<v.right-20))) best=it.para; }
+    if(best>=0||!doc.pp) return best; const k=doc.pp.findIndex(p=>p>=n); return k>=0?k:doc.pp.length-1; }
   for(const el of articleEl.querySelectorAll(doc.dual?".drow":".ap")) if(el.getBoundingClientRect().bottom>y) return +(doc.dual?el.querySelector(".ap"):el).dataset.p;
   return -1;
 }
 function scrollToPara(pid,now){
   let y=null, x=viewer.scrollLeft;
-  if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); y=pg.el.offsetTop+(it.r?it.r.t:0); if(colOn()){ const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(py-it.z)*scale; x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
+  if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(it.r&&!colOn()?it.r.t:(py-it.z)*scale); if(colOn()){ x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
   else { const ap=articleEl.querySelector('.ap[data-p="'+pid+'"]'); if(ap){ y=ap.offsetTop; let o=ap.offsetParent; while(o&&o!==articleEl&&o!==viewer){ y+=o.offsetTop; o=o.offsetParent; } if(o===articleEl) y+=articleEl.offsetTop; } }
   if(y!==null) viewer.scrollTo({top:Math.max(0,y-140),left:x,behavior:now?"instant":"smooth"});
 }
@@ -2638,7 +2639,7 @@ let posT=null;
 function savePos(){
   if(!doc||!reading()||(doc.dual&&doc.type!=="pdf")) return; clearTimeout(posT);
   posT=setTimeout(()=>{ if(!doc||!reading()||(doc.dual&&doc.type!=="pdf")) return;
-    if(doc.type==="pdf"){ const cur=doc.dual?((doc.pp||[])[Math.max(0,readingPara())]||0)+1:curPage(); if(doc.meta.pos&&doc.meta.pos.p===cur) return; doc.meta.pos={p:cur}; }
+    if(doc.type==="pdf"){ const at=doc.dual?readingPara():0; if(at<0&&viewer.scrollTop>=40) return; const cur=doc.dual?((doc.pp||[])[Math.max(0,at)]||0)+1:curPage(); if(doc.meta.pos&&doc.meta.pos.p===cur) return; doc.meta.pos={p:cur}; }
     else { const f=Math.round(viewer.scrollTop/Math.max(1,viewer.scrollHeight)*1000)/1000; if(doc.meta.pos&&Math.abs((doc.meta.pos.f||0)-f)<0.02) return; doc.meta.pos={f}; }
     saveMeta(); },1500);
 }
@@ -3858,10 +3859,10 @@ function matchCite(c,idx){
   const res=[];
   for(const k of c.keys){
     const short=r=>r.first.split(" ").length<=3; /* 內文句子剛好以作者結尾的不算 */
-    const sameAuth=idx.filter(r=>r.first===k.first||(/^[\u3400-\u9fff]{2,}$/.test(r.first)&&k.first.endsWith(r.first))||(short(r)&&(r.first.endsWith(" "+k.first)||k.first.endsWith(" "+r.first)||(r.first.split(" ").pop()===k.first.split(" ").pop()&&k.first.length>2))));
+    const sameAuth=idx.filter(r=>r.first===k.first||(/^[\u3400-\u9fff]{2,}$/.test(r.first)&&k.first.endsWith(r.first))||k.first.endsWith(" "+r.first)||(short(r)&&(r.first.endsWith(" "+k.first)||(r.first.split(" ").pop()===k.first.split(" ").pop()&&k.first.length>2))));
     let hit=sameAuth.filter(r=>r.year===k.year||(k.year==="forthcoming"&&r.year==="forthcoming"));
     if(!hit.length) hit=sameAuth.filter(r=>r.year&&r.year.slice(0,4)===k.year.slice(0,4));
-    if(!hit.length) hit=sameAuth.filter(r=>!r.year&&/^[^\d]/.test(r.t)); /* 文獻被切成兩段、年份在下一段時 */
+    if(!hit.length) hit=sameAuth.filter(r=>!r.year&&(r.num!=null||/^[^\d]/.test(r.t))); /* 文獻被切成兩段、年份在下一段時 */
     if(hit.length>1&&k.more&&k.more.length){ const m=hit.filter(r=>k.more.every(w=>r.t.toLowerCase().includes(w))); if(m.length) hit=m; } /* 同作者同年：看第二作者 */
     res.push(...hit);
   }
@@ -5202,23 +5203,24 @@ $("#libHits").addEventListener("click",async e=>{
 /* ================= Page references in AI answers ================= */
 function locOf(i){ return doc&&doc.type==="pdf"&&doc.pp&&doc.pp[i]!=null?"p."+(doc.pp[i]+1):"第"+(i+1)+"段"; }
 /* 一次最多給 AI 讀多少字：英文約 110 頁以上的期刊論文，中文字比較佔額度所以少一點 */
-function readMax(){ const t=doc.paras.slice(0,60).map(p=>p.t).join("").slice(0,6000), c=(t.match(/[\u3040-\u9fff\uac00-\ud7af]/g)||[]).length; return c>t.length*0.2?150000:400000; }
-/* 讀得到幾段：只收完整的段落，不切在句子中間 */
-function readEnd(){ const max=readMax(); let n=0,i=0; for(;i<doc.paras.length;i++){ n+=doc.paras[i].t.length+16; if(n>max&&i) break; } return i; }
+function readMax(){ const t=doc.paras.slice(0,60).map(p=>p.t).join("").slice(0,6000), c=(t.match(/[\u3040-\u9fff\uac00-\ud7af]/g)||[]).length; return c>t.length*0.2?100000:400000; }
+/* 讀得到幾段；整份只有一大段的文字檔，下一段放得下多少就放多少，切在句子結尾 */
+function readEnd(){ const max=readMax(); let n=0,i=0; for(;i<doc.paras.length;i++){ n+=doc.paras[i].t.length+16; if(n>max) break; } return i; }
+function readPart(end){ let left=readMax(); for(let i=0;i<end;i++) left-=doc.paras[i].t.length+16; const p=doc.paras[end]; if(!p||left<p.t.length*0.2&&end) return ""; const t=p.t.slice(0,Math.max(0,left)), m=t.match(/^[\s\S]*[.?!。？！]/); return m&&m[0].length>t.length*0.5?m[0]:t; }
 function refText(){
-  if(!doc) return ""; let out="", last=-1; const end=readEnd();
-  for(let i=0;i<end;i++){
+  if(!doc) return ""; let out="", last=-1; const end=readEnd(), part=end<doc.paras.length?readPart(end):"";
+  for(let i=0;i<end+(part?1:0);i++){
     let pre="";
     if(doc.type==="pdf"){ const pg=doc.pp?doc.pp[i]:null; if(pg!=null&&pg!==last){ pre="〔p."+(pg+1)+"〕\n"; last=pg; } pre+="〔第"+(i+1)+"段〕"; }
     else pre="〔第"+(i+1)+"段〕";
-    out+=pre+(end===1?doc.paras[i].t.slice(0,readMax()):doc.paras[i].t)+"\n\n";
+    out+=pre+(i===end?part:doc.paras[i].t)+"\n\n";
   }
-  if(end<doc.paras.length) out+="（文件太長，這裡只附到"+readTo(end)+"，後面還有沒附上的內容。需要用到後面的內容時，請說明後面沒有讀到，不要說文件沒有提到。）\n";
+  if(end<doc.paras.length) out+="（文件太長，這裡只附到"+readTo(end,part)+"，後面還有沒附上的內容。需要用到後面的內容時，請說明後面沒有讀到，不要說文件沒有提到。）\n";
   return out;
 }
-const readTo=end=>doc.type==="pdf"&&doc.pp&&doc.pp[end-1]!=null?"第 "+(doc.pp[end-1]+1)+" 頁":"第 "+end+" 段";
+const readTo=(end,part)=>{ const i=part?end:end-1; return doc.type==="pdf"&&doc.pp&&doc.pp[i]!=null?"第 "+(doc.pp[i]+1)+" 頁":"第 "+(i+1)+" 段"+(part?"的中間":""); };
 /* 太長讀不完時，讓使用者知道讀到哪裡 */
-function cutHint(){ if(!doc) return ""; const end=readEnd(); if(end>=doc.paras.length) return ""; const pdf=doc.type==="pdf"&&doc.pp; return '<p class="hintline">這份文件很長，Pip 只讀到'+readTo(end)+"（共 "+(pdf?doc.pages.length+" 頁":doc.paras.length+" 段")+"），後面的內容沒有讀到。</p>"; }
+function cutHint(){ if(!doc) return ""; const end=readEnd(); if(end>=doc.paras.length) return ""; const pdf=doc.type==="pdf"&&doc.pp; return '<p class="hintline">這份文件很長，Pip 只讀到'+readTo(end,readPart(end))+"（共 "+(pdf?doc.pages.length+" 頁":doc.paras.length+" 段")+"），後面的內容沒有讀到。</p>"; }
 function refChip(n){
   if(!doc) return String(n);
   if(doc.type==="pdf"){ if(n<1||n>doc.pages.length) return "p."+n; return '<a class="plink" data-pg="'+n+'">p.'+n+"</a>"; }
@@ -5402,9 +5404,9 @@ async function genMap(){
     const t=await claude(P_MM(src==="mine",d.type==="pdf")+text,{max:3500});
     const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a<0||b<a) throw {code:"http",message:"心智圖格式有誤，請按「重新產生」"};
     let tree; try{ tree=JSON.parse(t.slice(a,b+1)); }catch(e){ throw {code:"http",message:"心智圖格式有誤，請按「重新產生」"}; }
-    if(doc!==d){ mmBusy=null; return; }
+    if(doc!==d){ mmBusy=null; if(!$("#mmView").hidden) openMap(); return; }
     verifyTree(tree,true); mmAssign(tree); d.note=d.note||normNote({key:d.key}); d.note.mm=d.note.mm||{}; d.note.mm[src]={tree,t:Date.now()}; saveNote(); mmCol.clear(); mmSel=null;
-  }catch(e){ if(doc===d&&mmSrc===src) $("#mmBody").innerHTML=mmMsg(errMsg(e)); mmBusy=null; return; }
+  }catch(e){ if(doc===d&&mmSrc===src) $("#mmBody").innerHTML=mmMsg(errMsg(e)); mmBusy=null; if(doc!==d&&!$("#mmView").hidden) openMap(); return; }
   mmBusy=null; if(mmSrc===src&&!$("#mmView").hidden) renderMap();
 }
 const mmMsg=t=>'<div class="mmmsg"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+esc(t)+"</span></div>";
@@ -5475,7 +5477,7 @@ function renderMap(){
   document.querySelectorAll("[data-mms]").forEach(b=>b.classList.toggle("on",b.dataset.mms===mmSrc));
   $("#mmZ").textContent=Math.round(mmZoom*100)+"%";
   const md0=mapData(mmSrc), box=$("#mmBody");
-  $("#mmPng").disabled=!md0;
+  $("#mmPng").disabled=!md0; const ch=mmSrc==="all"?cutHint():""; $("#mmCut").innerHTML=ch; $("#mmCut").hidden=!ch;
   if(!md0){ mmSel=null; $("#mmAct").hidden=true; if(mmBusy!==mmSrc) box.innerHTML=mmMsg(mmSrc==="mine"?"按「重新產生」用你畫的重點和筆記做一張心智圖。":"按「重新產生」做一張整篇文件的心智圖。"); return; }
   if(md0.tree._a!==2){ mmAssign(md0.tree); saveNote(); }  // 舊的心智圖用新規則重新對一次原文
   const {W,H,body}=mapSVG(md0.tree,false);
