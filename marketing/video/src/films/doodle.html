@@ -23,10 +23,19 @@ function slab(n,h,w,c,i){let o=P(`M${-w/2} ${-h} L${w/2-6} ${-h-4} L${w/2} -3 L$
 function sheet(i,w=330,h=420,word){let o=P(`M${-w/2} ${-h/2} L${w/2} ${-h/2+6} L${w/2-5} ${h/2} L${-w/2+4} ${h/2-4} Z`,'#fff',9);for(let q=0;q<h/44-1;q++){const y=-h/2+44+q*44;if(word&&Math.abs(y)<72)continue;let d=`M${-w/2+30} ${y}`;const n=Math.floor((w-60-rnd(i*5+q)*70)/22);for(let a=0;a<n;a++)d+=` q5.5 ${a%2?9:-9} 11 0 t11 0`;o+=`<path d="${d}" fill="none" stroke="${K}" stroke-width="4" opacity=".6"/>`}return o+(word||'')}
 const LOOSE=[[250,1430,-24],[830,1425,20],[400,1455,9],[690,1450,-12],[180,1475,38],[905,1470,-34],[540,1420,3]];
 const impact=(x,y,p)=>p<=0||p>=1?'':[...Array(9)].map((_,i)=>{const a=Math.PI*(1+i/8),r=mix(40,190,out(p)),l=60*(1-p);return P(`M${x+Math.cos(a)*(r+230)} ${y+Math.sin(a)*r*.55} l${Math.cos(a)*l} ${Math.sin(a)*l*.6}`,'none',9)}).join('');
-const cap=(s,t,a,b,y,z,o='')=>{if(t<a||t>=b)return'';const p=spr(seg(t,a,a+.45));return G(540,y,Math.sin(Math.floor(t*4)*2.1)*.9,mix(.6,1,p),Tx(s,0,0,z,o))};
+const cap=(s,t,a,b,y,z,o='')=>{if(t<a||t>=b)return'';const p=spr(seg(t,a,a+.45));return G(540,y,Math.sin(Math.floor(t*4)*2.1)*.9,mix(.6,1,p),Tx(s,0,0,z,`style="fill:${CAP};stroke:${CAP}"`))};
+// 背景：網址加 ?bg=paper|yellow|night|class|desk
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const BGS={
+paper:()=>{let o=R(0,0,1080,1920,'#FFFDF6');for(let y=150;y<1920;y+=74)o+=`<path d="M0 ${y} H1080" stroke="#B9D3E6" stroke-width="4"/>`;return[o+'<path d="M96 0 V1920" stroke="#E79A8B" stroke-width="5"/>',()=>'']},
+yellow:()=>{let o=R(0,0,1080,1920,'#FFD84D');for(let i=0;i<24;i+=2){const a=i*Math.PI/12,b=a+Math.PI/12;o+=`<path d="M540 1250 L${540+2400*Math.cos(a)} ${1250+2400*Math.sin(a)} L${540+2400*Math.cos(b)} ${1250+2400*Math.sin(b)} Z" fill="#FFE27A"/>`}return[o+R(0,1504,1080,420,'#F2B632'),()=>'']},
+night:()=>[R(0,0,1080,1920,'#8FA3DA')+R(0,1504,1080,420,'#6F7FB8'),t=>P('M660 640 H1010 V1090 H660 Z','#3D4A86')+P('M905 740 a62 62 0 1 0 40 105 a78 78 0 0 1 -40 -105 Z','#FFE27A',8)+[[720,720],[745,960],[950,1010],[800,1040]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${5+3*Math.sin(t*3+i*2)}" fill="#fff"/>`).join('')+P('M835 640 V1090 M660 865 H1010 M640 1096 H1030','none',10)+`<circle cx="190" cy="800" r="105" fill="#fff" stroke="${K}" stroke-width="11"/>`+P('M190 800 L250 786 M190 800 L206 726','none',10)+P('M190 712 v12 M190 876 v12 M102 800 h12 M266 800 h12','none',7)],
+class:()=>[R(0,0,1080,1920,'#F6E3C0')+R(0,1504,1080,420,'#D9A566'),()=>P('M50 170 L1030 160 L1036 960 L44 968 Z','#C98B4B',12)+P('M84 204 L996 196 L1000 926 L80 932 Z','#4F8A6B',9)+P('M730 968 h150 v22 h-150 Z','#fff',7)+`<g stroke="#CFE5D6" stroke-width="6" fill="none" opacity=".55"><path d="M130 860 q40 -30 80 0 t80 0 M820 850 l60 -60 l50 66 Z"/></g>`],
+desk:()=>{let o=R(0,0,1080,1920,'#BFE3DA');for(let y=0;y<20;y++)for(let x=0;x<11;x++)o+=`<circle cx="${x*108+(y%2)*54}" cy="${y*96+30}" r="13" fill="#D6F0E9"/>`;return[o+R(0,1504,1080,420,'#F2A98F'),()=>'']}};
+const BGN=new URLSearchParams(location.search).get('bg')||'paper',BG=BGS[BGN](),CAP=BGN==='class'?'#fff':K;
 window.draw=t=>{t=Math.floor(t*15+1e-6)/15;let shake=0;for(const s of SL)if(t>=s[0]&&t<s[0]+.2)shake=6+s[2]*.17;if(t>=CR+.45&&t<CR+.8)shake=30;const f=Math.floor(t*15),jx=(rnd(f)-.5)*shake,jy=(rnd(f+50)-.5)*shake;
- let o='<rect width="1080" height="1920" fill="#FFFDF6"/>';for(let y=150;y<1920;y+=74)o+=`<path d="M0 ${y} H1080" stroke="#B9D3E6" stroke-width="4"/>`;o+='<path d="M96 0 V1920" stroke="#E79A8B" stroke-width="5"/>';
- let a='';a+=P(`M20 ${FLOOR+4} q260 10 520 0 t520 2`,'none',9);const h=pipH(t),p=pip(t,CX,h);
+ let o=BG[0],a0=BG[1](t);
+ let a=a0;a+=P(`M20 ${FLOOR+4} q260 10 520 0 t520 2`,'none',9);const h=pipH(t),p=pip(t,CX,h);
  if(t<CR+1.0||t>=FLY){a+=`<g>${p.o}${arms(p,t)}</g>`}
  // 疊上去的論文
  if(t<CR+1.2){let base=FLOOR-h+6;SL.forEach(([q,n,th,w,,c],i)=>{const wob=(i%2?1:-1)*(8+i*3);if(t<q-.34)return;if(t<q){a+=G(CX+wob,mix(-60,base,inn(seg(t,q-.34,q))),(i%2?5:-6),1,slab(n,th,w,c,i));return}
