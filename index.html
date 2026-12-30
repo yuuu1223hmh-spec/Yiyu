@@ -2442,13 +2442,12 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){ if(!RV.flip){ e.preventDefault(); RV.flip=true; drawRv(); } }
   else if(RV.flip&&/^[123]$/.test(e.key)) gradeRv(+e.key-1);
 });
-$("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}), t=Date.now(), was=b.dataset.keys.split(",").map(k=>[k,dict[k],wd[k]]).filter(x=>x[1]), at=syncMark();
+$("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}), t=Date.now(), was=b.dataset.keys.split(",").map(k=>[k,dict[k],wd[k]]).filter(x=>x[1]);
   was.forEach(([k])=>{ delete dict[k]; wd[k]=t; }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords();
-  if(was.length) offerUndo("word",n=>"已刪除"+(n>1?" "+n+" 個生字":"「"+(was[0][1].kind==="zh"?was[0][1].lemma:was[0][0])+"」"),()=>{ const w=getJSON("yidu:wdel",{}), same=syncMark()===at;
-    was.forEach(([k,x,o])=>{ if(dict[k]) return; if(same){ if(o) w[k]=o; else delete w[k]; } else x.t=Math.max(Date.now(),(w[k]||t)+1); dict[k]=x; });   // 刪除已經同步出去的話，時間要比刪除晚，才不會又被刪掉
+  if(was.length) offerUndo("word",n=>"已刪除"+(n>1?" "+n+" 個生字":"「"+(was[0][1].kind==="zh"?was[0][1].lemma:was[0][0])+"」"),()=>{ const w=getJSON("yidu:wdel",{}), same=!store.get("yidu:gsigned");
+    was.forEach(([k,x,o])=>{ if(dict[k]) return; if(same){ if(o) w[k]=o; else delete w[k]; } else x.t=Math.max(Date.now(),(w[k]||t)+1); dict[k]=x; });   // 有登入的話，刪除可能已經同步出去（別的分頁也會同步），時間要比刪除晚，才不會又被刪掉
     store.set("yidu:wdel",JSON.stringify(w)); saveDict(); if(view==="dict") renderWords(); });
 });
-const syncMark=()=>syncing?NaN:syncN+"|"+store.get("yidu:lastsync");
 function save(){ if(!doc) return true; stampMeta(doc); pullMeta();
   const raw=store.get(doc.key); if(raw&&raw!==doc.zhRaw&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(raw);   // 別的分頁剛翻好的段落也留著
   doc.zhRaw=JSON.stringify(doc.paras.map(p=>p.zh||"")); store.set(doc.key,doc.zhRaw); return saveMeta(); }
@@ -2577,8 +2576,9 @@ const bothNotes=(a,b)=>!a||b.includes(a)?b:a.includes(b)?a:a+"\n\n"+b;
 /* 段落筆記的草稿：yidu:nd:文件＝{段:{t:打的字,b:開始打字時的正式筆記}}。只留在這台裝置，不同步 */
 const getDraft=(key,pid)=>getJSON("yidu:nd:"+key,{})[pid];
 function putDraft(key,pid,d){ const k="yidu:nd:"+key, o=getJSON(k,{}); if(d) o[pid]=d; else if(o[pid]) delete o[pid]; else return; if(Object.keys(o).length) store.set(k,JSON.stringify(o)); else store.del(k); }
+const draftN=()=>store.keys().reduce((n,k)=>n+(k&&k.startsWith("yidu:nd:")?Object.keys(getJSON(k,{})).length:0),0);
 /* 打開編輯框：有草稿就接著寫 */
-function editNote(focus){ const d=getDraft(doc.key,pop.pid); if(d&&$("#toast").textContent===KEPT) $("#toast").hidden=true; pop.editNote=true; pop.noteFocus=!!focus; pop.noteOld=!!d; pop.noteDraft=d?d.t:null; pop.noteBase=d?d.b:doc.meta.notes[pop.pid]||""; }
+function editNote(focus){ const d=getDraft(doc.key,pop.pid); if(d&&$("#toast").textContent===KEPT) $("#toast").hidden=true; pop.ta=null; pop.editNote=true; pop.noteFocus=!!focus; pop.noteOld=!!d; pop.noteDraft=d?d.t:null; pop.noteBase=d?d.b:doc.meta.notes[pop.pid]||""; }
 function endNote(){ pop.editNote=pop.noteTyped=false; pop.noteDraft=null; putDraft(doc.key,pop.pid,null); }
 const KEPT="筆記還沒儲存，草稿先幫你留著。點同一段就能接著寫。";
 function leaveNote(){ if(doc&&pop&&pop.editNote&&pop.noteTyped&&getDraft(doc.key,pop.pid)) toast(KEPT); }
@@ -2586,7 +2586,7 @@ function undoNote(key,pid,label,old,draft){ offerUndo("note",n=>n>1?"剛剛刪�
   if(old) editMeta(key,m=>{ m.notes[pid]=bothNotes(m.notes[pid],old); });
   if(draft){ const d=getDraft(key,pid); putDraft(key,pid,d?{t:bothNotes(d.t,draft.t),b:d.b}:draft); }
   if(doc&&doc.key===key&&pop&&pop.kind==="para"&&pop.pid===pid&&pop.view==="main"){ if(draft) editNote(true); drawPop(); }
-  else if(draft) toast("草稿放回來了，點那一段就能接著寫。"); }); }
+  else if(draft) toast("草稿放回來了，點那一段就能接著寫。"); },old?"":key+"|"+pid); }
 let posT=null;
 function savePos(){
   if(!doc||!reading()||doc.dual) return; clearTimeout(posT);
@@ -4194,6 +4194,7 @@ $("#wipe").onclick=async()=>{
   $("#wipeDel").textContent=docs+" 份文件的譯文、"+marks+" 個重點／段落筆記／書籤、存在這台的 "+rec.length+" 份檔案，還有閱讀進度和掃描檔的辨識結果。";
   const w=[]; if(only) w.push("其中 "+only+" 份檔案沒有上傳到雲端，清除後要用原檔重新開啟。備份也不含檔案本身。");
   if(store.get("yidu:gsigned")) w.push((store.get("yidu:dirty")?"還有變更沒同步到雲端，清除後就找不回來。":"")+"你的 Google 雲端紀錄不會刪除，下次同步時，譯文和重點會再回到這台裝置。");
+  if(draftN()) w.push("還有 "+draftN()+" 則段落筆記的草稿沒有儲存，也會一起刪掉。");
   $("#wipeWarn").textContent=w.join(""); $("#wipeWarn").hidden=!w.length; $("#dlgWipe").hidden=false;
 };
 $("#wipeExp").onclick=()=>$("#bkExp").onclick();
@@ -4381,7 +4382,7 @@ async function applyMerged(M){
   }
   if(view==="home") renderRecent(); if(view==="dict") renderWords(); if(view==="lib") renderLib();
 }
-let syncing=false, syncN=0, syncFails=0, syncT=null, syncQuiet=false, syncAcct=null;
+let syncing=false, syncFails=0, syncT=null, syncQuiet=false, syncAcct=null;
 function syncSoon(){ if(!store.get("yidu:gsigned")) return; store.set("yidu:dirty",Date.now()+"-"+Math.random().toString(36).slice(2,8)); syncLater(6000); }   // 每次修改都換一個記號，才看得出同步途中又改過
 function syncLater(ms){ clearTimeout(syncT); syncT=setTimeout(()=>{ if(gValid()) syncNow(true); else renderSync(); },ms); }
 async function syncNow(quiet){
@@ -4389,7 +4390,7 @@ async function syncNow(quiet){
   if(!gValid()) await gRefresh();
   if(!gValid()){ renderSync(); if(!quiet){ toast("請先連線 Google。"); openDrawer("set"); } return; }
   if(!(await acctOK(quiet))||syncing||!acctSame()) return;
-  syncing=true; syncN++; syncQuiet=!!quiet; syncAcct=G.acct; renderSync(); let again=0;
+  syncing=true; syncQuiet=!!quiet; syncAcct=G.acct; renderSync(); let again=0;
   try{
     await flushNote();
     const f=await driveFind("pip-sync.json");
@@ -4483,6 +4484,7 @@ $("#gOut").onclick=async()=>{
   const rec=await DB.all().catch(()=>[]), only=rec.filter(r=>!r.cloudId).length, w=[];
   if(store.get("yidu:dirty")) w.push("還有變更沒同步到雲端。");
   if(only) w.push("有 "+only+" 份檔案沒有上傳到雲端。");
+  if(draftN()) w.push("有 "+draftN()+" 則段落筆記的草稿還沒儲存。");
   $("#outWarn").textContent=w.length?w.join("")+"選「登出並清除」的話，這些就找不回來。":""; $("#outWarn").hidden=!w.length; $("#dlgOut").hidden=false;
 };
 $("#outKeep").onclick=()=>{ $("#dlgOut").hidden=true; signOut(); toast("已登出。資料和金鑰仍留在這台裝置，雲端的資料也還在。"); };
@@ -5850,8 +5852,8 @@ async function openSample(){
 let tt=null;
 /* 「已刪除」加「復原」：自己一列，不會被同步等其他提示蓋掉。8 秒內連續刪同一類，會一起復原 */
 let UN=null, unT=null;
-function offerUndo(kind,label,fn){
-  const own=owner(); if(UN&&UN.kind===kind&&UN.own===own) UN.fns.push(fn); else UN={kind,own,fns:[fn]};
+function offerUndo(kind,label,fn,id){
+  const own=owner(); fn.id=id; if(UN&&UN.kind===kind&&UN.own===own) UN.fns=UN.fns.filter(f=>!id||f.id!==id).concat(fn); else UN={kind,own,fns:[fn]};   // id 一樣的只留最後一次
   $("#undoTxt").textContent=typeof label==="function"?label(UN.fns.length):label; $("#undo").hidden=false; document.body.classList.add("undoing"); placeUndo();
   clearTimeout(unT); unT=setTimeout(hideUndo,8000);
 }
