@@ -211,6 +211,7 @@ body.side #viewer{margin-right:calc(var(--sideW) + 20px)}
 #pop.sheet::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 #pop.side{left:auto!important;right:max(16px,env(safe-area-inset-right,0px));width:var(--sideW);max-width:none;max-height:none;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:14;padding:16px 18px}
 .sidempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;color:var(--muted);font-size:15.5px;line-height:1.7;padding:30px 8px}
+#sideX{position:absolute;top:8px;right:8px}
 .sidempty svg{width:84px;height:97px}
 .hist{margin-top:16px;border-top:1px dotted var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .hist .lab{margin-bottom:0}
@@ -443,7 +444,7 @@ button.srcfn:hover,button.srcfn:focus-visible{text-decoration:underline;outline:
 body.annon .page canvas.ink{pointer-events:auto;touch-action:pan-x pan-y;cursor:crosshair}
 body.annon .page .tl{pointer-events:none}
 #annBar{position:fixed;z-index:17;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);background:var(--chrome);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--hard-lg);padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-body.annon #focusExit{display:none}
+body.annon #focusExit,body.annon #sideOpen,#sideOpen[hidden]{display:none}
 body.annon #pop.side{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 /* ---- v29 筆記工具列（左側直立）---- */
@@ -648,6 +649,7 @@ body.desk.side:not(.split) #pop.side{right:12px;width:calc(var(--sideW) - 6px);b
 .dexp{display:flex;gap:8px;flex-wrap:wrap}
 .dexp button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:var(--r2);padding:7px 12px;background:var(--chrome);color:var(--ink);box-shadow:var(--hard);cursor:pointer}
 #focusExit{position:fixed;z-index:16;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:max(14px,env(safe-area-inset-left,0px));font:700 13.5px var(--f-ui);border:1px solid #1E1A17;border-radius:4px;background:var(--mustard);color:#1E1A17;padding:6px 12px;box-shadow:none;cursor:pointer;opacity:.85}
+#sideOpen{position:fixed;z-index:13;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:max(14px,env(safe-area-inset-right,0px));font:700 13.5px var(--f-ui);border:1px solid var(--line);border-radius:4px;background:var(--chrome);color:var(--ink);padding:6px 12px;cursor:pointer}@media (pointer:coarse){#sideOpen{min-height:44px;padding:6px 16px}}
 body.barsoff.reading .tb{display:none}
 body.barsoff.reading #viewer{padding-bottom:60px}
 body.barsoff.reading #pop.side{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -1316,6 +1318,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
 <div id="pop" role="dialog" aria-label="翻譯" hidden></div>
 <button id="selBtn" hidden>翻譯選取</button>
 <button id="focusExit" hidden>顯示工具列</button>
+<button id="sideOpen" hidden>打開右欄</button>
 
 <aside id="drawer" hidden>
   <div class="dh"><b id="drawerTitle">設定</b><button class="x" id="drawerClose" aria-label="關閉">✕</button></div>
@@ -2085,14 +2088,18 @@ function setTitle(name,sub){ $("#docTitle").textContent=name; $("#docSub").textC
 let view="home";
 const reading=()=>view==="pdf"||view==="text";
 const sideMQ=matchMedia("(orientation: landscape) and (min-width: 900px)");
-const sideOn=()=>reading()&&(npOpen?npTab==="tr":sideMQ.matches);
+let sideOff=store.get("yidu:sideoff")==="1";   // 使用者把右欄收起來了
+const sideOn=()=>reading()&&(npOpen?npTab==="tr":sideMQ.matches&&!sideOff);
 function placeSide(el){ el.classList.add("side"); el.classList.remove("sheet"); el.style.left=""; el.style.top=(npOpen?$("#npHead").getBoundingClientRect().bottom+10:isDeskR()?$("#deskTabs").getBoundingClientRect().bottom:$(".tb").getBoundingClientRect().bottom+14)+"px"; }
 function updateSide(){
   const on=sideOn(), el=$("#pop");
   document.body.classList.toggle("side",on);
+  $("#sideOpen").hidden=!(sideOff&&reading()&&!npOpen&&sideMQ.matches);
   if(on) drawPop(true);
   else { el.classList.remove("side"); el.style.top=""; if(!pop) el.hidden=true; else placePop(true); }
 }
+function setSide(off){ if(sideOff===off) return; sideOff=off; store.set("yidu:sideoff",off?"1":"0"); hideSel(); if(off) closePop(); deskLayout(); onSideChange(); }
+$("#sideOpen").onclick=()=>setSide(false);
 function onSideChange(){ updateSide(); if(doc&&doc.type==="pdf"&&reading()) setZoom(zoom); }
 if(sideMQ.addEventListener) sideMQ.addEventListener("change",onSideChange); else if(sideMQ.addListener) sideMQ.addListener(onSideChange);
 function pushHist(pid){ if(!doc) return; doc.hist=(doc.hist||[]).filter(i=>i!==pid); doc.hist.unshift(pid); if(doc.hist.length>20) doc.hist.length=20; }
@@ -3487,7 +3494,7 @@ function drawPop(fresh){
   const el=$("#pop");
   const ta=el.querySelector("textarea"); if(ta&&pop&&pop.editNote&&pop.ta===ta) pop.noteDraft=ta.value;   // 只讀自己這一段的編輯框
   if(!pop){
-    if(sideOn()){ el.innerHTML='<div class="sidempty"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(ZH()?"點段落看這段重點，選取一個詞<br>可以請 AI 解釋它的意思。":"點單字查字典，點標點或段落空白處翻譯整段。<br>翻過的段落會留在下面，方便回頭看。")+'</span></div>'+histHTML(); el.hidden=false; placeSide(el); }
+    if(sideOn()){ el.innerHTML=(npOpen?"":'<button class="x" id="sideX" data-a="sideoff" aria-label="收起右欄">✕</button>')+'<div class="sidempty"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(ZH()?"點段落看這段重點，選取一個詞<br>可以請 AI 解釋它的意思。":"點單字查字典，點標點或段落空白處翻譯整段。<br>翻過的段落會留在下面，方便回頭看。")+'</span></div>'+histHTML(); el.hidden=false; placeSide(el); }
     else el.hidden=true;
     return;
   }
@@ -3567,7 +3574,7 @@ function placePop(fresh){
   el.style.left=Math.min(Math.max(12,pop.ax-w/2),innerWidth-w-12)+"px"; el.style.top=top+"px";
 }
 $("#pop").addEventListener("click",e=>{
-  const b=e.target.closest("[data-a]"); if(!b||!pop) return;
+  const b=e.target.closest("[data-a]"); if(b&&b.dataset.a==="sideoff"){ setSide(true); return; } if(!b||!pop) return;
   const a=b.dataset.a, pid=pop.pid;
   if(a==="close") closePop();
   else if(a==="back") showParaView();
@@ -3942,7 +3949,7 @@ $("#words").addEventListener("click",e=>{ const b=e.target.closest(".wsay"); if(
 const PANES={sum:"全文摘要",tools:"工具",ask:"問 Pip",search:"搜尋全文",marks:"書籤與筆記",cite:"引用格式"};
 function openDrawer(which){
   if(which==="set"){ goMe(); return; }
-  const dock=isDeskR(); $("#drawer").classList.toggle("dock",dock);
+  const dock=isDeskR()&&!(sideOff&&!npOpen); $("#drawer").classList.toggle("dock",dock);
   if(dock){ dTab=["sum","ask","marks","search","tools"].includes(which)?which:"tools"; setTimeout(syncDTabs,0); }
   for(const k in PANES){ const el=$("#pane"+k[0].toUpperCase()+k.slice(1)); if(el) el.hidden=k!==which; }
   $("#drawerTitle").textContent=PANES[which]||"";
@@ -4903,7 +4910,7 @@ function toggleNotes(force){
   npOpen=force!=null?force:!npOpen; closePop(); hideSel();
   if(npOpen){ npTab="note"; if(!doc.note) loadNote(doc); if(isDeskR()){ $("#drawer").hidden=true; dTab="note"; } }
   else if(isDeskR()&&dTab==="note") dTab="tr";
-  layoutSplit(); showNpTab(); refreshNoteUI(); relayoutDoc(); syncDTabs();
+  deskLayout(); layoutSplit(); showNpTab(); refreshNoteUI(); updateSide(); relayoutDoc(); syncDTabs();
 }
 $("#noteBtn").onclick=()=>toggleNotes();
 $("#npClose").onclick=()=>toggleNotes(false);
@@ -5796,7 +5803,7 @@ const isDeskR=()=>isDesk()&&reading();
 let dTab="tr";
 const dtBottom=()=>{ const t=$("#deskTabs"); return t.hidden?$(".tb").getBoundingClientRect().bottom:t.getBoundingClientRect().bottom; };
 function deskLayout(){
-  const on=isDeskR(), t=$("#deskTabs"), dr=$("#drawer");
+  const on=isDeskR()&&!(sideOff&&!npOpen), t=$("#deskTabs"), dr=$("#drawer");
   t.hidden=!on;
   if(on){ t.style.top=(barsOff?0:Math.round($(".tb").getBoundingClientRect().bottom))+"px"; document.body.style.setProperty("--dtTop",Math.round(t.getBoundingClientRect().bottom)+"px"); if(!dr.hidden) dr.classList.add("dock"); }
   else if(dr.classList.contains("dock")){ dr.classList.remove("dock"); dr.hidden=true; dTab="tr"; }
