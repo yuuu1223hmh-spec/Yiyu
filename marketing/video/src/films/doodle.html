@@ -33,6 +33,7 @@ night:()=>[R(0,0,1080,1920,'#8FA3DA')+R(0,1504,1080,420,'#6F7FB8'),t=>P('M660 64
 class:()=>[R(0,0,1080,1920,'#F6E3C0')+R(0,1504,1080,420,'#D9A566'),()=>P('M50 170 L1030 160 L1036 960 L44 968 Z','#C98B4B',12)+P('M84 204 L996 196 L1000 926 L80 932 Z','#4F8A6B',9)+P('M730 968 h150 v22 h-150 Z','#fff',7)+`<g stroke="#CFE5D6" stroke-width="6" fill="none" opacity=".55"><path d="M130 860 q40 -30 80 0 t80 0 M820 850 l60 -60 l50 66 Z"/></g>`],
 desk:()=>{let o=R(0,0,1080,1920,'#BFE3DA');for(let y=0;y<20;y++)for(let x=0;x<11;x++)o+=`<circle cx="${x*108+(y%2)*54}" cy="${y*96+30}" r="13" fill="#D6F0E9"/>`;return[o+R(0,1504,1080,420,'#F2A98F'),()=>'']}};
 const BGN=new URLSearchParams(location.search).get('bg')||'paper',BG=BGS[BGN](),CAP=BGN==='class'?'#fff':K;
+const ACC=BGN==='yellow'?'#fff':'#F6D23E';
 window.draw=t=>{t=Math.floor(t*15+1e-6)/15;let shake=0;for(const s of SL)if(t>=s[0]&&t<s[0]+.2)shake=6+s[2]*.17;if(t>=CR+.45&&t<CR+.8)shake=30;const f=Math.floor(t*15),jx=(rnd(f)-.5)*shake,jy=(rnd(f+50)-.5)*shake;
  let o=BG[0],a0=BG[1](t);
  let a=a0;a+=P(`M20 ${FLOOR+4} q260 10 520 0 t520 2`,'none',9);const h=pipH(t),p=pip(t,CX,h);
@@ -42,7 +43,7 @@ window.draw=t=>{t=Math.floor(t*15+1e-6)/15;let shake=0;for(const s of SL)if(t>=s
   const y=base;base-=th;if(t>=CR){const u=t-CR,lean=u<.45?inn(u/.45):1,d=1;if(u<.45){a+=G(CX+wob+lean*(i+1)*(i+1)*4,y,lean*(3+i*1.6),1,slab(n,th,w,c,i))}else{const v=u-.45,X=CX+wob+(i+1)*(i+1)*4;a+=G(X+(i%2?1:-1)*(260+i*70)*v*2,y-520*v+2600*v*v,3+i*1.6+(i%2?1:-1)*v*320,1,slab(n,th,w,c,i))}}
   else{const sw=t>5&&t<CR?Math.sin(t*5)*.5*i*.5:0;a+=G(CX+wob+sw*3,y,(i%2?.8:-.9)+sw*.25,1,slab(n,th,w,c,i));if(t<q+.3)a+=impact(CX,y-th/2,seg(t,q,q+.3))}});
   // 最後一根稻草
-  if(t>=5.3&&t<CR+1){const n=seg(t,5.3,NOTE),top=base,nt=P('M-105 -78 L100 -84 L106 74 L-98 80 Z','#F6D23E',9)+Tx('明天要交',0,14,46);if(t<CR+.45){const u=t>=CR?inn((t-CR)/.45):0;a+=G(CX+20+Math.sin(n*13)*190*(1-n)+u*330,mix(-90,top-76,n)+u*30,Math.sin(n*13+1)*22*(1-n)+u*24,1,nt)}else{const v=t-CR-.45;a+=G(CX+350+v*200,base-46-300*v+2400*v*v,24+v*400,1,nt)}}}
+  if(t>=5.3&&t<CR+1){const n=seg(t,5.3,NOTE),top=base,nt=P('M-105 -78 L100 -84 L106 74 L-98 80 Z',ACC,9)+Tx('明天要交',0,14,46);if(t<CR+.45){const u=t>=CR?inn((t-CR)/.45):0;a+=G(CX+20+Math.sin(n*13)*190*(1-n)+u*330,mix(-90,top-76,n)+u*30,Math.sin(n*13+1)*22*(1-n)+u*24,1,nt)}else{const v=t-CR-.45;a+=G(CX+350+v*200,base-46-300*v+2400*v*v,24+v*400,1,nt)}}}
  // 凸眼睛要在論文前面
  if(h<330&&t<CR+1&&t>2.7){a+=`<g>${p.o.slice(p.o.indexOf('</g>')+4)}</g>`}
  // 散落一地、白旗、點一下、飄走
@@ -52,13 +53,13 @@ window.draw=t=>{t=Math.floor(t*15+1e-6)/15;let shake=0;for(const s of SL)if(t>=s
   const q=CR+1.05,u=seg(t,q,q+.28);if(t>=q){const hit=t>=TAP&&t<TAP+.12,[X,Y,Rr]=fly(3);const word=(t>=TAP?`<rect x="-178" y="-48" width="352" height="92" fill="#F6D23E" opacity=".85"/>`:'')+Tx('mitigate',0,26,96,'style="font-family:Newsreader;font-weight:600"');a+=G(500+X,mix(-300,1395,inn(u))+Y,-5+Rr,hit?.94:1,sheet(20,470,430,word));if(t<q+.55)a+=impact(500,1395,seg(t,q+.28,q+.55))}
   if(t>=8.65&&t<10.1){const p1=out(seg(t,8.65,9.05)),b=t>=9.05&&t<TAP+.06?1:0,z=seg(t,TAP+.35,TAP+.75);const hx=mix(1500,590,p1)+z*1000,hy=mix(1900,1440,p1)+z*300+(t<TAP&&t>8.95?-26:0);
    a+=G(hx,hy,-28,1,P('M-34 40 C-40 -10 -34 -52 0 -54 C34 -52 40 -10 36 60 L40 210 C70 190 110 196 118 226 C150 214 184 232 186 262 C214 258 236 276 234 306 L226 480 C216 600 60 610 -10 560 L-120 400 C-150 356 -100 316 -62 352 L-32 384 Z','#F3C9A8',12)+P('M-18 -26 q18 -16 34 0','none',7))}
-  if(t>=TAP+.06&&t<10.7){const pz=spr(seg(t,TAP+.06,TAP+.5)),z=t>FLY?(t-FLY):0;a+=G(400,1060-z*z*700,-4+Math.sin(t*6)*2,pz,P('M-250 -120 C-250 -200 250 -210 256 -116 C262 -10 240 40 90 44 L40 130 L0 48 C-200 52 -250 20 -250 -120 Z','#F6D23E',12)+Tx('減輕',0,-22,170))}}
+  if(t>=TAP+.06&&t<10.7){const pz=spr(seg(t,TAP+.06,TAP+.5)),z=t>FLY?(t-FLY):0;a+=G(400,1060-z*z*700,-4+Math.sin(t*6)*2,pz,P('M-250 -120 C-250 -200 250 -210 256 -116 C262 -10 240 40 90 44 L40 130 L0 48 C-200 52 -250 20 -250 -120 Z',ACC,12)+Tx('減輕',0,-22,170))}}
  // 葉子：平常飄在頭上，被壓的時候躲到旁邊
  {let lx=CX+Math.sin(t*3)*12,ly=FLOOR-h-70+Math.sin(t*4)*8,r=-6+Math.sin(t*3)*7;const s=io(seg(t,1.55,1.8))*(1-io(seg(t,BOING,BOING+.5)));lx=mix(lx,935+Math.sin(t*2)*8,s);ly=mix(ly,FLOOR-(t>5?mix(150,40,seg(t,5,5.6)):200)+Math.sin(t*4)*10,s);r=mix(r,t>5?58:20,s);if(t<CR+.6||t>=FLY)a+=G(lx,ly,r,1.5,P(LF,'#5DB35E',10))}
  // 字
  if(t<2.45){const p0=t<.02?1:1,q=seg(t,2.3,2.45);a+=G(560,430-q*700,Math.sin(Math.floor(t*4)*2)*.8,1,P('M-420 -190 C-430 -250 400 -262 418 -190 C440 -60 430 120 380 134 L270 138 L330 236 L160 142 C-60 150 -390 150 -410 120 C-436 20 -430 -90 -420 -190 Z','#fff',12)+Tx('教授：',-245,-84,92)+Tx('就讀一篇而已',0,62,128))}
  if(t>=5.05&&t<5.95)a+=cap('……',t,5.05,5.95,560,150);
- if(t>=11){a+=cap('不會的字，點一下',t,11,99,420,122);if(t>=11.25){const p2=spr(seg(t,11.25,11.7));a+=G(540,600,-1.5,p2,P('M-330 -72 L326 -80 L334 58 L-322 66 Z','#F6D23E',11)+Tx('Pip　網址在自介',0,22,78))}}
+ if(t>=11){a+=cap('不會的字，點一下',t,11,99,420,122);if(t>=11.25){const p2=spr(seg(t,11.25,11.7));a+=G(540,600,-1.5,p2,P('M-330 -72 L326 -80 L334 58 L-322 66 Z',ACC,11)+Tx('Pip　網址在自介',0,22,78))}}
  // 第二篇
  if(t>12.4){const u=seg(t,12.75,S2);a+=`<ellipse cx="540" cy="${FLOOR+12}" rx="${mix(60,330,seg(t,12.4,S2))}" ry="22" fill="${K}" opacity=".22"/>`;a+=G(CX,mix(-60,FLOOR-430,inn(u)),-3,1,slab('第二篇',150,660,'#E79A8B',3))}
  const sd=1+Math.floor(t*7.5)%6;
