@@ -604,7 +604,7 @@ body.desk.side:not(.split) #pop.side{right:12px;width:calc(var(--sideW) - 6px);b
 .actrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .act{border:1px solid var(--line);background:var(--chrome);color:var(--ink);border-radius:4px;padding:4px 10px;font-size:13.5px;font-weight:700;box-shadow:none}
 .act.on{background:var(--mustard);color:#1E1A17;border-color:#1E1A17}
-.notebox{margin-top:10px}
+.notebox{margin-top:10px}.ndlab{margin-bottom:4px;color:var(--muted);font-size:14px}
 .notebox textarea{width:100%;min-height:86px;font:15px/1.6 var(--f-ui);border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--desk);color:var(--ink);resize:vertical}
 /* dual view */
 #article.dual{max-width:1180px}
@@ -801,7 +801,13 @@ body.reading .brand,body.reading .webnav,body:not(.reading) .backbtn,body:not(.r
 #colBar[hidden],#colHint[hidden],body.split #colBar,body.barsoff #colBar,body.annon #colBar{display:none}
 #colBar .cb{display:flex;gap:8px}#colBar button{flex:1;min-height:44px;margin:0;font:700 15px var(--f-ui);color:var(--ink);background:var(--chrome);border:1px solid var(--ink);border-radius:4px;cursor:pointer}#colBar button.primary{background:var(--accent);border-color:var(--accent);color:#FFF6EC}#colBar button:disabled{opacity:.4;cursor:default}
 #colHint{display:flex;gap:12px;align-items:center;padding:6px 6px 0;font-size:15px;line-height:1.5}#colHint svg{flex:none;width:44px;height:36px}
-body.colbar #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.colbar #viewer{padding-bottom:120px}
+body.colbar #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+#undo{--b:var(--undoB,calc(28px + env(safe-area-inset-bottom,0px)));position:fixed;left:50%;transform:translateX(-50%);bottom:var(--b);z-index:51;width:max-content;display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:min(94vw,460px);padding:0 4px 0 16px;background:var(--ink);color:var(--desk);border:1px solid var(--line);border-radius:4px;font-size:15px}
+#undo[hidden]{display:none}#undo button{flex:none;min-width:60px;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:700 15px/1 var(--f-ui);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+body.colbar #undo{--b:var(--undoB,calc(86px + env(safe-area-inset-bottom,0px)))}
+body.undoing #toast,body.undoing.colbar #toast{bottom:calc(var(--undoB,calc(86px + env(safe-area-inset-bottom,0px))) + 56px)}
+@media (pointer:coarse){#pop .act,#pop .hb,#pop .lk,#pop .chipbtn,#pop .phr{min-height:44px;min-width:44px}#pop .x,#pop .spk{width:44px;height:44px}#pop .accbtn{min-width:44px;height:44px;border-radius:22px}#pop .actrow,#pop .mkpick,#pop .notebox .row{gap:8px}#pop .act{padding:4px 12px;font-size:14.5px}}
+body.colbar #viewer{padding-bottom:120px}
 #fullBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top,0px));z-index:60;width:min(640px,calc(100vw - 32px));box-sizing:border-box}
 #fullBar .fbb{display:flex;gap:8px;flex-wrap:wrap}
 .dlgc p.wwarn{background:var(--warn-bg);color:var(--warn-ink);border-radius:var(--r2);padding:10px 12px}
@@ -1587,6 +1593,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
 </div>
 <div id="printView"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="undo" role="status" hidden><span id="undoTxt"></span><button type="button" id="undoGo">復原</button></div>
 <div id="fullBar" class="banner" role="alert" hidden><span id="fullTx"></span><span class="fbb"><button type="button" id="fullExp">匯出備份</button><button type="button" id="fullSet">去設定</button></span></div>
 <div class="dlg" id="dlgWipe" hidden>
   <div class="dlgc" role="dialog" aria-modal="true" aria-label="清除這台裝置的閱讀紀錄">
@@ -2435,7 +2442,13 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){ if(!RV.flip){ e.preventDefault(); RV.flip=true; drawRv(); } }
   else if(RV.flip&&/^[123]$/.test(e.key)) gradeRv(+e.key-1);
 });
-$("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}); b.dataset.keys.split(",").forEach(k=>{ delete dict[k]; wd[k]=Date.now(); }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords(); });
+$("#words").addEventListener("click",e=>{ const b=e.target.closest("[data-keys]"); if(!b) return; const wd=getJSON("yidu:wdel",{}), t=Date.now(), was=b.dataset.keys.split(",").map(k=>[k,dict[k],wd[k]]).filter(x=>x[1]), at=syncMark();
+  was.forEach(([k])=>{ delete dict[k]; wd[k]=t; }); store.set("yidu:wdel",JSON.stringify(wd)); saveDict(); renderWords();
+  if(was.length) offerUndo("word",n=>"已刪除"+(n>1?" "+n+" 個生字":"「"+(was[0][1].kind==="zh"?was[0][1].lemma:was[0][0])+"」"),()=>{ const w=getJSON("yidu:wdel",{}), same=syncMark()===at;
+    was.forEach(([k,x,o])=>{ if(dict[k]) return; if(same){ if(o) w[k]=o; else delete w[k]; } else x.t=Math.max(Date.now(),(w[k]||t)+1); dict[k]=x; });   // 刪除已經同步出去的話，時間要比刪除晚，才不會又被刪掉
+    store.set("yidu:wdel",JSON.stringify(w)); saveDict(); if(view==="dict") renderWords(); });
+});
+const syncMark=()=>syncing?NaN:syncN+"|"+store.get("yidu:lastsync");
 function save(){ if(!doc) return true; stampMeta(doc); pullMeta();
   const raw=store.get(doc.key); if(raw&&raw!==doc.zhRaw&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(raw);   // 別的分頁剛翻好的段落也留著
   doc.zhRaw=JSON.stringify(doc.paras.map(p=>p.zh||"")); store.set(doc.key,doc.zhRaw); return saveMeta(); }
@@ -2498,11 +2511,12 @@ async function migrateKey(d){
     olds.sort((a,b)=>((getJSON("yidu:meta:"+b,{}).t)||0)-((getJSON("yidu:meta:"+a,{}).t)||0));
     let moved=0; const cur=d.meta||normMeta({}), rk=olds.find(k=>k!==d.key&&!k.startsWith(pre));
     for(const ok of olds){
-      const tx=T[ok], zh=getJSON(ok,[]), m=normMeta(getJSON("yidu:meta:"+ok,{}));
+      const tx=T[ok], zh=getJSON(ok,[]), m=normMeta(getJSON("yidu:meta:"+ok,{})), nd=getJSON("yidu:nd:"+ok,{});
       if(Array.isArray(tx)) tx.forEach((t,i)=>{ const j=idx[normT(t)]; if(j==null) return;
         if(zh[i]&&!d.paras[j].zh){ d.paras[j].zh=zh[i]; moved++; }
         if(m.hl[i]!=null&&cur.hl[j]==null){ cur.hl[j]=m.hl[i]; moved++; }
         if(m.notes[i]!=null&&cur.notes[j]==null){ cur.notes[j]=m.notes[i]; moved++; }
+        if(nd[i]&&!getDraft(d.key,j)){ putDraft(d.key,j,nd[i]); putDraft(ok,i,null); }
         if(m.bm.includes(i)&&!cur.bm.includes(j)){ cur.bm.push(j); moved++; } });
       try{ const n=await DB.nget(ok), here=await DB.nget(d.key); if(n&&!here){ n.key=d.key; await DB.nput(n); moved++; } else if(n&&rk&&!noteBusy(d.key)) await DB.nmod(d.key,c=>{ const y=addNote(c,n,ok); if(y&&!sameNote(y,c)) moved++; return y; }); }catch(e){}
     }
@@ -2554,6 +2568,25 @@ function mergeMeta(a,b){
   return out;
 }
 function saveMeta(){ if(!doc) return true; stampMeta(doc); pullMeta(); doc.metaRaw=JSON.stringify(doc.meta); store.set("yidu:meta:"+doc.key,doc.metaRaw); if(!store.get(doc.key)) store.set(doc.key,"[]"); syncSoon(); return !PEND.has(doc.key)&&!PEND.has("yidu:meta:"+doc.key); }
+/* 改某一份文件的重點或段落筆記；那份現在沒打開也可以 */
+function editMeta(key,fn){
+  if(doc&&doc.key===key){ pullMeta(); fn(doc.meta); saveMeta(); return; }
+  const d={meta:normMeta(getJSON("yidu:meta:"+key,{}))}; snapMeta(d); fn(d.meta); stampMeta(d); store.set("yidu:meta:"+key,JSON.stringify(d.meta)); syncSoon();
+}
+const bothNotes=(a,b)=>!a||b.includes(a)?b:a.includes(b)?a:a+"\n\n"+b;
+/* 段落筆記的草稿：yidu:nd:文件＝{段:{t:打的字,b:開始打字時的正式筆記}}。只留在這台裝置，不同步 */
+const getDraft=(key,pid)=>getJSON("yidu:nd:"+key,{})[pid];
+function putDraft(key,pid,d){ const k="yidu:nd:"+key, o=getJSON(k,{}); if(d) o[pid]=d; else if(o[pid]) delete o[pid]; else return; if(Object.keys(o).length) store.set(k,JSON.stringify(o)); else store.del(k); }
+/* 打開編輯框：有草稿就接著寫 */
+function editNote(focus){ const d=getDraft(doc.key,pop.pid); if(d&&$("#toast").textContent===KEPT) $("#toast").hidden=true; pop.editNote=true; pop.noteFocus=!!focus; pop.noteOld=!!d; pop.noteDraft=d?d.t:null; pop.noteBase=d?d.b:doc.meta.notes[pop.pid]||""; }
+function endNote(){ pop.editNote=pop.noteTyped=false; pop.noteDraft=null; putDraft(doc.key,pop.pid,null); }
+const KEPT="筆記還沒儲存，草稿先幫你留著。點同一段就能接著寫。";
+function leaveNote(){ if(doc&&pop&&pop.editNote&&pop.noteTyped&&getDraft(doc.key,pop.pid)) toast(KEPT); }
+function undoNote(key,pid,label,old,draft){ offerUndo("note",n=>n>1?"剛剛刪除或取消了 "+n+" 則筆記":label,()=>{
+  if(old) editMeta(key,m=>{ m.notes[pid]=bothNotes(m.notes[pid],old); });
+  if(draft){ const d=getDraft(key,pid); putDraft(key,pid,d?{t:bothNotes(d.t,draft.t),b:d.b}:draft); }
+  if(doc&&doc.key===key&&pop&&pop.kind==="para"&&pop.pid===pid&&pop.view==="main"){ if(draft) editNote(true); drawPop(); }
+  else if(draft) toast("草稿放回來了，點那一段就能接著寫。"); }); }
 let posT=null;
 function savePos(){
   if(!doc||!reading()||doc.dual) return; clearTimeout(posT);
@@ -3399,7 +3432,7 @@ function applyMarks(){
   articleEl.querySelectorAll(".ap").forEach(ap=>setMk(ap,hl[+ap.dataset.p]));
 }
 function openPara(pid,word,x,y){
-  hideSel();
+  hideSel(); if(word||!pop||pop.pid!==pid) leaveNote();
   if(pop&&pop.kind==="para"&&pop.pid===pid&&!word&&pop.view==="main"){ closePop(); return; }
   if(word){
     if(pop&&pop.kind==="para"&&pop.view==="word"&&pop.word===word&&pop.pid===pid){ closePop(); return; }
@@ -3412,13 +3445,13 @@ function openPara(pid,word,x,y){
   showMark(null); showParaView();
 }
 function showParaView(){
-  const pid=pop.pid; pop.view="main"; showMark(null);
+  const pid=pop.pid; pop.view="main"; if(getDraft(doc.key,pid)) editNote(); showMark(null);
   pushHist(pid); setHL(pid); drawPop(true);
   const p=doc.paras[pid]; if(!p.zh&&!p.busy) translatePara(pid);
 }
 let selCtl=null;
 function openSel(text,rect,ctx){
-  hideSel(); setHL(-1); showMark(null); stopSpeak();
+  hideSel(); leaveNote(); setHL(-1); showMark(null); stopSpeak();
   const clean=text.replace(/[^A-Za-z'’\- ]+/g," ").replace(/\s+/g," ").trim();
   const nw=clean?clean.split(" ").length:0;
   const base={kind:"sel",text,ax:rect.left+rect.width/2,ay:rect.bottom,st:viewer.scrollTop,zh:"",busy:false};
@@ -3432,13 +3465,13 @@ function openSel(text,rect,ctx){
   if(nw>=2&&nw<=5&&clean.length<=60&&clean.length>=text.trim().length-3){ pop=Object.assign(base,{view:"phrase",phrase:clean.toLowerCase(),sentence:ctx?sentenceIn(ctx,clean.split(" ")[0]):""}); openPhrase(); return; }
   pop=Object.assign(base,{view:"main"}); drawPop(true); translateSel();
 }
-function closePop(){ selCtl&&selCtl.abort(); pop=null; $("#pop").hidden=true; setHL(-1); showMark(null); stopSpeak(); if(sideOn()) drawPop(); }
+function closePop(){ leaveNote(); selCtl&&selCtl.abort(); pop=null; $("#pop").hidden=true; setHL(-1); showMark(null); stopSpeak(); if(sideOn()) drawPop(); placeUndo(); }
 function errBlock(e){ return '<div class="err">'+esc(errMsg(e))+"</div>"+(e&&e.code==="no_key"?'<div class="pf"><button class="lk" data-a="settings">看怎麼免費申請</button></div>':""); }
 const act=(a,label,on)=>'<button class="act'+(on?" on":"")+'" data-a="'+a+'">'+label+"</button>";
 
 function drawPop(fresh){
   const el=$("#pop");
-  const ta=el.querySelector("textarea"); if(ta&&pop) pop.noteDraft=ta.value;
+  const ta=el.querySelector("textarea"); if(ta&&pop&&pop.editNote&&pop.ta===ta) pop.noteDraft=ta.value;   // 只讀自己這一段的編輯框
   if(!pop){
     if(sideOn()){ el.innerHTML='<div class="sidempty"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(ZH()?"點段落看這段重點，選取一個詞<br>可以請 AI 解釋它的意思。":"點單字查字典，點標點或段落空白處翻譯整段。<br>翻過的段落會留在下面，方便回頭看。")+'</span></div>'+histHTML(); el.hidden=false; placeSide(el); }
     else el.hidden=true;
@@ -3492,7 +3525,7 @@ function drawPop(fresh){
     else if(p.err) h+=errBlock(p.err)+(p.err.code!=="no_key"?'<div class="pf"><button class="lk" data-a="retry">再試一次</button></div>':"");
     else h+='<div class="zh muted">'+(ZH()?"整理中…":"翻譯中…")+'</div>';
     if(pop.plain||pop.plainBusy) h+='<div class="here"><span class="lab">說白一點</span>'+(pop.plain?esc(pop.plain):'<span class="muted">整理中…</span>')+"</div>";
-    if(pop.editNote) h+='<div class="notebox"><textarea id="noteIn" aria-label="段落筆記" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
+    if(pop.editNote) h+='<div class="notebox">'+(m.notes[pid]&&m.notes[pid]!==pop.noteBase?'<div class="here"><span class="lab">這段的筆記後來有改過，儲存時兩份都會留</span>'+esc(m.notes[pid])+"</div>":"")+(pop.noteOld?'<div class="ndlab">上次還沒儲存的草稿</div>':"")+'<textarea id="noteIn" aria-label="段落筆記" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
     else if(m.notes[pid]) h+='<div class="here"><span class="lab">我的筆記</span>'+esc(m.notes[pid])+"</div>";
     if(pop.mkPick) h+='<div class="mkpick">'+Object.keys(MKN).map(c=>'<button class="act mkc mkc-'+c+(m.hl[pid]&&hlCol(m.hl[pid])===c?" on":"")+'" data-a="mkc" data-c="'+c+'">'+MKN[c]+"</button>").join("")+(m.hl[pid]?'<button class="act" data-a="mkc" data-c="">取消重點</button>':"")+"</div>";
     h+='<div class="actrow">'+act("plain","說白一點")+(ZH()?"":act("read",speaking?"停止朗讀":"朗讀英文",speaking))+act("bm",m.bm.includes(pid)?"已加書籤":"加書籤",m.bm.includes(pid))+act("mk",m.hl[pid]?"重點："+MKN[hlCol(m.hl[pid])]:"畫重點",!!m.hl[pid])+(pop.editNote?"":act("note",m.notes[pid]?"編輯筆記":"寫筆記"))+(p.zh&&!p.busy?act("copy",ZH()?"複製重點":"複製譯文"):"")+"</div>";
@@ -3504,7 +3537,7 @@ function drawPop(fresh){
   }
   if(sideOn()) h+=histHTML();
   el.innerHTML=h; el.hidden=false; placePop(fresh);
-  const nt=el.querySelector("#noteIn"); if(nt&&fresh!==false&&pop.noteFocus){ pop.noteFocus=false; nt.focus(); }
+  const nt=pop&&el.querySelector("#noteIn"); if(nt) pop.ta=nt; placeUndo(); if(nt&&fresh!==false&&pop.noteFocus){ pop.noteFocus=false; nt.focus(); }
 }
 function placePop(fresh){
   const el=$("#pop"); if(!pop||el.hidden) return;
@@ -3542,12 +3575,16 @@ $("#pop").addEventListener("click",e=>{
   else if(a==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); const ok=saveMeta(); drawPop(); if(ok) toast(i>=0?"已移除書籤":"已加書籤"); }
   else if(a==="mk"){ pop.mkPick=!pop.mkPick; drawPop(); }
   else if(a==="mkc"){ const c=b.dataset.c; if(c) doc.meta.hl[pid]=c; else delete doc.meta.hl[pid]; store.set("yidu:lastmk",c||store.get("yidu:lastmk")||"y"); pop.mkPick=false; const ok=saveMeta(); applyMarks(); setHL(pid); drawPop(); if(ok) toast(c?"已畫成「"+MKN[c]+"」重點":"已取消重點"); }
-  else if(a==="note"){ pop.editNote=true; pop.noteDraft=null; pop.noteFocus=true; drawPop(); }
-  else if(a==="notecancel"){ pop.editNote=false; pop.noteDraft=null; drawPop(); }
-  else if(a==="notesave"){ const v=($("#noteIn")||{}).value||""; if(v.trim()) doc.meta.notes[pid]=v.trim(); else delete doc.meta.notes[pid]; pop.editNote=false; pop.noteDraft=null; const ok=saveMeta(); drawPop(); if(ok) toast("筆記已儲存"); }
-  else if(a==="notedel"){ delete doc.meta.notes[pid]; pop.editNote=false; pop.noteDraft=null; saveMeta(); drawPop(); }
+  else if(a==="note"){ editNote(true); drawPop(); }
+  else if(a==="notecancel"){ const key=doc.key, d=getDraft(key,pid); endNote(); drawPop(); if(d) undoNote(key,pid,"已取消，筆記沒有儲存","",d); }
+  else if(a==="notesave"){ const v=(($("#noteIn")||{}).value||"").trim(); pullMeta(); const old=doc.meta.notes[pid]||"", base=pop.noteBase||"", moved=old!==base;   // moved＝打字途中，另一台或別的分頁改過這一段
+    if(v) doc.meta.notes[pid]=moved?bothNotes(old,v):v; else if(!moved) delete doc.meta.notes[pid]; endNote(); const ok=saveMeta(); drawPop();
+    if(!v&&old&&!moved) undoNote(doc.key,pid,"已刪除這段筆記",old); else if(ok) toast(!moved||!old?"筆記已儲存":v?"這段筆記在別的地方也改過，兩份都留下來了。":"這段筆記在別的地方改過，先幫你留著。"); }
+  else if(a==="notedel"){ pullMeta(); const key=doc.key, old=doc.meta.notes[pid], d=getDraft(key,pid); delete doc.meta.notes[pid]; endNote(); saveMeta(); drawPop(); undoNote(key,pid,"已刪除這段筆記",old,d); }
   else if(a==="copy"){ const t=doc.paras[pid].zh; try{ navigator.clipboard.writeText(t).then(()=>toast(ZH()?"已複製重點":"已複製譯文"),()=>toast("無法複製，請長按譯文手動選取。")); }catch(err){ toast("無法複製，請長按譯文手動選取。"); } }
 });
+
+$("#pop").addEventListener("input",e=>{ if(e.target.id!=="noteIn"||!doc||!pop||pop.ta!==e.target) return; const v=e.target.value, b=pop.noteBase||""; pop.noteTyped=true; putDraft(doc.key,pop.pid,v.trim()&&v.trim()!==b?{t:v,b}:null); });
 
 async function translatePara(pid){
   const p=doc.paras[pid]; if(p.busy) return;
@@ -4148,7 +4185,7 @@ $("#bkFile").addEventListener("change",async e=>{
     syncSoon(); toast("已合併備份：生字本 "+(Object.keys(j.words).length-lost)+" 個字，"+Object.keys(j.docs).length+" 份文件的紀錄。"+(lost?"另外 "+lost+" 個字你在備份後刪掉了，沒有加回來。":""));
   }catch(err){ toast("匯入失敗："+((err&&err.message)||"檔案格式不對")); }
 });
-const docKeys=()=>store.keys().filter(k=>/^yidu:(doc|meta|ocr|mig):/.test(k||""));
+const docKeys=()=>store.keys().filter(k=>/^yidu:(doc|meta|ocr|mig|nd):/.test(k||""));
 $("#wipe").onclick=async()=>{
   const rec=await DB.all().catch(()=>[]), only=rec.filter(r=>!r.cloudId).length; let docs=0, marks=0;
   for(const k of store.keys()){ if(!k) continue;
@@ -4163,7 +4200,7 @@ $("#wipeExp").onclick=()=>$("#bkExp").onclick();
 $("#fullExp").onclick=()=>$("#bkExp").onclick();
 $("#fullSet").onclick=()=>openDrawer("set");
 $("#wipeGo").onclick=async()=>{
-  $("#dlgWipe").hidden=true; let ok=true; const had=!!doc;
+  $("#dlgWipe").hidden=true; hideUndo(); let ok=true; const had=!!doc;
   await flushNote(); clearTimeout(posT); clearTimeout(syncT); doc=null; // 先停下所有會寫回資料的動作
   for(let i=0;syncing&&i<50;i++) await new Promise(r=>setTimeout(r,200));
   clearTimeout(syncT);
@@ -4344,7 +4381,7 @@ async function applyMerged(M){
   }
   if(view==="home") renderRecent(); if(view==="dict") renderWords(); if(view==="lib") renderLib();
 }
-let syncing=false, syncFails=0, syncT=null, syncQuiet=false, syncAcct=null;
+let syncing=false, syncN=0, syncFails=0, syncT=null, syncQuiet=false, syncAcct=null;
 function syncSoon(){ if(!store.get("yidu:gsigned")) return; store.set("yidu:dirty",Date.now()+"-"+Math.random().toString(36).slice(2,8)); syncLater(6000); }   // 每次修改都換一個記號，才看得出同步途中又改過
 function syncLater(ms){ clearTimeout(syncT); syncT=setTimeout(()=>{ if(gValid()) syncNow(true); else renderSync(); },ms); }
 async function syncNow(quiet){
@@ -4352,7 +4389,7 @@ async function syncNow(quiet){
   if(!gValid()) await gRefresh();
   if(!gValid()){ renderSync(); if(!quiet){ toast("請先連線 Google。"); openDrawer("set"); } return; }
   if(!(await acctOK(quiet))||syncing||!acctSame()) return;
-  syncing=true; syncQuiet=!!quiet; syncAcct=G.acct; renderSync(); let again=0;
+  syncing=true; syncN++; syncQuiet=!!quiet; syncAcct=G.acct; renderSync(); let again=0;
   try{
     await flushNote();
     const f=await driveFind("pip-sync.json");
@@ -5767,7 +5804,7 @@ $("#ctxMenu").addEventListener("click",e=>{
   else if(c==="plain"){ closePop(); openPara(pid,"",ctx.x,ctx.y); plainPara(); }
   else if(c==="mk"){ const k=b.dataset.k; if(k) doc.meta.hl[pid]=k; else delete doc.meta.hl[pid]; const ok=saveMeta(); applyMarks(); if(pop&&pop.pid===pid) drawPop(); if(ok) toast(k?"已畫成「"+MKN[k]+"」重點":"已取消重點"); }
   else if(c==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); if(saveMeta()) toast(i>=0?"已移除書籤":"已加書籤"); }
-  else if(c==="note"){ closePop(); openPara(pid,"",ctx.x,ctx.y); if(pop){ pop.editNote=true; pop.noteDraft=null; pop.noteFocus=true; drawPop(); } }
+  else if(c==="note"){ closePop(); openPara(pid,"",ctx.x,ctx.y); if(pop){ editNote(true); drawPop(); } }
   else if(c==="quote"){ const t=doc.paras[pid].t, lk=doc.type==="pdf"&&doc.pp&&doc.pp[pid]!=null?'<a class="plink" data-pg="'+(doc.pp[pid]+1)+'" contenteditable="false">p.'+(doc.pp[pid]+1)+"</a>":'<a class="plink" data-pid="'+pid+'" contenteditable="false">第'+(pid+1)+"段</a>";
     insertNote('<p>“'+esc(t.length>400?t.slice(0,400)+"…":t)+'” '+lk+"</p><div><br></div>"); toast("已引用到筆記本"); }
   else if(c==="say") speak(doc.paras[pid].t);
@@ -5811,6 +5848,16 @@ async function openSample(){
 }
 
 let tt=null;
+/* 「已刪除」加「復原」：自己一列，不會被同步等其他提示蓋掉。8 秒內連續刪同一類，會一起復原 */
+let UN=null, unT=null;
+function offerUndo(kind,label,fn){
+  const own=owner(); if(UN&&UN.kind===kind&&UN.own===own) UN.fns.push(fn); else UN={kind,own,fns:[fn]};
+  $("#undoTxt").textContent=typeof label==="function"?label(UN.fns.length):label; $("#undo").hidden=false; document.body.classList.add("undoing"); placeUndo();
+  clearTimeout(unT); unT=setTimeout(hideUndo,8000);
+}
+function hideUndo(){ clearTimeout(unT); UN=null; $("#undo").hidden=true; document.body.classList.remove("undoing"); }
+function placeUndo(){ if(!UN) return; const p=$("#pop"); document.body.style.setProperty("--undoB",!p.hidden&&p.classList.contains("sheet")?innerHeight-p.getBoundingClientRect().top+8+"px":""); }   // 手機的面板在下面，提示要放在它上面
+$("#undoGo").onclick=()=>{ const u=UN; hideUndo(); if(!u||stale()||u.own!==owner()) return; u.fns.reverse().forEach(f=>f()); };   // 中途換了帳號，就不能把前一個帳號的東西放進來
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,4200); }
 
 try{ Object.defineProperty(window,"__pip",{value:{get doc(){ return doc; },get view(){ return view; },buildExport:s=>buildExport(s),toDOCX,toPPTX,toTXT,toPDFiOS,mapPNG}}); }catch(e){}
