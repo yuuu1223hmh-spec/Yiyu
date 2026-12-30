@@ -12,3 +12,4 @@
 - 預覽：瀏覽器開 `stage2.html?f=v2#play`
 - `v10.js`（12 秒短片）用 v53 的實際截圖 `img/hk_*.png`，配樂是 `songs.py` 的 `drift`（沒有撥弦）
 - `films/doodle.html` + `render_doodle.js` + `score_doodle.py`：11 就讀一篇而已（塗鴉搞笑短片，每秒 15 格，自成一套，不用 stage2）
+  - 背景：`BG=fall`（黃變灰，定稿候選）、`yellow`、`gloom`、`night`、`class`、`desk`、`paper`
