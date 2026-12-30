@@ -4658,7 +4658,7 @@ function cleanImport(j){
   const ink=a=>arr(a).filter(k=>k&&Array.isArray(k.pts)&&k.pts.length&&k.pts.every(pt)&&fin(k.w)&&k.w>0&&k.w<200&&/^#[0-9a-f]{3,8}$/i.test(k.c)&&/^\w{1,12}$/.test(k.t)).map(k=>map(k,(v,n)=>n==="pts"||Array.isArray(v)&&pt(v)||/^(string|number|boolean)$/.test(typeof v)?v:undefined));
   const tree=(n,d)=>{ n=obj(n); const o={t:str(n.t,200),c:d<60?arr(n.c).slice(0,12).map(c=>tree(c,d+1)):[]}; if(n.q) o.q=str(n.q); if(n.p!=null&&num(n.p)) o.p=num(n.p); if(n.ph!=null&&num(n.ph)) o.ph=num(n.ph); if(Number.isInteger(n.pid)&&n.pid>=0) o.pid=n.pid; if(fin(n._a)) o._a=n._a; return o; };
   const note=n=>{ if(!n||typeof n!=="object"||!key(str(n.key))) return null; const o={key:str(n.key),name:str(n.name,500),t:tm(n.t),h:Math.min(num(n.h),1e5),html:cleanHTML(str(n.html,1e9)),ink:ink(n.ink),ann:map(n.ann,v=>Array.isArray(v)?ink(v):undefined)};
-    const cl=Object.entries(obj(n.clr)).filter(([k,v])=>/^[tia][0-9a-z]{1,24}$/.test(k)&&fin(v)); if(cl.length) o.clr=Object.fromEntries(cl.map(([k,v])=>[k,v<0?-tm(-v):tm(v)]));
+    const cl=Object.entries(obj(n.clr)).filter(([k,v])=>/^[tia][0-9a-z]{1,24}$/.test(k)&&fin(v)&&v<0); if(cl.length) o.clr=Object.fromEntries(cl.map(([k,v])=>[k,-tm(-v)]));   // 只收「放回來」的紀錄，匯入備份不會清掉這台的東西
     if(n.sum) o.sum=str(n.sum,60000); if(Array.isArray(n.chat)) o.chat=n.chat.slice(-40).map(m=>({r:obj(m).r==="a"?"a":"u",t:str(obj(m).t,60000)}));
     if(n.mm) o.mm=map(n.mm,v=>v&&v.tree?Object.assign(map(v,x=>typeof x==="number"||typeof x==="boolean"?x:typeof x==="string"?str(x):undefined),{tree:tree(v.tree,0)}):undefined); return o; };
   const out={v:1,t:tm(j.t),words:map(j.words,word),wdel:{},srs:map(j.srs,v=>map(v,x=>typeof x==="number"&&isFinite(x)?x:undefined)),
