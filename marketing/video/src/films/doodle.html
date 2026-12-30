@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>doodle</title><link rel="stylesheet" href="/fonts/all.css"><style>body{margin:0;background:#fff}#s{width:1080px;height:1920px;display:block}text{font-family:Iansui;fill:#1E1A17}</style><body><div id="r"></div><script>
+// 11 塗鴉短片：就讀一篇而已。整格都是 t 的函數，每秒 15 格，線條會抖
+const K='#1E1A17',DUR=13.4,FLOOR=1500,CX=540;const c01=x=>Math.min(1,Math.max(0,x)),mix=(a,b,p)=>a+(b-a)*p,seg=(t,a,b)=>c01((t-a)/(b-a)),out=x=>1-(1-x)**3,inn=x=>x*x,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,spr=x=>x>=1?1:1-Math.exp(-5.5*x)*Math.cos(17*x),rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v)};
+const P=(d,f='none',w=11,x='')=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" ${x}/>`;
+const G=(x,y,r,s,h)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${h}</g>`;
+const Tx=(s,x,y,z,o='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" stroke="${K}" stroke-width="${z*.022}" ${o}>${s}</text>`;
+const LF='M-37 5 C-29 -20 8 -24 32 -12 C20 17 -18 22 -37 5 Z';
+// 砸下來的東西：落地時間、名字、厚度、寬、砸完後 Pip 剩多高
+const SL=[[1.75,'論文',52,520,392,'#fff'],[2.75,'附錄',84,560,310,'#F6D23E'],[3.4,'參考文獻',112,600,232,'#93B4CF'],[3.85,'補充資料',92,560,168,'#fff'],[4.2,'這篇也看一下',122,640,112,'#E79A8B'],[4.45,'還有這篇',102,580,74,'#fff'],[4.65,'這篇很短',104,620,50,'#A6D3A0'],[4.82,'順便',92,540,36,'#F6D23E']];
+const NOTE=6.75,CR=7.1,TAP=9.1,FLY=9.75,BOING=9.95,S2=13.35;
+function pipH(t){if(t>=BOING)return mix(36,426,spr(seg(t,BOING,BOING+.9)));let h=426;for(const [q,,,,n] of SL)if(t>=q){const p=seg(t,q,q+.28);h=mix(h,n,spr(p))}return h}
+function pip(t,x,h,front){const sy=h/426,sx=1+(1-Math.min(1,sy))*1.25-(sy>1?(sy-1)*.6:0),k=2,sq=c01((.8-sy)/.35);const sh=t>1.8&&t<4.9&&sy<.95?(rnd(Math.floor(t*15))-.5)*9:0;x+=sh;
+ let o=`<g transform="translate(${x} ${FLOOR}) scale(${k*sx} ${k*sy}) translate(-100 -221)">`+P('M69 214 a13 7 0 1 0 26 0 a13 7 0 1 0 -26 0 M105 214 a13 7 0 1 0 26 0 a13 7 0 1 0 -26 0','#FBF0D6')+P('M100 32 C120 54 158 94 160 138 C162 184 134 206 98 207 C62 208 38 182 40 138 C42 96 78 56 100 32 Z','#FBF0D6')+P('M102 3 L108 17 L123 18 L112 28 L115 43 L102 35 L88 43 L92 28 L81 18 L96 17 Z','#F6D23E',9)+'</g>';
+ // 臉不跟著壓扁：越扁，眼睛越凸
+ const ey=FLOOR-(221-112)*k*sy-(sq*12),dx=mix(42,86,sq),R=mix(0,38,sq),bl=(t%2.3)<.13&&sq<.2;let lx=0,ly=0;
+ if(t>1.05&&t<1.75){lx=0;ly=-9}if(t>5&&t<CR){const q=t<5.35?0:1;ly=q?-15:0;lx=q?Math.sin((t-5.3)*3.4)*12:0}if(t>12.55){ly=-10}
+ const wide=(t>1.35&&t<1.75)||(t>12.7);
+ for(const s of[-1,1]){const X=x+s*dx+lx*(sq?0:1),Y=ey+(sq?0:ly);if(sq>.15)o+=`<circle cx="${X}" cy="${Y}" r="${R}" fill="#fff" stroke="${K}" stroke-width="9"/><circle cx="${X+lx}" cy="${Y+ly}" r="${t>5?11:7}" fill="${K}"/>`;else o+=wide?`<circle cx="${x+s*42}" cy="${ey}" r="25" fill="#fff" stroke="${K}" stroke-width="8"/><circle cx="${x+s*42}" cy="${ey-9}" r="8" fill="${K}"/>`:bl?P(`M${X-13} ${Y} h26`,'none',9):`<circle cx="${X}" cy="${Y}" r="12" fill="${K}"/>`}
+ const my=ey+mix(44,26,sq);if(sy>.2)o+=wide?`<ellipse cx="${x}" cy="${my+12}" rx="13" ry="18" fill="${K}"/>`:sq>.15?P(`M${x-26} ${my+16} q9 -14 18 0 q9 14 18 0 q9 -14 18 0`,'none',9):P(`M${x-15} ${my} h30`,'none',9);
+ return{o,sx,sy,x}}
+const arms=(p,t)=>{const hy=FLOOR-p.sy*426,ay=FLOOR-70*2*p.sy,w=118*p.sx;if(t>1.8&&t<4.7)return[-1,1].map(s=>P(`M${p.x+s*w*.95} ${ay} q${s*70} ${-20*p.sy} ${s*48} ${hy-ay+4}`,'none',11)).join('');if(t>=BOING+.25||t<1.8)return[-1,1].map(s=>P(`M${p.x+s*112} ${ay} q${s*40} 20 ${s*30} 62`,'none',11)).join('');return''};
+function slab(n,h,w,c,i){let o=P(`M${-w/2} ${-h} L${w/2-6} ${-h-4} L${w/2} -3 L${-w/2+5} 0 Z`,c);for(let q=0;q<h/16-1;q++)o+=`<path d="M${w/2-70} ${-h+14+q*16} h${44+rnd(i*9+q)*18}" stroke="${K}" stroke-width="4" opacity=".55"/><path d="M${-w/2+16} ${-h+14+q*16} h${30+rnd(i*7+q)*20}" stroke="${K}" stroke-width="4" opacity=".55"/>`;const z=Math.min(66,h*.82);return o+Tx(n,0,-h/2+z*.33,z)}
+function sheet(i,w=330,h=420,word){let o=P(`M${-w/2} ${-h/2} L${w/2} ${-h/2+6} L${w/2-5} ${h/2} L${-w/2+4} ${h/2-4} Z`,'#fff',9);for(let q=0;q<h/44-1;q++){const y=-h/2+44+q*44;if(word&&Math.abs(y)<72)continue;let d=`M${-w/2+30} ${y}`;const n=Math.floor((w-60-rnd(i*5+q)*70)/22);for(let a=0;a<n;a++)d+=` q5.5 ${a%2?9:-9} 11 0 t11 0`;o+=`<path d="${d}" fill="none" stroke="${K}" stroke-width="4" opacity=".6"/>`}return o+(word||'')}
+const LOOSE=[[250,1430,-24],[830,1425,20],[400,1455,9],[690,1450,-12],[180,1475,38],[905,1470,-34],[540,1420,3]];
+const impact=(x,y,p)=>p<=0||p>=1?'':[...Array(9)].map((_,i)=>{const a=Math.PI*(1+i/8),r=mix(40,190,out(p)),l=60*(1-p);return P(`M${x+Math.cos(a)*(r+230)} ${y+Math.sin(a)*r*.55} l${Math.cos(a)*l} ${Math.sin(a)*l*.6}`,'none',9)}).join('');
+const cap=(s,t,a,b,y,z,o='')=>{if(t<a||t>=b)return'';const p=spr(seg(t,a,a+.45));return G(540,y,Math.sin(Math.floor(t*4)*2.1)*.9,mix(.6,1,p),Tx(s,0,0,z,o))};
+window.draw=t=>{t=Math.floor(t*15+1e-6)/15;let shake=0;for(const s of SL)if(t>=s[0]&&t<s[0]+.2)shake=6+s[2]*.17;if(t>=CR+.45&&t<CR+.8)shake=30;const f=Math.floor(t*15),jx=(rnd(f)-.5)*shake,jy=(rnd(f+50)-.5)*shake;
+ let o='<rect width="1080" height="1920" fill="#FFFDF6"/>';for(let y=150;y<1920;y+=74)o+=`<path d="M0 ${y} H1080" stroke="#B9D3E6" stroke-width="4"/>`;o+='<path d="M96 0 V1920" stroke="#E79A8B" stroke-width="5"/>';
+ let a='';a+=P(`M20 ${FLOOR+4} q260 10 520 0 t520 2`,'none',9);const h=pipH(t),p=pip(t,CX,h);
+ if(t<CR+1.0||t>=FLY){a+=`<g>${p.o}${arms(p,t)}</g>`}
+ // 疊上去的論文
+ if(t<CR+1.2){let base=FLOOR-h+6;SL.forEach(([q,n,th,w,,c],i)=>{const wob=(i%2?1:-1)*(8+i*3);if(t<q-.34)return;if(t<q){a+=G(CX+wob,mix(-60,base,inn(seg(t,q-.34,q))),(i%2?5:-6),1,slab(n,th,w,c,i));return}
+  const y=base;base-=th;if(t>=CR){const u=t-CR,lean=u<.45?inn(u/.45):1,d=1;if(u<.45){a+=G(CX+wob+lean*(i+1)*(i+1)*4,y,lean*(3+i*1.6),1,slab(n,th,w,c,i))}else{const v=u-.45,X=CX+wob+(i+1)*(i+1)*4;a+=G(X+(i%2?1:-1)*(260+i*70)*v*2,y-520*v+2600*v*v,3+i*1.6+(i%2?1:-1)*v*320,1,slab(n,th,w,c,i))}}
+  else{const sw=t>5&&t<CR?Math.sin(t*5)*.5*i*.5:0;a+=G(CX+wob+sw*3,y,(i%2?.8:-.9)+sw*.25,1,slab(n,th,w,c,i));if(t<q+.3)a+=impact(CX,y-th/2,seg(t,q,q+.3))}});
+  // 最後一根稻草
+  if(t>=5.3&&t<CR+1){const n=seg(t,5.3,NOTE),top=base,nt=P('M-105 -78 L100 -84 L106 74 L-98 80 Z','#F6D23E',9)+Tx('明天要交',0,14,46);if(t<CR+.45){const u=t>=CR?inn((t-CR)/.45):0;a+=G(CX+20+Math.sin(n*13)*190*(1-n)+u*330,mix(-90,top-76,n)+u*30,Math.sin(n*13+1)*22*(1-n)+u*24,1,nt)}else{const v=t-CR-.45;a+=G(CX+350+v*200,base-46-300*v+2400*v*v,24+v*400,1,nt)}}}
+ // 凸眼睛要在論文前面
+ if(h<330&&t<CR+1&&t>2.7){a+=`<g>${p.o.slice(p.o.indexOf('</g>')+4)}</g>`}
+ // 散落一地、白旗、點一下、飄走
+ if(t>=CR+.55&&t<12){const fly=i=>{const u=Math.max(0,t-FLY-(i*.07%.4));return[Math.sin(u*4+i)*60*c01(u*2),-1250*u*u-260*u,Math.sin(u*3+i)*22*c01(u*2)]};
+  const up=out(seg(t,8.15,8.5));if(t>=8.15&&t<FLY+.5){const fx=700,fy=mix(1400,1010,up)+(t>FLY?(t-FLY)*900:0),w=Math.sin(t*9)*8;a+=G(fx,fy,w,1,P('M0 0 V420','none',14)+P('M4 4 C70 -26 130 34 236 2 L232 152 C140 184 70 122 4 154 Z','#fff',10)+Tx('救命',120,104,82))}
+  LOOSE.forEach(([x,y,r],i)=>{const q=CR+.6+i*.06,u=seg(t,q,q+.35),[X,Y,Rr]=fly(i);if(t>=q)a+=G(x+X,mix(-300,y,inn(u))+Y,r+Rr+(1-u)*60,.92,sheet(i))});
+  const q=CR+1.05,u=seg(t,q,q+.28);if(t>=q){const hit=t>=TAP&&t<TAP+.12,[X,Y,Rr]=fly(3);const word=(t>=TAP?`<rect x="-178" y="-48" width="352" height="92" fill="#F6D23E" opacity=".85"/>`:'')+Tx('mitigate',0,26,96,'style="font-family:Newsreader;font-weight:600"');a+=G(500+X,mix(-300,1395,inn(u))+Y,-5+Rr,hit?.94:1,sheet(20,470,430,word));if(t<q+.55)a+=impact(500,1395,seg(t,q+.28,q+.55))}
+  if(t>=8.65&&t<10.1){const p1=out(seg(t,8.65,9.05)),b=t>=9.05&&t<TAP+.06?1:0,z=seg(t,TAP+.35,TAP+.75);const hx=mix(1500,590,p1)+z*1000,hy=mix(1900,1440,p1)+z*300+(t<TAP&&t>8.95?-26:0);
+   a+=G(hx,hy,-28,1,P('M-34 40 C-40 -10 -34 -52 0 -54 C34 -52 40 -10 36 60 L40 210 C70 190 110 196 118 226 C150 214 184 232 186 262 C214 258 236 276 234 306 L226 480 C216 600 60 610 -10 560 L-120 400 C-150 356 -100 316 -62 352 L-32 384 Z','#F3C9A8',12)+P('M-18 -26 q18 -16 34 0','none',7))}
+  if(t>=TAP+.06&&t<10.7){const pz=spr(seg(t,TAP+.06,TAP+.5)),z=t>FLY?(t-FLY):0;a+=G(400,1060-z*z*700,-4+Math.sin(t*6)*2,pz,P('M-250 -120 C-250 -200 250 -210 256 -116 C262 -10 240 40 90 44 L40 130 L0 48 C-200 52 -250 20 -250 -120 Z','#F6D23E',12)+Tx('減輕',0,-22,170))}}
+ // 葉子：平常飄在頭上，被壓的時候躲到旁邊
+ {let lx=CX+Math.sin(t*3)*12,ly=FLOOR-h-70+Math.sin(t*4)*8,r=-6+Math.sin(t*3)*7;const s=io(seg(t,1.55,1.8))*(1-io(seg(t,BOING,BOING+.5)));lx=mix(lx,935+Math.sin(t*2)*8,s);ly=mix(ly,FLOOR-(t>5?mix(150,40,seg(t,5,5.6)):200)+Math.sin(t*4)*10,s);r=mix(r,t>5?58:20,s);if(t<CR+.6||t>=FLY)a+=G(lx,ly,r,1.5,P(LF,'#5DB35E',10))}
+ // 字
+ if(t<2.45){const p0=t<.02?1:1,q=seg(t,2.3,2.45);a+=G(560,430-q*700,Math.sin(Math.floor(t*4)*2)*.8,1,P('M-420 -190 C-430 -250 400 -262 418 -190 C440 -60 430 120 380 134 L270 138 L330 236 L160 142 C-60 150 -390 150 -410 120 C-436 20 -430 -90 -420 -190 Z','#fff',12)+Tx('教授：',-245,-84,92)+Tx('就讀一篇而已',0,62,128))}
+ if(t>=5.05&&t<5.95)a+=cap('……',t,5.05,5.95,560,150);
+ if(t>=11){a+=cap('不會的字，點一下',t,11,99,420,122);if(t>=11.25){const p2=spr(seg(t,11.25,11.7));a+=G(540,600,-1.5,p2,P('M-330 -72 L326 -80 L334 58 L-322 66 Z','#F6D23E',11)+Tx('Pip　網址在自介',0,22,78))}}
+ // 第二篇
+ if(t>12.4){const u=seg(t,12.75,S2);a+=`<ellipse cx="540" cy="${FLOOR+12}" rx="${mix(60,330,seg(t,12.4,S2))}" ry="22" fill="${K}" opacity=".22"/>`;a+=G(CX,mix(-60,FLOOR-430,inn(u)),-3,1,slab('第二篇',150,660,'#E79A8B',3))}
+ const sd=1+Math.floor(t*7.5)%6;
+ document.getElementById('r').innerHTML=`<svg id="s" viewBox="0 0 1080 1920"><filter id="b" x="0" y="0" width="1080" height="1920" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="${sd}"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter>${o}<g filter="url(#b)" transform="translate(${jx} ${jy})">${a}</g></svg>`};
+window.BOOT=Promise.all([document.fonts.load('40px Iansui','就讀一篇而已救命減輕'),document.fonts.load('600 40px Newsreader','a')]).then(()=>draw(0));
+if(location.hash==='#play')BOOT.then(()=>{const a=performance.now();(function f(){draw(((performance.now()-a)/1000)%DUR);requestAnimationFrame(f)})()});
+</script></body></html>
