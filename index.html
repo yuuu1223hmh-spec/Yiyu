@@ -266,6 +266,9 @@ body.side #viewer{margin-right:calc(var(--sideW) + 20px)}
 /* dialogs */
 .dlg{position:fixed;inset:0;z-index:40;background:rgba(30,26,23,.45);display:grid;place-items:center;padding:16px}
 .dlgc{background:var(--chrome);border:1px solid var(--line);border-radius:var(--r1);width:min(640px,100%);padding:18px;box-shadow:none}
+.dlg{overflow-y:auto;overscroll-behavior:contain}
+#dlgExport .dlgc{box-sizing:border-box;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
+#dlgExport .dlgc>.row:last-child{position:sticky;bottom:0;z-index:1;margin:14px -18px 0;padding:10px 18px 14px;background:var(--chrome);border-top:1px solid var(--line)}
 .dlgc h2{font-family:var(--f-hand);font-size:23px;margin:0 0 4px}
 .dlgc p{margin:0 0 10px;color:var(--muted);font-size:14.5px;line-height:1.6}
 .dlgc textarea{width:100%;min-height:220px;max-height:55vh;font:16px/1.6 var(--f-en);border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--desk);color:var(--ink);resize:vertical}
@@ -631,7 +634,7 @@ body.desk.side:not(.split) #pop.side{right:12px;width:calc(var(--sideW) - 6px);b
 .dualbar button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--chrome);color:var(--ink);border-radius:var(--r2);padding:6px 12px;cursor:pointer;box-shadow:none}
 .dualbar button.primary{background:var(--accent);color:var(--accent-ink)}
 .drow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:10px 0;border-bottom:1.5px dashed var(--line)}
-.drow .ap{margin:0}
+.drow .ap{margin:0}#article.dual{overflow-anchor:none}
 .drow .dz{font-family:var(--f-ui);font-size:var(--zhsize);line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:760px){.drow{grid-template-columns:minmax(0,1fr);gap:6px}}
 /* tools / panes */
@@ -2124,11 +2127,21 @@ function histHTML(){
   if(!items.length) return "";
   return '<div class="hist"><span class="lab">'+(ZH()?"看過的段落":"翻過的段落")+'</span>'+items.map(i=>'<button class="hi" data-a="hist" data-pid="'+i+'"><span>'+esc(doc.paras[i].zh)+"</span></button>").join("")+"</div>";
 }
-function scrollToPara(pid){
+/* 正在讀哪一段：離畫面上緣約 150px 的那一段 */
+function readingPara(){
+  if(!doc||viewer.scrollTop<40&&(doc.dual||PV.mode==="scroll"||!doc.pages||!doc.cur)) return -1;
+  const y=viewer.getBoundingClientRect().top+150;
+  if(doc.type==="pdf"&&!doc.dual){ const n=curPage()-1; let best=-1;
+    for(const pg of doc.pages.slice(Math.max(0,n-1),n+2)) for(const it of pg.items){ if(it.para<0||!it.el||(best>=0&&it.para>=best)) continue; const r=it.el.getBoundingClientRect(); if(r.height&&r.bottom>y&&r.top<y+viewer.clientHeight/2) best=it.para; }
+    return best>=0?best:doc.pp?doc.pp.findIndex(p=>p>=n):-1; }
+  for(const el of articleEl.querySelectorAll(doc.dual?".drow":".ap")) if(el.getBoundingClientRect().bottom>y) return +(doc.dual?el.querySelector(".ap"):el).dataset.p;
+  return -1;
+}
+function scrollToPara(pid,now){
   let y=null, x=viewer.scrollLeft;
   if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); y=pg.el.offsetTop+(it.r?it.r.t:0); if(colOn()){ const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(py-it.z)*scale; x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
   else { const ap=articleEl.querySelector('.ap[data-p="'+pid+'"]'); if(ap){ y=ap.offsetTop; let o=ap.offsetParent; while(o&&o!==articleEl&&o!==viewer){ y+=o.offsetTop; o=o.offsetParent; } if(o===articleEl) y+=articleEl.offsetTop; } }
-  if(y!==null) viewer.scrollTo({top:Math.max(0,y-140),left:x,behavior:"smooth"});
+  if(y!==null) viewer.scrollTo({top:Math.max(0,y-140),left:x,behavior:now?"instant":"smooth"});
 }
 function showView(v){
   if(reading()&&doc){ doc.scroll=viewer.scrollTop; doc.scrollX=viewer.scrollLeft; }
@@ -2623,9 +2636,9 @@ function undoNote(key,pid,label,old,draft){ offerUndo("note",n=>n>1?"剛剛刪�
   else if(draft) toast("草稿放回來了，點那一段就能接著寫。"); },old?"":key+"|"+pid); }
 let posT=null;
 function savePos(){
-  if(!doc||!reading()||doc.dual) return; clearTimeout(posT);
-  posT=setTimeout(()=>{ if(!doc||!reading()||doc.dual) return;
-    if(doc.type==="pdf"){ const cur=curPage(); if(doc.meta.pos&&doc.meta.pos.p===cur) return; doc.meta.pos={p:cur}; }
+  if(!doc||!reading()||(doc.dual&&doc.type!=="pdf")) return; clearTimeout(posT);
+  posT=setTimeout(()=>{ if(!doc||!reading()||(doc.dual&&doc.type!=="pdf")) return;
+    if(doc.type==="pdf"){ const cur=doc.dual?((doc.pp||[])[Math.max(0,readingPara())]||0)+1:curPage(); if(doc.meta.pos&&doc.meta.pos.p===cur) return; doc.meta.pos={p:cur}; }
     else { const f=Math.round(viewer.scrollTop/Math.max(1,viewer.scrollHeight)*1000)/1000; if(doc.meta.pos&&Math.abs((doc.meta.pos.f||0)-f)<0.02) return; doc.meta.pos={f}; }
     saveMeta(); },1500);
 }
@@ -3735,7 +3748,8 @@ function renderArticle(){
   h+=d.paras.map((p,i)=>{ const en='<p class="ap'+(p.h?" h":"")+'" data-p="'+i+'" lang="en">'+citeHTML(p.t,i)+"</p>"; return dual?'<div class="drow">'+en+'<div class="dz" data-z="'+i+'" lang="zh-Hant">'+(p.zh?esc(p.zh)+(ZH()?srcFn(i,p.zh):""):'<span class="muted">'+(ZH()?"尚未整理":"尚未翻譯")+'</span>')+"</div></div>":en; }).join("");
   articleEl.innerHTML=h; articleEl.style.fontSize=(18*zoom)+"px"; applyMarks(); if(dual) drawDualBar();
 }
-function updDz(i){ const z=articleEl.querySelector('.dz[data-z="'+i+'"]'); if(!z) return; const p=doc.paras[i]; z.innerHTML=p.zh?esc(p.zh)+(ZH()?srcFn(i,p.zh):""):'<span class="muted">'+(ZH()?(p.busy?"整理中…":p.failed?"這段沒有整理成功":"尚未整理"):(p.busy?"翻譯中…":p.failed?"這段沒有翻成功":"尚未翻譯"))+"</span>"; }
+/* 上面的段落翻好變高時，把捲動位置一起往下移，正在讀的地方才不會跑掉 */
+function updDz(i){ const z=articleEl.querySelector('.dz[data-z="'+i+'"]'); if(!z) return; const p=doc.paras[i], row=z.parentElement, h=row.offsetHeight, up=row.getBoundingClientRect().bottom<viewer.getBoundingClientRect().top+150; z.innerHTML=p.zh?esc(p.zh)+(ZH()?srcFn(i,p.zh):""):'<span class="muted">'+(ZH()?(p.busy?"整理中…":p.failed?"這段沒有整理成功":"尚未整理"):(p.busy?"翻譯中…":p.failed?"這段沒有翻成功":"尚未翻譯"))+"</span>";  const dy=row.offsetHeight-h; if(up&&dy) viewer.scrollTop+=dy; }
 function drawDualBar(){
   const b=$("#dualbar"); if(!b||!doc) return;
   const tot=doc.paras.length, done=doc.paras.filter(p=>p.zh).length;
@@ -3743,12 +3757,13 @@ function drawDualBar(){
 }
 function enterDual(){
   if(!doc) return; closePop(); $("#drawer").hidden=true;
-  doc.dual=true; renderArticle(); showView(doc.type==="pdf"?"pdf":"text"); viewer.scrollTop=0; runFull();
+  if(doc.dual) return; const at=readingPara();
+  doc.dual=true; doc.from=Math.max(0,at); renderArticle(); showView(doc.type==="pdf"?"pdf":"text"); viewer.scrollTop=0; if(at>0) scrollToPara(at,true); runFull();
 }
 function exitDual(){
-  if(!doc) return; fullCtl&&fullCtl.abort(); closePop();
+  if(!doc) return; const at=readingPara(); fullCtl&&fullCtl.abort(); closePop();
   doc.dual=false; if(doc.type==="text") renderArticle(); else { articleEl.classList.remove("dual"); articleEl.innerHTML=""; }
-  showView(doc.type==="pdf"?"pdf":"text"); viewer.scrollTop=0; if(doc.type==="pdf"){ applyMarks(); updatePageNum(); }
+  showView(doc.type==="pdf"?"pdf":"text"); viewer.scrollTop=0; if(doc.type==="pdf") applyMarks(); if(at>0) scrollToPara(at,true); if(doc.type==="pdf") updatePageNum(); savePos();
 }
 async function runFull(){
   if(fullCtl||!doc) return; const d=doc;
@@ -3757,7 +3772,8 @@ async function runFull(){
   try{
     while(!ctl.signal.aborted&&doc===d&&d.dual){
       const todo=[]; let len=0;
-      for(let i=0;i<d.paras.length;i++){ const p=d.paras[i]; if(p.zh||p.busy||p.failed||p.t.length<2) continue; if(todo.length&&(len+p.t.length>3200||todo.length>=12)) break; todo.push(i); len+=p.t.length; }
+      for(let j=0;j<d.paras.length;j++){ const i=(j+(d.from||0))%d.paras.length, p=d.paras[i]; if(p.zh||p.busy||p.failed||p.t.length<2) continue; // 從正在讀的地方開始翻，再回頭翻前面
+        if(todo.length&&(len+p.t.length>3200||todo.length>=12)) break; todo.push(i); len+=p.t.length; }
       if(!todo.length) break;
       todo.forEach(i=>{ d.paras[i].busy=true; updDz(i); });
       let arr=null;
@@ -3798,6 +3814,7 @@ function refKey(entry){
   let first;
   if(/^[㐀-鿿]/.test(t)) first=t.split(/[、，,（(]/)[0];
   else first=t.split(/,|\.\s|\s\(/)[0];
+  first=first.trim().replace(/^(\p{L}*\p{Ll}.*?)\s+(?:\p{Lu}-?){1,4}$/u,"$1").replace(/\s+Jr\.?$/i,""); /* 醫學、統計常見的寫法「Bates D」「Davis TA」：去掉名字縮寫 */
   const ym=t.match(/(?:^|[\s，,（(])((?:19|20)\d{2}[a-z]?)(?=[\s，,.。）)]|$)/)||t.match(/(forthcoming|in press)/i);
   const num=(entry.match(/^\s*\[(\d+)\]|^\s*(\d+)[.、]\s/)||[]).slice(1).find(Boolean);
   return {first:first.trim().toLowerCase(),year:ym?ym[1].toLowerCase():"",num:num?+num:null};
@@ -3819,10 +3836,10 @@ function findCites(text){
         if(!auth){ // 只有年份：作者寫在括號前面，例如 Kahneman（2011）、Pennycook and Rand（2020）
           const before=text.slice(0,m.index), bs=before.replace(/\s*(等人|等)\s*$/,"");
           const am=bs.match(/([A-Z][A-Za-z'’\-]+(?:\s+(?:and|&)\s+[A-Z][A-Za-z'’\-]+|\s+et al\.?)?)\s*$/)||bs.match(/([\u3400-\u9fff]{2,4})\s*$/);
-          if(am){ auth=am[1]; const st=bs.length-am[0].length; out.push({a:st,b:m.index+m[0].length,keys:[{first:firstAuthor(auth),year:yearOf(ym[1])}]}); }
+          if(am){ auth=am[1]; const st=bs.length-am[0].length; out.push({a:st,b:m.index+m[0].length,keys:[{first:firstAuthor(auth),more:moreAuthors(auth),year:yearOf(ym[1])}]}); }
         } else {
           const lead=part.length-part.trimStart().length;
-          out.push({a:pos+lead,b:pos+part.trimEnd().length,keys:[{first:firstAuthor(auth),year:yearOf(ym[1])}]});
+          out.push({a:pos+lead,b:pos+part.trimEnd().length,keys:[{first:firstAuthor(auth),more:moreAuthors(auth),year:yearOf(ym[1])}]});
         }
       }
       pos+=part.length;
@@ -3833,16 +3850,19 @@ function findCites(text){
   while((m=N.exec(text))){ const nums=[]; m[1].split(",").forEach(s=>{ const r=s.split(/[–\-]/).map(x=>+x.trim()); if(r.length===2&&r[1]>=r[0]&&r[1]-r[0]<30) for(let k=r[0];k<=r[1];k++) nums.push(k); else nums.push(r[0]); }); out.push({a:m.index,b:m.index+m[0].length,nums}); }
   return out.sort((x,y)=>x.a-y.a);
 }
-function firstAuthor(a){ return a.replace(/^(see|e\.g\.,?|cf\.|如|參見|請參見)\s*/i,"").split(/,|\s+and\s+|\s+&\s+|\s+et al\.?|、|等/)[0].trim().split(/\s+/).filter(w=>!/^[A-Z]\.?$/.test(w)).join(" ").replace(/^(Daniel|Matthew S\.?|[A-Z][a-z]+ [A-Z]\.)\s+/,"").toLowerCase(); }
+function firstAuthor(a){ return a.replace(/^(see|e\.g\.,?|cf\.|如|參見|請參見)\s*/i,"").split(/,|\s+and\s+|\s+&\s+|\s+et al\.?|、|等/)[0].trim().split(/\s+/).filter(w=>!/^[A-Z]\.?$/.test(w)).join(" ").replace(/^(Daniel|Matthew S\.?|[A-Z][a-z]+ [A-Z]\.)\s+/,"").replace(/\s+Jr\.?$/i,"").toLowerCase(); }
+function moreAuthors(a){ return a.replace(/\bet al\.?.*$/i,"").split(/,|\s+and\s+|\s+&\s+|、/).slice(1).map(x=>x.replace(/^\s*(and|&)\s+/i,"").trim().split(/\s+/).pop().toLowerCase()).filter(x=>x.length>2); }
 function yearOf(y){ const m=String(y).match(/(?:19|20)\d{2}[a-z]?/); return m?m[0].toLowerCase():(/forthcoming|in press|即將/i.test(y)?"forthcoming":""); }
 function matchCite(c,idx){
   if(c.nums) return c.nums.map(n=>idx.find(r=>r.num===n)).filter(Boolean);
   const res=[];
   for(const k of c.keys){
-    const sameAuth=idx.filter(r=>r.first===k.first||(/^[\u3400-\u9fff]{2,}$/.test(r.first)&&k.first.endsWith(r.first))||r.first.endsWith(" "+k.first)||k.first.endsWith(" "+r.first)||(r.first.split(" ").pop()===k.first.split(" ").pop()&&k.first.length>2));
+    const short=r=>r.first.split(" ").length<=3; /* 內文句子剛好以作者結尾的不算 */
+    const sameAuth=idx.filter(r=>r.first===k.first||(/^[\u3400-\u9fff]{2,}$/.test(r.first)&&k.first.endsWith(r.first))||(short(r)&&(r.first.endsWith(" "+k.first)||k.first.endsWith(" "+r.first)||(r.first.split(" ").pop()===k.first.split(" ").pop()&&k.first.length>2))));
     let hit=sameAuth.filter(r=>r.year===k.year||(k.year==="forthcoming"&&r.year==="forthcoming"));
     if(!hit.length) hit=sameAuth.filter(r=>r.year&&r.year.slice(0,4)===k.year.slice(0,4));
-    if(!hit.length) hit=sameAuth.filter(r=>!r.year); /* 文獻被切成兩段、年份在下一段時 */
+    if(!hit.length) hit=sameAuth.filter(r=>!r.year&&/^[^\d]/.test(r.t)); /* 文獻被切成兩段、年份在下一段時 */
+    if(hit.length>1&&k.more&&k.more.length){ const m=hit.filter(r=>k.more.every(w=>r.t.toLowerCase().includes(w))); if(m.length) hit=m; } /* 同作者同年：看第二作者 */
     res.push(...hit);
   }
   return res;
@@ -3970,7 +3990,7 @@ function openDrawer(which){
   if(which==="search"){ runSearch(); setTimeout(()=>{ try{ $("#sq").focus(); }catch(e){} },60); }
   if(which==="marks") renderMarks();
   if(which==="ask") renderAsk();
-  if(which==="sum"&&doc&&doc.note&&doc.note.sum&&!$("#sumOut").innerHTML){ $("#sumOut").innerHTML=md(doc.note.sum); $("#sumGo").textContent="重新產生"; }
+  if(which==="sum"&&doc&&doc.note&&doc.note.sum&&!$("#sumOut").innerHTML){ $("#sumOut").innerHTML=md(doc.note.sum)+cutHint(); $("#sumGo").textContent="重新產生"; }
   if(which==="set") renderSync();
 }
 $("#drawerClose").onclick=()=>closeDrawer();
@@ -4024,10 +4044,10 @@ function md(t){
 async function summarize(){
   if(sumCtl||!doc) return;
   const out=$("#sumOut"); out.innerHTML='<p class="muted">正在閱讀全文，約需半分鐘…</p>';
-  const full=refText(90000);
+  const full=refText();
   if(!full){ out.innerHTML='<p class="muted">這份文件讀不到文字。</p>'; return; }
   const ctl=sumCtl=new AbortController(), d=doc; $("#sumStop").hidden=false; $("#sumGo").disabled=true;
-  try{ const txt=await claude(P_SUM_()+full,{max:2500,signal:ctl.signal,onText:t=>{ if(doc===d) out.innerHTML=md(t); }}); $("#sumGo").textContent="重新產生"; if(doc===d&&d.note){ d.note.sum=txt; saveNote(); } }
+  try{ const txt=await claude(P_SUM_()+full,{max:2500,signal:ctl.signal,onText:t=>{ if(doc===d) out.innerHTML=md(t)+cutHint(); }}); $("#sumGo").textContent="重新產生"; if(doc===d&&d.note){ d.note.sum=txt; saveNote(); } }
   catch(e){ if(e&&e.text) out.innerHTML=md(e.text); else if(e&&e.code==="cancelled") out.innerHTML=""; else out.innerHTML=errBlock(e); }
   finally{ sumCtl=null; $("#sumStop").hidden=true; $("#sumGo").disabled=false; }
 }
@@ -4070,21 +4090,28 @@ function renderMarks(){
 function renderAsk(){
   const box=$("#askLog"), ch=(doc&&doc.chat)||[];
   if(!doc){ box.innerHTML='<p class="muted">先打開一份文件。</p>'; return; }
-  box.innerHTML=ch.length?ch.map(m=>'<div class="msg '+m.r+'">'+(m.r==="a"?(m.t?md(m.t):'<span class="muted">思考中…</span>'):esc(m.t))+"</div>").join(""):'<div class="sidempty" style="padding:14px 4px"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>問我關於這份文件的問題，例如「研究方法是什麼？」或「第三段在反駁誰？」</span></div>';
+  box.innerHTML=ch.length?cutHint()+ch.map(m=>'<div class="msg '+m.r+'">'+(m.r==="a"?(m.t?md(m.t):'<span class="muted">思考中…</span>'):esc(m.t))+"</div>").join(""):'<div class="sidempty" style="padding:14px 4px"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>問我關於這份文件的問題，例如「研究方法是什麼？」或「第三段在反駁誰？」</span></div>';
   const db=box.closest(".db"); if(db) db.scrollTop=db.scrollHeight;
 }
-let askBusy=false;
+const asking=new Set(); // 正在等回答的文件
 async function askGo(){
-  if(!doc||askBusy) return; const q=$("#askIn").value.trim(); if(!q) return;
-  $("#askIn").value=""; askBusy=true; doc.chat=doc.chat||[];
-  const hist=doc.chat.slice(-6).map(m=>(m.r==="u"?"使用者：":"Pip：")+m.t).join("\n");
-  doc.chat.push({r:"u",t:q}); const a={r:"a",t:""}; doc.chat.push(a); renderAsk();
-  const full=refText(80000);
-  try{ await claude(P_ASK(full,hist,q),{max:2000,onText:t=>{ a.t=t; renderAsk(); }}); }
+  if(!doc||asking.has(doc.key)) return; const q=$("#askIn").value.trim(); if(!q) return;
+  const d=doc, k=d.key; $("#askIn").value=""; asking.add(k); d.chat=d.chat||[];
+  const hist=d.chat.slice(-6).map(m=>(m.r==="u"?"使用者：":"Pip：")+m.t).join("\n");
+  const u={r:"u",t:q}, a={r:"a",t:""}; d.chat.push(u,a); renderAsk();
+  try{ await claude(P_ASK(refText(),hist,q),{max:2000,onText:t=>{ a.t=t; if(doc===d) renderAsk(); }}); }
   catch(e){ a.t=a.t||errMsg(e); }
-  askBusy=false; renderAsk(); if(doc&&doc.note){ // 等回答時，別的分頁可能也問了問題：兩邊都留
-    const now=doc.chat.filter(m=>m.t), have=new Set(now.map(m=>JSON.stringify(m))), more=(doc.note.chat||[]).filter(m=>!have.has(JSON.stringify(m)));
-    if(more.length){ doc.chat=more.concat(now); renderAsk(); } doc.note.chat=doc.chat.filter(m=>m.t).slice(-40); saveNote(); }
+  asking.delete(k);
+  if(doc===d&&d.note){ // 等回答時，別的分頁可能也問了問題：兩邊都留
+    const now=d.chat.filter(m=>m.t), have=new Set(now.map(m=>JSON.stringify(m))), more=(d.note.chat||[]).filter(m=>!have.has(JSON.stringify(m)));
+    if(more.length) d.chat=more.concat(now); renderAsk(); d.note.chat=d.chat.filter(m=>m.t).slice(-40); saveNote(); return; }
+  if(doc===d) renderAsk();
+  // 等回答時換了文件，或關掉又重新打開：把這一輪問答補進原本那份
+  const add=n=>{ n.chat=(n.chat||[]).concat([{r:"u",t:u.t},{r:"a",t:a.t}]).slice(-40); };
+  try{
+    if(doc&&doc.key===d.key&&doc.note){ const now=doc; now.chat=now.chat||[]; now.chat.push(u,a); add(now.note); renderAsk(); saveNote(); }
+    else { await DB.nmod(d.key,cur=>{ const n=normNote(cur||{key:d.key}); add(n); n.name=n.name||d.name; n.t=Math.max(Date.now(),(n.t||0)+1); return n; }); syncSoon(); }
+  }catch(e){ toast("剛才問 Pip 的回答沒有存到，請再問一次。"); }
 }
 $("#askGo").onclick=askGo;
 $("#askIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); askGo(); } });
@@ -4616,7 +4643,7 @@ async function loadNote(d){
 }
 function paintPages(){ if(doc&&doc.pages) doc.pages.forEach(pg=>pg.inkS&&paintSurface(pg.inkS)); }
 let nsT=null, nsD=null;
-const noteBusy=k=>!!(nsT&&nsD&&nsD.key===k)||!!(askBusy&&doc&&doc.key===k);
+const noteBusy=k=>!!(nsT&&nsD&&nsD.key===k)||asking.has(k);
 /* 內容一樣就不算改過（時間不算） */
 const clrS=n=>JSON.stringify(Object.entries(n.clr||{}).sort((x,y)=>x[0]<y[0]?-1:1));
 const sameNote=(a,b)=>["html","ink","ann","mm","sum","chat","h"].every(k=>JSON.stringify(a[k]||null)===JSON.stringify(b[k]||null))&&clrS(a)===clrS(b);
@@ -5106,7 +5133,7 @@ $("#clGo").onclick=async()=>{
 };
 /* 換掉筆記內容；游標停在筆記框時也要更新畫面，不然下一次打字會用舊畫面蓋掉新內容 */
 function showNote(k,n){
-  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); doc.nBase=n.t||0; relinkUndo(); if(Array.isArray(n.chat)&&!askBusy) doc.chat=doc.note.chat.slice();
+  if(!doc||doc.key!==k) return; doc.note=normNote(JSON.parse(JSON.stringify(n))); doc.nBase=n.t||0; relinkUndo(); if(Array.isArray(n.chat)&&!asking.has(k)) doc.chat=doc.note.chat.slice();
   const t=$("#nText"), on=document.activeElement===t; let line=null, at=0;
   if(on){ const f=getSelection(); if(f.focusNode&&f.focusNode.nodeType===3&&t.contains(f.focusNode)){ line=f.focusNode.data; at=f.focusOffset; } t.blur(); }
   refreshNoteUI(); paintPages();
@@ -5174,16 +5201,24 @@ $("#libHits").addEventListener("click",async e=>{
 
 /* ================= Page references in AI answers ================= */
 function locOf(i){ return doc&&doc.type==="pdf"&&doc.pp&&doc.pp[i]!=null?"p."+(doc.pp[i]+1):"第"+(i+1)+"段"; }
-function refText(limit){
-  if(!doc) return ""; let out="", last=-1;
-  for(let i=0;i<doc.paras.length;i++){
+/* 一次最多給 AI 讀多少字：英文約 110 頁以上的期刊論文，中文字比較佔額度所以少一點 */
+function readMax(){ const t=doc.paras.slice(0,60).map(p=>p.t).join("").slice(0,6000), c=(t.match(/[\u3040-\u9fff\uac00-\ud7af]/g)||[]).length; return c>t.length*0.2?150000:400000; }
+/* 讀得到幾段：只收完整的段落，不切在句子中間 */
+function readEnd(){ const max=readMax(); let n=0,i=0; for(;i<doc.paras.length;i++){ n+=doc.paras[i].t.length+16; if(n>max&&i) break; } return i; }
+function refText(){
+  if(!doc) return ""; let out="", last=-1; const end=readEnd();
+  for(let i=0;i<end;i++){
     let pre="";
     if(doc.type==="pdf"){ const pg=doc.pp?doc.pp[i]:null; if(pg!=null&&pg!==last){ pre="〔p."+(pg+1)+"〕\n"; last=pg; } pre+="〔第"+(i+1)+"段〕"; }
     else pre="〔第"+(i+1)+"段〕";
-    out+=pre+doc.paras[i].t+"\n\n"; if(out.length>limit) break;
+    out+=pre+(end===1?doc.paras[i].t.slice(0,readMax()):doc.paras[i].t)+"\n\n";
   }
-  return out.slice(0,limit);
+  if(end<doc.paras.length) out+="（文件太長，這裡只附到"+readTo(end)+"，後面還有沒附上的內容。需要用到後面的內容時，請說明後面沒有讀到，不要說文件沒有提到。）\n";
+  return out;
 }
+const readTo=end=>doc.type==="pdf"&&doc.pp&&doc.pp[end-1]!=null?"第 "+(doc.pp[end-1]+1)+" 頁":"第 "+end+" 段";
+/* 太長讀不完時，讓使用者知道讀到哪裡 */
+function cutHint(){ if(!doc) return ""; const end=readEnd(); if(end>=doc.paras.length) return ""; const pdf=doc.type==="pdf"&&doc.pp; return '<p class="hintline">這份文件很長，Pip 只讀到'+readTo(end)+"（共 "+(pdf?doc.pages.length+" 頁":doc.paras.length+" 段")+"），後面的內容沒有讀到。</p>"; }
 function refChip(n){
   if(!doc) return String(n);
   if(doc.type==="pdf"){ if(n<1||n>doc.pages.length) return "p."+n; return '<a class="plink" data-pg="'+n+'">p.'+n+"</a>"; }
@@ -5360,14 +5395,14 @@ function openMap(){
 const mapData=src=>doc&&doc.note&&doc.note.mm&&doc.note.mm[src];
 async function genMap(){
   if(!doc||mmBusy) return; const src=mmSrc, d=doc;
-  const text=src==="mine"?mineText():refText(80000);
+  const text=src==="mine"?mineText():refText();
   if(!text.trim()){ $("#mmBody").innerHTML=mmMsg(src==="mine"?"還沒有畫重點或寫筆記。先在文件裡點段落、按「畫重點」或「寫筆記」，再回來產生。":"這份文件讀不到文字。"); return; }
   mmBusy=src; $("#mmBody").innerHTML=mmMsg("Pip 正在讀"+(src==="mine"?"你的重點和筆記":"整篇文件")+"、畫心智圖，大約需要半分鐘…");
   try{
     const t=await claude(P_MM(src==="mine",d.type==="pdf")+text,{max:3500});
     const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a<0||b<a) throw {code:"http",message:"心智圖格式有誤，請按「重新產生」"};
     let tree; try{ tree=JSON.parse(t.slice(a,b+1)); }catch(e){ throw {code:"http",message:"心智圖格式有誤，請按「重新產生」"}; }
-    if(doc!==d) return;
+    if(doc!==d){ mmBusy=null; return; }
     verifyTree(tree,true); mmAssign(tree); d.note=d.note||normNote({key:d.key}); d.note.mm=d.note.mm||{}; d.note.mm[src]={tree,t:Date.now()}; saveNote(); mmCol.clear(); mmSel=null;
   }catch(e){ if(doc===d&&mmSrc===src) $("#mmBody").innerHTML=mmMsg(errMsg(e)); mmBusy=null; return; }
   mmBusy=null; if(mmSrc===src&&!$("#mmView").hidden) renderMap();
@@ -5839,7 +5874,7 @@ function setDTab(t){
   if(!isDeskR()) return;
   if(t==="note"){ $("#drawer").hidden=true; dTab="note"; if(!npOpen) toggleNotes(true); else { npTab="note"; layoutSplit(); showNpTab(); refreshNoteUI(); } }
   else if(t==="tr"){ $("#drawer").hidden=true; dTab="tr"; if(npOpen){ npTab="tr"; layoutSplit(); showNpTab(); if(pop) drawPop(true); } else updateSide(); }
-  else { if(npOpen){ npTab="note"; } closePop(); hideSel(); openDrawer(t); if(t==="sum"&&!$("#sumOut").innerHTML&&doc&&doc.note&&doc.note.sum){ $("#sumOut").innerHTML=md(doc.note.sum); } return; }
+  else { if(npOpen){ npTab="note"; } closePop(); hideSel(); openDrawer(t); if(t==="sum"&&!$("#sumOut").innerHTML&&doc&&doc.note&&doc.note.sum){ $("#sumOut").innerHTML=md(doc.note.sum)+cutHint(); } return; }
   syncDTabs(); updateSide();
 }
 $("#deskTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-dt]"); if(b) setDTab(b.dataset.dt); });
