@@ -23,17 +23,17 @@ def boing():t=T(.85);return tone(f(45+9*t/.85)*(1+.22*np.sin(2*np.pi*(13-5*t)*t)
 def tink(m,g=.2,d=1):t=T(d);return (np.sin(2*np.pi*f(m)*t)+.4*np.sin(2*np.pi*f(m)*2.76*t)*np.exp(-t*9))*np.exp(-t*6)*g*np.clip(t/.002,0,1)
 def pop():t=T(.12);return np.sin(2*np.pi*np.cumsum(300+900*t/.12)/R)*np.exp(-t*30)*.5
 def paper(d=.22,c=2600):t=T(d);x=lp(rng.normal(size=len(t)),c);x-=lp(x,500);return x*np.sin(np.pi*t/d)**2*.35
-# 開場：低音號走路 + 傻傻的單簧管
-for i,(a,b) in enumerate([(41,(65,69,72)),(36,(64,67,70)),(41,(65,69,72))]):
-    put(i*.52,tuba(a),.95);put(i*.52+.26,pah(b),1,.25)
-for t,m,d in[(0,77,.12),(.13,76,.12),(.26,77,.2),(.52,81,.2),(.78,79,.2),(1.04,76,.12),(1.17,77,.3)]:put(t,clar(m,d),1,-.2)
+# 開場：小調，走得很沉重
+for i,(a,b) in enumerate([(41,(65,68,72)),(36,(64,67,70)),(41,(65,68,72))]):
+    put(i*.52,tuba(a,.34),.95);put(i*.52+.26,pah(b),1,.25)
+for x,m,d in[(0,77,.24),(.26,80,.24),(.52,79,.24),(.78,77,.24),(1.04,76,.4)]:put(x,clar(m-12,d),1.15,-.2)
 put(1.42,whistle(98,80,.32),.7)
 # 一疊一疊砸：越來越快，音越來越低，Pip 越叫越扁
 SL=[1.75,2.75,3.4,3.85,4.2,4.45,4.65,4.82]
 for i,t in enumerate(SL):
     put(t,thud(min(1,.25+i*.12)),.95,(-1)**i*.15);put(t+.03,squeak(91-i*3.2,.24-.012*i),.95);put(t+.02,tuba(41-i,.2),.55)
     if i>=1:put(t-.24,whistle(96-i*2,84-i*2,.2),.3,(-1)**i*.4)
-for t,ms in[(2.27,(65,69,72)),(3.07,(64,67,70))]:put(t-.26,tuba(36),.6);put(t,pah(ms),.8)
+for t,ms in[(2.27,(65,68,72)),(3.07,(64,67,70))]:put(t-.26,tuba(36),.6);put(t,pah(ms),.8)
 # 尷尬的安靜：蟋蟀、眨眼
 for t0 in(5.2,5.8,6.35):
     for k in range(3):put(t0+k*.055,tone(4200,.035,{1:1},.008,.015)*.045,1,.5)
