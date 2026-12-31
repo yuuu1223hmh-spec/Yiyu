@@ -827,6 +827,8 @@ body.colbar #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 body.colbar #undo{--b:var(--undoB,calc(86px + env(safe-area-inset-bottom,0px)))}
 body.undoing #toast,body.undoing.colbar #toast{bottom:calc(var(--undoB,calc(86px + env(safe-area-inset-bottom,0px))) + 56px)}
 @media (pointer:coarse){#pop .act,#pop .hb,#pop .lk,#pop .chipbtn,#pop .phr{min-height:44px;min-width:44px}#pop .x,#pop .spk{width:44px;height:44px}#pop .accbtn{min-width:44px;height:44px;border-radius:22px}#pop .actrow,#pop .mkpick,#pop .notebox .row{gap:8px}#pop .act{padding:4px 12px;font-size:14.5px}}
+/* --barH：畫面下方工具列（標註、換欄、提示卡）佔的高度，提示和按鈕要在它上面 */
+body.bars:not(.undoing) #toast{bottom:calc(var(--barH,0px) + 10px)}body.bars #citeBack{bottom:calc(var(--barH,0px) + 10px)}
 body.colbar #viewer{padding-bottom:120px}
 #fullBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top,0px));z-index:60;width:min(640px,calc(100vw - 32px));box-sizing:border-box}
 #fullBar .fbb{display:flex;gap:8px;flex-wrap:wrap}
@@ -1813,14 +1815,14 @@ function errMsg(e){
     if(s===429) return "Gemini 免費額度暫時用完或太頻繁，請稍等一下再試，或到「設定」換成 Claude。";
     if(s===0) return "Gemini 沒有回應這段內容，換一段試試。";
     if(s>=500) return "Gemini 服務忙碌中，請稍後再試。";
-    return "翻譯失敗："+(m||("錯誤 "+(s||"")));
+    return "AI 沒有完成："+(m||("錯誤 "+(s||"")));
   }
   if(s===401) return "API 金鑰無效，請到「設定」重新貼上。";
   if(s===429) return "使用太頻繁，請稍等一下再試。";
   if(s===400&&/credit|balance/i.test(m)) return "API 帳戶餘額不足，請到 Claude Console 儲值。";
   if(s===404&&/model/i.test(m)) return "找不到這個模型，請到「設定」換一個模型。";
   if(s>=500) return "Claude 服務忙碌中，請稍後再試。";
-  return "翻譯失敗："+(m||("錯誤 "+(s||"")));
+  return "AI 沒有完成："+(m||("錯誤 "+(s||"")));
 }
 function handleErr(e){ if(e&&e.code==="cancelled") return; toast(errMsg(e)); }
 const termsTxt=()=>S.termsEn===false?"":"重要專有名詞或術語第一次出現時，在中文後用括號保留英文原文。";
@@ -2139,10 +2141,22 @@ function readingPara(){
   for(const el of articleEl.querySelectorAll(doc.dual?".drow":".ap")) if(el.getBoundingClientRect().bottom>y) return +(doc.dual?el.querySelector(".ap"):el).dataset.p;
   return -1;
 }
-function scrollToPara(pid,now){
+/* 搜尋到的字在 PDF 的哪一塊文字裡：先照順序找，跨行斷開的就用在段落裡的比例估 */
+function itemAt(pid,hit){
+  const L=[]; let n=0; for(const pg of doc.pages) for(const it of pg.items) if(it.para===pid){ L.push({pg,it,a:n}); n+=it.s.length+1; } if(!L.length) return null;
+  const q=hit.q.toLowerCase(), est=hit.at/Math.max(1,doc.paras[pid].t.length)*n, by=l=>l.sort((a,b)=>Math.abs(a.a-est)-Math.abs(b.a-est))[0];
+  return by(L.filter(x=>x.it.s.toLowerCase().includes(q)))||by(L);
+}
+function wordTop(el,q){
+  const w=document.createTreeWalker(el,4), N=[]; let t, all=""; while(t=w.nextNode()){ N.push([t,all.length]); all+=t.data; } const k=all.toLowerCase().indexOf(q.toLowerCase()); if(k<0) return 0;
+  const [n,a]=N.filter(x=>x[1]<=k).pop(), r=document.createRange(); r.setStart(n,k-a); r.setEnd(n,Math.min(n.data.length,k-a+1)); return r.getBoundingClientRect().top-el.getBoundingClientRect().top;
+}
+/* hit＝搜尋到的字 {q, at}：段落很長或跨頁時，捲到有那個字的那一行，不是段落開頭 */
+function scrollToPara(pid,now,hit){
   let y=null, x=viewer.scrollLeft;
-  if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(it.r&&!colOn()?it.r.t:(py-it.z)*scale); if(colOn()){ x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
-  else { const ap=articleEl.querySelector('.ap[data-p="'+pid+'"]'); if(ap){ y=ap.offsetTop; let o=ap.offsetParent; while(o&&o!==articleEl&&o!==viewer){ y+=o.offsetTop; o=o.offsetParent; } if(o===articleEl) y+=articleEl.offsetTop; } }
+  const at=hit&&doc.type==="pdf"&&!doc.dual?itemAt(pid,hit):null;
+  if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=at?at.pg===pg&&at.it:pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(it.r&&!colOn()?it.r.t:(py-it.z)*scale); if(colOn()){ x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
+  else { const ap=articleEl.querySelector('.ap[data-p="'+pid+'"]'); if(ap){ y=ap.offsetTop; let o=ap.offsetParent; while(o&&o!==articleEl&&o!==viewer){ y+=o.offsetTop; o=o.offsetParent; } if(o===articleEl) y+=articleEl.offsetTop; const d=hit?wordTop(ap,hit.q):0; if(d>viewer.clientHeight*0.4) y+=d; } }
   if(y!==null) viewer.scrollTo({top:Math.max(0,y-140),left:x,behavior:now?"instant":"smooth"});
 }
 function showView(v){
@@ -3484,10 +3498,18 @@ function odLemma(w){
   const m=k.match(/^(.+?)([bcdfgklmnprstvz])\2(ed|ing)$/); if(m&&OD.w[m[1]+m[2]]) return m[1]+m[2];
   return null;
 }
+/* 字典把這些字當成別的字（saw 只有「鋸子」、rose 只有「玫瑰」），論文裡多半是過去式或複數：先給原形的意思 */
+const OD_BASE={saw:"see",felt:"feel",fell:"fall",rose:"rise",found:"find",left:"leave",lay:"lie",wound:"wind",bound:"bind",ground:"grind",bore:"bear",states:"state",works:"work",terms:"term",marks:"mark",times:"time",remains:"remain",sales:"sale",rolls:"roll",burns:"burn",wells:"well",mills:"mill",fines:"fine",proceeds:"proceed"}, OD_LATE=/^(left|lay|wound|bound|ground|works|terms|times|sales|proceeds|marks)$/;   /* 這幾個原本的意思也常用，原形放後面 */
+/* 「lead的过去式和过去分词」這種只寫了原形的，把原形的意思一起帶出來 */
+function odBase(k,tr){
+  const m=tr.match(/^([a-z]+)\s*的((?:过去|现在|复数|名词复数|比较|最高|第三)[^\n]*)$/m), b=OD_BASE[k]||m&&m[1]; if(!b||b===k||!OD.w[b]) return null;
+  const all=OD.w[b][1].split("\n").map(x=>x.trim()).filter(x=>x&&!/^[a-z]+的(过去|现在)/.test(x)), v=/s$/.test(k)||m&&/比较|最高|复数/.test(m[2])?[]:all.filter(x=>/^(v|aux)/.test(x));
+  return {b,late:OD_LATE.test(k),l:(v.length?v:all).slice(0,2).map(x=>TW(x)+"（原形 "+b+"）")};
+}
 function odEntry(w){
   const lem=odLemma(w); if(!lem) return null;
   const ph=OD.w[lem][0], tr=OD.w[lem][1];
-  const senses=TW(tr).split("\n").map(x=>x.trim()).filter(Boolean);
+  let senses=TW(tr).split("\n").map(x=>x.trim()).filter(Boolean); const bs=odBase(lem,tr); if(bs) senses=bs.late?senses.concat(bs.l):bs.l.concat(senses);
   return {lemma:lem,ipa:ph?"/"+ph.replace(/'/g,"ˈ")+"/":"",pos:"",senses,note:"",src:"od"};
 }
 const toks=t=>(String(t).match(/[A-Za-z][A-Za-z'’-]*/g)||[]);
@@ -4223,12 +4245,12 @@ function closeDrawer(){ const d=$("#drawer"); d.hidden=true; if(d.classList.cont
 $("#keyBannerBtn").onclick=()=>openDrawer("set");
 /* 舊網址（GitHub）的搬家提醒 */
 $("#moveBanner").hidden=!OLDHOME; $("#mvSync").onclick=()=>goMe(); $("#mvExp").onclick=()=>$("#bkExp").click(); $("#mvGo").onclick=()=>open(NEWHOME,"_blank","noopener");
-function goToPara(pid){
+function goToPara(pid,hit){
   if(innerWidth<900) $("#drawer").hidden=true;
   if(!reading()) goRead();
-  closePop(); scrollToPara(pid); setHL(pid); setTimeout(()=>{ if(!pop) setHL(-1); },2000);
+  closePop(); scrollToPara(pid,false,hit); setHL(pid); setTimeout(()=>{ if(!pop) setHL(-1); },2000);
 }
-$("#drawer").addEventListener("click",e=>{ const b=e.target.closest(".sres[data-pid]"); if(b){ goToPara(+b.dataset.pid); return; } const l=e.target.closest(".plink"); if(l){ e.preventDefault(); if(innerWidth<900) $("#drawer").hidden=true; if(!reading()) goRead(); if(l.dataset.pg) gotoPage(+l.dataset.pg); else goToPara(+l.dataset.pid); } });
+$("#drawer").addEventListener("click",e=>{ const b=e.target.closest(".sres[data-pid]"); if(b){ goToPara(+b.dataset.pid,b.dataset.at?{q:$("#sq").value.trim(),at:+b.dataset.at}:null); return; } const l=e.target.closest(".plink"); if(l){ e.preventDefault(); if(innerWidth<900) $("#drawer").hidden=true; if(!reading()) goRead(); if(l.dataset.pg) gotoPage(+l.dataset.pg); else goToPara(+l.dataset.pid); } });
 
 /* ---- tools ---- */
 $("#tocBtn").onclick=()=>{ const lp=$("#leftPanel"), shut=!lp.hidden; if(shut) lp.hidden=true; else { openLeft("toc"); const d=doc; d.pdf.getOutline().then(o=>{ if((!o||!o.length)&&doc===d&&lpTab==="toc"&&!lp.hidden) openLeft("thumbs"); }).catch(()=>{}); } store.set("yidu:toc",shut?"0":"1"); syncLay(); };
@@ -4288,7 +4310,7 @@ function runSearch(){
   const ql=q.toLowerCase(), res=[];
   doc.paras.forEach((p,i)=>{ const a=p.t.toLowerCase().indexOf(ql), b=p.zh?p.zh.toLowerCase().indexOf(ql):-1; if(a>=0) res.push({i,src:p.t,at:a}); else if(b>=0) res.push({i,src:p.zh,at:b}); });
   if(!res.length){ out.innerHTML='<p class="muted">找不到符合的段落。還沒翻譯的段落只能用英文找。</p>'; return; }
-  out.innerHTML='<p class="hintline">找到 '+res.length+" 段</p>"+res.slice(0,100).map(r=>{ const st=Math.max(0,r.at-40); return '<button class="sres" data-pid="'+r.i+'">'+(st?"…":"")+esc(r.src.slice(st,r.at))+"<mark>"+esc(r.src.slice(r.at,r.at+q.length))+"</mark>"+esc(r.src.slice(r.at+q.length,r.at+q.length+90))+"…</button>"; }).join("");
+  out.innerHTML='<p class="hintline">找到 '+res.length+" 段</p>"+res.slice(0,100).map(r=>{ const st=Math.max(0,r.at-40); return '<button class="sres" data-pid="'+r.i+'" data-at="'+r.at+'">'+(st?"…":"")+esc(r.src.slice(st,r.at))+"<mark>"+esc(r.src.slice(r.at,r.at+q.length))+"</mark>"+esc(r.src.slice(r.at+q.length,r.at+q.length+90))+"…</button>"; }).join("");
 }
 $("#sq").addEventListener("input",runSearch);
 
@@ -6222,6 +6244,8 @@ function offerUndo(kind,label,fn,id){
 function hideUndo(){ clearTimeout(unT); UN=null; $("#undo").hidden=true; document.body.classList.remove("undoing"); }
 function placeUndo(){ if(!UN) return; const p=$("#pop"); document.body.style.setProperty("--undoB",!p.hidden&&p.classList.contains("sheet")?innerHeight-p.getBoundingClientRect().top+8+"px":""); }   // 手機的面板在下面，提示要放在它上面
 $("#undoGo").onclick=()=>{ const u=UN; hideUndo(); if(!u||stale()||u.own!==owner()) return; u.fns.reverse().forEach(f=>f()); };   // 中途換了帳號，就不能把前一個帳號的東西放進來
+{ const L=["#annBar","#colBar","#colHint"].map(q=>$(q)).filter(Boolean), up=()=>{ const h=Math.max(0,...L.map(e=>{ const q=e.getBoundingClientRect(); return q.height?innerHeight-q.top:0; })); document.body.classList.toggle("bars",h>0); document.body.style.setProperty("--barH",h+"px"); };
+  if(window.ResizeObserver){ const o=new ResizeObserver(up); L.forEach(e=>o.observe(e)); addEventListener("resize",up); } }
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,4200); }
 
 try{ Object.defineProperty(window,"__pip",{value:{get doc(){ return doc; },get view(){ return view; },buildExport:s=>buildExport(s),toDOCX,toPPTX,toTXT,toPDFiOS,mapPNG}}); }catch(e){}
