@@ -3456,7 +3456,7 @@ function rngMsg(){
   const d=doc; if(!d) return; const n=unitOf(d).n, v=x=>Math.min(n,Math.max(1,Math.round(+$(x).value)||1)); const w=d.rng?d.rng.B-d.rng.A:0; let A=v("#rngA"), B=v("#rngB"); if(A>B){ if(id==="rngA") B=Math.min(n,A+w); else [A,B]=[B,A]; }   /* 先填開頭、還沒填結尾時，不要把兩個數字對調 */
   $("#rngA").value=A; $("#rngB").value=B; setRng(A,B); rngMsg();
 });
-function goRng(){ $("#mmView").hidden=true; closePop(); openDrawer("sum"); setTimeout(()=>{ const e=$("#rngA"); if(e.getClientRects().length){ e.focus(); e.select(); } },80); }
+function goRng(){ $("#mmView").hidden=true; closePop(); openDrawer("sum"); setTimeout(()=>{ const e=$("#rngA"); if(e.getClientRects().length&&!$("#rngBox").contains(document.activeElement)){ e.focus(); e.select(); } },80); }
 document.addEventListener("click",e=>{ if(e.target.closest(".rngGo")) goRng(); });
 async function aiImage(prompt,b64,max){
   if(navigator.onLine===false) throw {code:"offline"};

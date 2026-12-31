@@ -47,7 +47,7 @@ v48 審查找到、v49 還沒修的（都用模擬雲端重現過）：
 
 ## 難題清單
 現在做不到的先記在這裡，每個月重試一次，寫下日期和卡在哪裡。
-- 自動測試 iPhone Safari。2026-12-26：這個環境只有 Chromium。
+- 自動測試 iPhone Safari。2026-12-26：這個環境只有 Chromium。2026-12-31：用 `apt install webkit2gtk-driver xvfb` 可以裝同核心的 WebKit（Linux 版），v59 主要操作都通過；但不是真的 iPhone，沒有觸控。這個 Linux 版畫 PDF 偶爾會錯位，單獨用 PDF.js、不經過 Pip 也會，iPhone 有沒有同樣問題還不知道。
 - 用真實 Google 帳號測同步和刪除。2026-12-26：需要測試專用帳號，還沒有。
 
 ## 上線步驟
