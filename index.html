@@ -1780,7 +1780,7 @@ addEventListener("beforeunload",e=>{ if(PEND.size){ e.preventDefault(); e.return
 const WORD=/^[A-Za-z][A-Za-z'’-]*$/;
 const viewer=$("#viewer"), pagesEl=$("#pages"), articleEl=$("#article"), homeEl=$("#home");
 /* PDF 和 Word 元件在背景下載；開檔時如果還沒好，就等一下 */
-let libsOk=false, libsN=0, libsW=false;
+let libsOk=false, libsN=0, libsW=false, navN=0;   // navN：每次開檔或離開都加 1，前一次還沒開好的就作廢
 /* 回傳 false：等的時候使用者又開了別份，這份就不用開了 */
 const needLibs=async()=>{ if(libsOk) return true; const n=++libsN, g=gen; libsW=true; showLoading("正在開啟…"); await LIBS; const ok=n===libsN&&g===gen; if(n===libsN) libsW=false; return ok; };
 const LIBS=new Promise(r=>document.addEventListener("DOMContentLoaded",()=>{ libsOk=true; try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }catch(e){} r(); },{once:true}));
@@ -2164,7 +2164,7 @@ function askText(title,hint,val,pw){
   });
 }
 async function openRecent(id){
-  let r=null; try{ r=await DB.get(id); }catch(e){}
+  const n=++navN; let r=null; try{ r=await DB.get(id); }catch(e){} if(n!==navN) return;
   if(!r){ toast("找不到這份文件，可能已被清除。"); renderRecent(); return; }
   try{
     if(r.kind==="pdf"&&r.data) await openPdf(r.data.slice(0),r.name,{id:r.id,src:r.src,cloudId:r.cloudId});
@@ -2261,7 +2261,7 @@ function showView(v){
   layoutSplit(); deskLayout();
   updateSide(); LP.show(v);
 }
-function softReset(){ if(libsW){ libsN++; libsW=false; hideLoading(); }   /* 等元件時離開了：那份檔案就不開了 */ closePop(); hideSel(); $("#drawer").hidden=true; }
+function softReset(){ libsN++; libsW=false; ++navN; ++gen; hideLoading();   /* 還沒開好就離開了：那份檔案就不開了 */ closePop(); hideSel(); $("#drawer").hidden=true; }
 function goHome(){
   softReset(); hideLoading();
   showView("home"); setTitle("","書桌"); viewer.scrollTop=0; renderRecent(); refreshKeyBanner();
@@ -2701,29 +2701,43 @@ addEventListener("storage",e=>{ if(LOCK||!e.newValue) return;
   if(e.key==="yidu:srs"){ const o=getJSON("yidu:srs",srs); srs=PEND.has(e.key)?Object.assign({},o,srs):o; if(view==="dict") renderRvBar(); return; }
   if(!doc) return; if(e.key==="yidu:meta:"+doc.key) pullMeta(); else if(e.key===doc.key&&(getJSON("yidu:meta:"+doc.key,{}).lang||"")===(doc.meta.lang||"")) fillZh(e.newValue); });
 /* 每個重點、段落筆記、書籤各記自己的修改時間（mt），閱讀位置另外記（pt），同步時才能逐項合併。
+   nh＝{段:[這一版的時間, 之前各版的時間…]}：段落筆記是從哪些版本改來的，才分得出「接著改」和「兩台各改各的」。第一個和 mt 對不上就不算數（舊版改過）。
    mt 的鍵：h:段＝重點、n:段＝段落筆記、b:段＝書籤、lang＝語言、bib＝文件資訊；刪除也會留下時間。 */
 function metaItems(m){ const o={}; for(const [k,v] of Object.entries(m.hl||{})) o["h:"+k]=v; for(const [k,v] of Object.entries(m.notes||{})) o["n:"+k]=v; for(const i of m.bm||[]) o["b:"+i]=1;
   if(m.lang) o.lang=m.lang; if(m.bib&&Object.values(m.bib).some(Boolean)) o.bib=JSON.stringify(m.bib); return o; }
 function snapMeta(d){ d.metaSnap={items:metaItems(d.meta),pos:JSON.stringify(d.meta.pos||null)}; }
+const NHMAX=60, nHist=(m,i)=>{ const h=m.nh&&m.nh[i]; return Array.isArray(h)&&h.length&&h[0]===((m.mt||{})["n:"+i]||0)?h:null; };
 function stampMeta(d){
   const m=d.meta, was=d.metaSnap||{items:{},pos:"null"}, now=metaItems(m), t=Date.now(); m.mt=m.mt||{};
-  for(const k of new Set([...Object.keys(was.items),...Object.keys(now)])) if(was.items[k]!==now[k]) m.mt[k]=Math.max(t,(m.mt[k]||0)+1);
+  for(const k of new Set([...Object.keys(was.items),...Object.keys(now)])) if(was.items[k]!==now[k]) { const i=k.slice(2), h=nHist(m,i), o=m.mt[k]||0, n=m.mt[k]=Math.max(t,o+1); if(k[0]==="n"){ (m.nh=m.nh||{})[i]=[n].concat(h||(o||k in was.items?[o]:[])).slice(0,NHMAX); } }
   if(was.pos!==JSON.stringify(m.pos||null)) m.pt=t;
   m.t=t; snapMeta(d);
+}
+/* 同一段的筆記：一邊是從另一邊接著改的，就用新的；兩邊各改各的，兩份都留。舊版留下的看不出來，照舊用較晚的 */
+function mergePara(a,b,i,aNew){
+  const S=[a,b].map(m=>({t:(m.mt||{})["n:"+i]||0,v:m.notes[i],h:nHist(m,i)})), [A,B]=S;
+  if(A.t===B.t&&A.v===B.v) return {t:A.t,v:A.v,h:A.h||B.h};
+  let [o,n]=A.t!==B.t?(A.t<B.t?[A,B]:[B,A]):A.h&&B.h?(String(A.v)<String(B.v)?[A,B]:[B,A]):A.v===undefined?[A,B]:B.v===undefined?[B,A]:aNew?[B,A]:[A,B];
+  if(!o.h||!n.h||(o.t!==n.t&&n.h.includes(o.t))) return n;
+  const h=[...new Set(n.h.concat(o.h))].sort((x,y)=>y-x);
+  if(o.v===n.v) return {t:n.t,v:n.v,h:h.slice(0,NHMAX)};
+  return {t:n.t+1,v:o.v===undefined?n.v:n.v===undefined?o.v:bothNotes(o.v,n.v),h:[n.t+1].concat(h).slice(0,NHMAX)};
 }
 /* 逐項合併：有時間的比時間；分不出先後時寧可留著，不刪 */
 function mergeMeta(a,b){
   a=normMeta(JSON.parse(JSON.stringify(a||{}))); b=normMeta(JSON.parse(JSON.stringify(b||{})));
   const aNew=(a.t||0)>=(b.t||0), out=Object.assign({},aNew?b:a,aNew?a:b), A=metaItems(a), B=metaItems(b), at=a.mt||{}, bt=b.mt||{};
-  out.hl={}; out.notes={}; out.bm=[]; out.mt={}; delete out.lang; delete out.bib;
+  out.hl={}; out.notes={}; out.bm=[]; out.mt={}; out.nh={}; delete out.lang; delete out.bib;
   for(const k of new Set([...Object.keys(A),...Object.keys(B),...Object.keys(at),...Object.keys(bt)])){
+    if(k[0]==="n"){ const i=k.slice(2), x=mergePara(a,b,i,aNew); if(x.t) out.mt[k]=x.t; if(x.v!==undefined) out.notes[i]=x.v; if(x.h) out.nh[i]=x.h; continue; }
     const ta=at[k]||0, tb=bt[k]||0, v=ta!==tb?(ta>tb?A:B)[k]:(k in A&&k in B)?(aNew?A:B)[k]:k in A?A[k]:B[k];
     if(ta||tb) out.mt[k]=Math.max(ta,tb);
     if(v===undefined) continue;
     const i=k.slice(2);
     if(k==="lang") out.lang=v; else if(k==="bib") out.bib=JSON.parse(v);
-    else if(k[0]==="h") out.hl[i]=v; else if(k[0]==="n") out.notes[i]=v; else out.bm.push(+i);
+    else if(k[0]==="h") out.hl[i]=v; else out.bm.push(+i);
   }
+  if(!Object.keys(out.nh).length) delete out.nh;
   const pa=a.pt||a.t||0, pb=b.pt||b.t||0, ps=pa===pb?(aNew?a:b):pa>pb?a:b; out.pos=ps.pos||a.pos||b.pos; if(!out.pos) delete out.pos;
   if(a.pt||b.pt) out.pt=Math.max(pa,pb);
   out.t=Math.max(a.t||0,b.t||0); if(!out.t) delete out.t;
@@ -3077,7 +3091,7 @@ async function oldMarks(rid,name,src){
   return false;
 }
 async function openPdf(buf,name,meta){
-  meta=meta||{};
+  meta=meta||{}; ++navN;
   if(!await needLibs()) return;
   if(!window.pdfjsLib) throw new Error("PDF 元件沒有載入，請確認網路後重新開啟");
   const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showLoading("正在開啟…"); showView("pdf"); pagesEl.replaceChildren(); setTitle(name,"正在開啟…");
@@ -3559,7 +3573,7 @@ function textParas(s){
 }
 function openText(name,ps,meta){
   meta=meta||{};
-  ++gen; showLoading("正在開啟…"); resetUI(); io&&io.disconnect();
+  ++navN; ++gen; showLoading("正在開啟…"); resetUI(); io&&io.disconnect();
   const rid=meta.id||((meta.src?"url:":"text:")+(meta.src||name));
   doc={type:"text",name,src:meta.src||"",rid,key:"yidu:doc:"+docBase(rid,name,meta.src)+":"+ps.length,paras:ps.map(p=>({t:p.t,h:!!p.h,zh:"",busy:false})),pages:[]};
   restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("text"); pagesEl.replaceChildren();
@@ -3638,7 +3652,7 @@ async function importUrl(raw){
   let u=raw.trim(); if(!u) return;
   if(!/^https?:\/\//i.test(u)) u="https://"+u;
   let host=""; try{ host=new URL(u).hostname; }catch(e){} if(!/[.:]/.test(host)){ toast("這看起來不是有效的網址。"); return; }
-  const myGen=++gen; resetUI(); showView("text"); articleEl.replaceChildren(); showLoading("正在讀取網頁…"); setTitle("讀取中…",hostOf(u));
+  ++navN; const myGen=++gen; resetUI(); showView("text"); articleEl.replaceChildren(); showLoading("正在讀取網頁…"); setTitle("讀取中…",hostOf(u));
   try{
     if(S.reader==="proxy"){
       if(!S.proxy) throw new Error("請先在「設定」填入你的 Cloudflare 中繼網址");
@@ -4915,6 +4929,24 @@ function mergeSync(L,R){
   out.notes=Object.assign({},L.notes||{}); for(const [k,v] of Object.entries(R.notes||{})) if(!out.notes[k]||(v.t||0)>(out.notes[k].t||0)) out.notes[k]=v;
   return out;
 }
+/* 換帳號選「合併」：刪除紀錄不跨帳號。這台的先清掉（dropDels），新帳號的不能刪掉這台現有的東西（joinAcct） */
+function dropDels(){
+  store.set("yidu:wdel","{}"); store.set("yidu:rdel","{}"); store.set("yidu:folders",JSON.stringify(Object.assign(folders(),{del:{}})));
+  const cut=m=>{ const has=metaItems(normMeta(m)); for(const k of Object.keys(m.mt||{})) if(!(k in has)) delete m.mt[k]; };
+  for(const k of store.keys()) if(k&&k.startsWith("yidu:meta:")){ const m=getJSON(k,{}); cut(m); store.set(k,JSON.stringify(m)); }
+  if(doc){ cut(doc.meta); snapMeta(doc); doc.metaRaw=store.get("yidu:meta:"+doc.key); }
+}
+async function joinAcct(L,R){
+  if(!R||!R.v) return; const up=(o,f,t)=>{ if(o&&t&&(o[f]||0)<=t){ o[f]=t+1; return true; } };
+  for(const [k,t] of Object.entries(R.wdel||{})) up(L.words[k],"t",t);
+  for(const f of L.folders.list) up(f,"t",((R.folders||{}).del||{})[f.id]);
+  for(const r of L.recent) if(up(r,"time",(R.rdel||{})[r.id])){ const d=await DB.get(r.id); if(d){ d.time=r.time; await DB.put(d); } }
+  for(const [k,d] of Object.entries(L.docs)){ const q=(R.docs||{})[k]; if(!q||!q.meta) continue;
+    const m=normMeta(d.meta), n=normMeta(q.meta), a=metaItems(m), b=metaItems(n), mt=m.mt=m.mt||{}, nt=n.mt||{};
+    for(const i of Object.keys(a)) if(!(i in b)) up(mt,i,nt[i]);
+    for(const i of Object.keys(m.notes)) if(n.notes[i]&&n.notes[i]!==m.notes[i]){ const x="n:"+i, o=[mt[x]||0,nt[x]||0]; m.notes[i]=bothNotes(n.notes[i],m.notes[i]); mt[x]=Math.max(...o)+1; m.nh=Object.assign({},m.nh,{[i]:[mt[x]].concat(o)}); }
+    if(!m.t&&Object.keys(a).length) m.t=1; d.meta=m; }
+}
 async function applyMerged(M){
   dict=M.words||{}; store.set("yidu:dict",JSON.stringify(dict)); $("#dictCount").textContent=Object.keys(dict).length;
   store.set("yidu:wdel",JSON.stringify(M.wdel||{}));
@@ -4953,10 +4985,11 @@ async function syncNow(quiet){
     const f=await driveFind("pip-sync.json");
     const remote=f?await (await driveGet(f.id)).json():null; if(!acctSame()&&!(await acctOK(quiet))||syncAcct!==G.acct) throw {code:"gacct"};
     const mark=store.get("yidu:dirty");
-    const merged=mergeSync(await collectLocal(),remote);
+    const join=store.get("yidu:join")===G.acct, loc=await collectLocal(); if(join) await joinAcct(loc,remote);
+    const merged=mergeSync(loc,remote);
     await applyMerged(merged);
     const nr=await syncNotes(merged);
-    await driveUpload("pip-sync.json",new Blob([JSON.stringify(merged)],{type:"application/json"}),f&&f.id);
+    await driveUpload("pip-sync.json",new Blob([JSON.stringify(merged)],{type:"application/json"}),f&&f.id); if(join) store.del("yidu:join");
     try{ await syncKeys(); }catch(e){ if(e&&(e.code==="gauth"||e.code==="gacct")) throw e; }
     // 有筆記沒同步到，或途中又有修改，就留著「未同步」的記號，等一下再同步一次
     if(nr.fail||nr.wait||store.get("yidu:dirty")!==mark){ again=nr.fail?Math.min(6e4*2**syncFails++,9e5):6000; if(!store.get("yidu:dirty")) store.set("yidu:dirty","1"); } else store.del("yidu:dirty");
@@ -5069,7 +5102,7 @@ async function acctCheck(quiet){
     try{ for(const r of await DB.all()) if(r.cloudId){ r.cloudId=""; await DB.put(r); }
       const back=n=>{ delete n.clr; setClr(n,noteFps(n,true,true),-1); return n; }; for(const n of await DB.nall()) await DB.nmod(n.key,c=>c&&back(c)); if(doc&&doc.note) back(doc.note);   /* 筆記本的清除紀錄不跨帳號：兩邊的內容都留 */
     }catch(e){ toast("這台的資料沒有整理成功，先不同步。請再試一次。"); return false; }
-    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); return take(); }
+    store.set("yidu:cloud",JSON.stringify(getJSON("yidu:cloud",[]).map(c=>Object.assign(c,{cloudId:""})))); store.del("yidu:nidx"); dropDels(); store.set("yidu:join",h); return take(); }
   if(a==="wipe"){ await eraseAll({p,h}); return false; }
   signOut(); toast("已取消登入，資料沒有同步。"); return false;
 }
@@ -5103,11 +5136,11 @@ async function downloadCloud(c){
 async function openCloud(c){
   if(!navigator.onLine){ toast("這份檔案只在雲端，目前離線打不開。連上網路後可以在「文件」頁按「⋯ → 下載到這台裝置」。"); return; }
   if(!gValid()){ toast("這份檔案在雲端，請先在設定連線 Google 再打開。"); openDrawer("set"); return; }
-  showLoading("正在從雲端下載…");
+  const n=++navN; showLoading("正在從雲端下載…");
   try{
-    const r=await driveGet(c.cloudId);
-    if(c.kind==="pdf") await openPdf(await r.arrayBuffer(),c.name,{id:c.id,src:c.src,cloudId:c.cloudId});
-    else { const j=await r.json(); openText(c.name,j.paras||[],{id:c.id,src:c.src,kind:c.kind,cloudId:c.cloudId}); }
+    const j=await driveGet(c.cloudId).then(r=>c.kind==="pdf"?r.arrayBuffer():r.json()).catch(e=>{ if(n===navN) throw e; }); if(n!==navN) return;
+    if(c.kind==="pdf") await openPdf(j,c.name,{id:c.id,src:c.src,cloudId:c.cloudId});
+    else { openText(c.name,j.paras||[],{id:c.id,src:c.src,kind:c.kind,cloudId:c.cloudId}); }
   }catch(e){ hideLoading(); toast(e&&e.code==="gauth"?"Google 連線過期了，請重新連線。":"下載失敗："+((e&&e.message)||"請稍後再試")); }
 }
 renderSync();
@@ -6471,9 +6504,10 @@ async function openFile(f){
   if(!f) return;
   const ext=(f.name.split(".").pop()||"").toLowerCase();
   try{
-    if(ext==="pdf") await openPdf(await f.arrayBuffer(),f.name);
-    else if(ext==="docx"){ if(!await needLibs()) return; if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
-    else if(ext==="txt"||ext==="md"){ const ps=textParas(await readText(f)); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    const n=/^(pdf|docx|txt|md)$/.test(ext)?++navN:navN;
+    if(ext==="pdf"){ const b=await f.arrayBuffer(); if(n===navN) await openPdf(b,f.name); }
+    else if(ext==="docx"){ if(!await needLibs()||n!==navN) return; if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>null); if(n!==navN) return; if(!r) throw new Error("這份 Word 檔已損壞，或有密碼保護"); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    else if(ext==="txt"||ext==="md"){ const ps=textParas(await readText(f)); if(n!==navN) return; if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else toast("目前支援 PDF、Word（.docx）和純文字檔。");
   }catch(e){ hideLoading(); toast("開啟失敗："+((e&&e.message)||"檔案可能有密碼或已損壞")); }
 }
