@@ -6313,7 +6313,7 @@ async function readText(f){
   if(b[0]===255&&b[1]===254) return D("utf-16le"); if(b[0]===254&&b[1]===255) return D("utf-16be");
   const u=D("utf-8"), bad=(u.match(/\ufffd/g)||[]).length; if(!bad||(u.match(/[^\x00-\x7f\ufffd]/g)||[]).length>bad) return u;
   _han=_han||new Set(COMMON_HAN);
-  const score=t=>{ const c=t.match(/[^\x00-\x7f]/g)||[]; return c.length?c.filter(x=>_han.has(x)||/[\u3000-\u303f\uff00-\uffef]/.test(x)).length/c.length:0; };
+  const score=t=>{ const c=t.match(/[^\x00-\x7f]/g)||[]; return c.length?c.filter(x=>_han.has(x)||/[\u2014\u2018-\u201d\u2026\u3000-\u303f\ufe30-\ufe4f\uff00-\uffef]/.test(x)).length/c.length:0; };
   const best=["big5","gb18030"].map(e=>{ const t=D(e); return {t,s:score(t)}; }).sort((a,b)=>b.s-a.s)[0];
   return best.s>=0.6?best.t:D("windows-1252");
 }
