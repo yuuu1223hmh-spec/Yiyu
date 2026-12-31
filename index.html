@@ -130,7 +130,11 @@ body.side #viewer{margin-right:calc(var(--sideW) + 20px)}
 #article .ap{margin:0 0 1em;cursor:pointer;border-radius:4px}
 #article .ap.h{font-weight:600;font-size:1.2em;line-height:1.35}
 #article .ap.hl{background:var(--hl)}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:16px;background:var(--desk);z-index:2}
+#loading{position:fixed;inset:60px 0 0;display:block;color:var(--muted);font-size:16px;background:var(--desk);z-index:2;overflow:hidden}
+#loadT{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:88%;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--chrome);color:var(--ink);text-align:center}
+.lpap{position:absolute;top:24px;bottom:-12px;left:50%;box-sizing:border-box;width:min(100% - 32px,980px);margin-left:calc(min(100% - 32px,980px)/-2);padding:clamp(28px,6vw,64px);background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.14),0 6px 18px rgba(60,40,20,.08);transform-origin:0 0}
+body[data-view="text"] .lpap{width:min(100% - 32px,720px);margin-left:calc(min(100% - 32px,720px)/-2);background:var(--chrome);border-radius:6px}body.nightpg:not([data-view="text"]) .lpap{background:#151515}
+.lpap i{display:block;height:10px;margin:0 0 16px;border-radius:5px;background:#8A7F74;opacity:.2}.lpap i:first-child{width:58%;height:18px;margin-bottom:28px}.lpap i:nth-child(4){width:72%;margin-bottom:30px}.lpap i:last-child{width:46%}
 
 /* home */
 #home,#dictView{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
@@ -1103,18 +1107,33 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 @media (max-width:359px){#annBar .it span{display:none}}
 /* 動畫：讓人知道按到了、東西從哪裡來。手機設定減少動態時全部不動 */
 @media (prefers-reduced-motion:no-preference){
-button,.lbtn{transition:scale .12s ease-out}
+button,.lbtn,a,.rrow{-webkit-tap-highlight-color:transparent}button,.lbtn{transition:scale .12s ease-out}
 button:active:not(:disabled),.lbtn:active{scale:.95}
 .tool:active,.dk-way:active,.sres:active,.gokey:active,.card:active{scale:.985!important}
 #pop.sheet:not([hidden]){animation:mvup .22s cubic-bezier(.2,.8,.3,1)}
+/* 關掉時也要走開，不是瞬間不見。hidden 還是馬上生效，只有畫面晚一點收；舊瀏覽器就直接收掉 */
+#loading{transition:opacity .22s ease-out var(--ld,0ms),display .22s allow-discrete var(--ld,0ms)}#loading[hidden]{opacity:0;pointer-events:none}
+#loadT{animation:mvfade .2s .45s both}.lpap i{transition:opacity .1s var(--ld,0ms)}#loading[hidden] .lpap i{opacity:0}
+.bye[hidden]{position:fixed;top:var(--bt);left:var(--bl);width:var(--bw);max-width:none;clip-path:inset(var(--bc) -20px 0);box-sizing:border-box;margin:0;opacity:0;pointer-events:none;transition:opacity .2s ease-out,display .2s allow-discrete;animation:none!important}
+#pop.sheet{transition:translate .18s ease-in,display .18s allow-discrete}#pop.sheet[hidden]{translate:0 100%;pointer-events:none}
+#drawer:not(.dock){transition:translate .18s ease-in,display .18s allow-discrete}#drawer:not(.dock)[hidden]{translate:103% 0;pointer-events:none}
+.dlg{transition:opacity .14s ease-in,display .14s allow-discrete}.dlg[hidden]{opacity:0;pointer-events:none}.dlg:not([hidden]){animation:mvfade .16s}
+#toast,.laymenu,#rowMenu{transition:opacity .14s ease-in,display .14s allow-discrete}:is(#toast,.laymenu,#rowMenu)[hidden]{opacity:0;pointer-events:none}
+#annBar:not([hidden]){animation:mvfade .2s}   /* 只淡入：位置會被量來放提示，不能移動 */
+#notePane:not([hidden]){animation:mvrise .22s cubic-bezier(.2,.8,.3,1)}
+#leftPanel:not([hidden]){animation:mvright .22s cubic-bezier(.2,.8,.3,1)}
+.page canvas,#pages.paged .page:not(.off){animation:mvfade .2s ease-out}body.mv :is(#pages,#article):not([hidden]){animation:mvfade .2s ease-out var(--ld,0ms) both}
 #drawer:not(.dock):not([hidden]){animation:mvleft .22s cubic-bezier(.2,.8,.3,1)}
 .laymenu:not([hidden]),#rowMenu:not([hidden]),.dlg:not([hidden])>.dlgc{animation:mvpop .16s ease-out}
-body.mv :is(#home,#libView,#dictView,#meView,#fbView):not([hidden]){animation:mvin .16s ease-out}
+body.mv :is(#home,#libView,#dictView,#meView,#fbView):not([hidden]){animation:mvin .22s ease-out}
 .foot .saved{border-radius:4px;animation:mvsaved 1.1s ease-out}
 #ptipDot{animation:mvtap 1.3s ease-in-out infinite}
 .pjb{transform-box:view-box;transform-origin:100px 271px;animation:pjb .9s ease-in-out .15s both}
 .pjl{transform-box:fill-box;transform-origin:50% 50%;animation:pjl 1.2s ease-in-out .15s both}
 }
+@keyframes mvfade{from{opacity:0}}
+@keyframes mvrise{from{opacity:0;translate:0 24px}}
+@keyframes mvright{from{translate:-100% 0}}
 @keyframes mvup{from{translate:0 100%}}
 @keyframes mvleft{from{translate:100% 0}}
 @keyframes mvpop{from{opacity:0;translate:0 -6px}}
@@ -1269,7 +1288,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
 <div id="capLayer" hidden><div id="capBox" hidden></div><div class="caphint">用手指、筆或滑鼠<b>拖出一個框</b>，放開就會貼進右邊（下面）的筆記</div><button class="capcancel" id="capCancel">取消擷取</button></div>
 
 <div id="viewer" tabindex="-1">
-  <div id="loading" hidden>正在開啟…</div>
+  <div id="loading" hidden><div class="lpap" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="loadT" role="status">正在開啟…</span></div>
 
   <div id="landView" class="lpv" hidden>
 <section id="lp-hero"><video id="lp-ov" muted loop playsinline preload="auto"></video>
@@ -2225,6 +2244,7 @@ function scrollToPara(pid,now,hit){
 function showView(v){
   if(reading()&&doc){ doc.scroll=viewer.scrollTop; doc.scrollX=viewer.scrollLeft; }
   tipOff(); tipSoon(); $("#dlgKey").hidden=true;
+  if(reading()&&(v==="home"||v==="lib")) [pagesEl,articleEl].forEach(x=>{ if(!x.hidden) bye(x); });
   if(v!==view) document.body.classList.add("mv");   // 第一次打開不淡入，換頁才會
   view=v;
   const dual=!!(doc&&doc.dual);
@@ -2746,8 +2766,29 @@ function restorePos(){
 }
 function restore(){ doc.zhRaw=store.get(doc.key); try{ const s=JSON.parse(doc.zhRaw||"null"); if(Array.isArray(s)) s.forEach((z,i)=>{ if(doc.paras[i]&&z) doc.paras[i].zh=z; }); }catch(e){} }
 function resetUI(){ hideOcr(); $("#rngBox").hidden=true; closePop(); hideSel(); sumCtl&&sumCtl.abort(); fullCtl&&fullCtl.abort(); fullState.msg=""; $("#sumOut").innerHTML=""; $("#sumGo").textContent="產生摘要"; $("#citeOut").innerHTML=""; $("#citeCopy").hidden=true; $("#drawer").hidden=true; articleEl.classList.remove("dual"); }
-function showLoading(t){ const l=$("#loading"); l.textContent=t; l.hidden=false; }
-function hideLoading(){ $("#loading").hidden=true; }
+/* 打開文件：點到的那張卡片長成一張紙，內容好了再淡出來。動畫只蓋在上面，不會讓開檔變慢 */
+let tapR=null, ldT=0, ldC=0;
+addEventListener("click",e=>{ const o=e.target.closest&&e.target.closest(".rrow,#contCard,.dk-way,[data-sample],#pasteGo,#urlGo"), b=o&&o.getBoundingClientRect(); tapR=b&&b.width?{b,t:Date.now()}:null; },true);
+/* 要離開的那一頁固定在原位淡掉，不要一下子變空白 */
+function bye(g){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const q=g.getBoundingClientRect(), v=viewer.getBoundingClientRect(); if(!q.width) return;
+  [["--bt",q.top],["--bl",q.left],["--bw",q.width],["--bc",Math.max(0,v.top-q.top)]].forEach(([k,n])=>g.style.setProperty(k,n+"px")); g.classList.add("bye"); clearTimeout(g._bye);
+  g._bye=setTimeout(()=>{ g.classList.remove("bye"); ["--bt","--bl","--bw","--bc"].forEach(k=>g.style.removeProperty(k)); },260);
+}
+function showLoading(t){
+  const l=$("#loading"), first=l.hidden; $("#loadT").textContent=t; if(!first) return;
+  const v=viewer.getBoundingClientRect(); l.style.inset=v.top+"px "+(innerWidth-v.right)+"px "+(innerHeight-v.bottom)+"px "+v.left+"px"; viewer.style.setProperty("--ld","0ms"); l.hidden=false; ldT=Date.now();
+  const p=l.firstElementChild; if(!p.animate||matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  /* 原本的清單留在原地慢慢淡掉，不要一下子變空白 */
+  const g=[homeEl,$("#libView"),$("#landView")].find(x=>!x.hidden);
+  if(g){ bye(g);
+    l.animate([{backgroundColor:"transparent"},{backgroundColor:getComputedStyle(l).backgroundColor}],{duration:200,easing:"ease-out"}); }
+  const f=p.getBoundingClientRect(), b=tapR&&ldT-tapR.t<1200?tapR.b:null, o={duration:300,easing:"cubic-bezier(.2,.75,.25,1)"}; tapR=null;
+  p.animate(b&&f.width?[{transform:"translate("+(b.left-f.left)+"px,"+(b.top-f.top)+"px) scale("+b.width/f.width+","+b.height/f.height+")",opacity:.8},{transform:"none",opacity:1}]:[{transform:"translateY(56px)",opacity:0},{transform:"none",opacity:1}],o);
+  p.querySelectorAll("i").forEach((x,i)=>x.animate([{opacity:0},{opacity:0,offset:.35+i*.05},{opacity:.2}],o));
+}
+function hideLoading(){ const l=$("#loading"); if(l.hidden) return; viewer.style.setProperty("--ld",Math.max(0,240-(Date.now()-ldT))+"ms"); l.hidden=true; clearTimeout(ldC); ldC=setTimeout(()=>viewer.style.setProperty("--ld","0ms"),700); }
 
 /* ---- 讀壞的字形：連字（fi、ff）和括號碎片 ---- */
 const LIG={"\u001b":"ff","\u001c":"fi","\u001d":"fl","\u001e":"ffi","\u001f":"ffl","\u000b":"ff","\u000c":"fi","\u000d":"fl","\u000e":"ffi"};
@@ -3039,7 +3080,7 @@ async function openPdf(buf,name,meta){
   meta=meta||{};
   if(!await needLibs()) return;
   if(!window.pdfjsLib) throw new Error("PDF 元件沒有載入，請確認網路後重新開啟");
-  const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showView("pdf"); pagesEl.replaceChildren(); showLoading("正在開啟…");
+  const myGen=++gen; resetUI(); io&&io.disconnect(); if(annOn) setAnn(false); doc=null; showLoading("正在開啟…"); showView("pdf"); pagesEl.replaceChildren(); setTitle(name,"正在開啟…");
   const keep=buf.slice(0);
   const task=pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"});
   let pdf, noPw=false;
@@ -3518,7 +3559,7 @@ function textParas(s){
 }
 function openText(name,ps,meta){
   meta=meta||{};
-  ++gen; resetUI(); io&&io.disconnect();
+  ++gen; showLoading("正在開啟…"); resetUI(); io&&io.disconnect();
   const rid=meta.id||((meta.src?"url:":"text:")+(meta.src||name));
   doc={type:"text",name,src:meta.src||"",rid,key:"yidu:doc:"+docBase(rid,name,meta.src)+":"+ps.length,paras:ps.map(p=>({t:p.t,h:!!p.h,zh:"",busy:false})),pages:[]};
   restore(); loadMeta(); applyLang(); if(S.focus){ barsOff=true; document.body.classList.add("barsoff"); } $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); showView("text"); pagesEl.replaceChildren();
