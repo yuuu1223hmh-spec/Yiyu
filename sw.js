@@ -1,15 +1,19 @@
 // Pip：離線快取。App 本體優先抓最新版；字典、PDF 元件、繁體轉換和字型存起來重複使用。
-const V = "pip-v55";
+const V = "pip-v56";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 // 中文（繁、簡）和日韓 PDF 用的字型對照表：先存起來，第一次讀中文 PDF 時沒網路也讀得到
 const CMAP = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/";
 const CMAPS = ["Adobe-CNS1-UCS2", "UniCNS-UTF16-H", "UniCNS-UCS2-H", "B5pc-H", "ETen-B5-H", "HKscs-B5-H",
   "Adobe-GB1-UCS2", "UniGB-UTF16-H", "UniGB-UCS2-H", "GBK-EUC-H", "Adobe-Japan1-UCS2", "Adobe-Korea1-UCS2"].map(n => CMAP + n + ".bcmap");
+// 第一次進站時，字典和 PDF、Word 元件在離線元件裝好之前就下載了，沒有存到；裝好後補存，斷網才用得到
+const LATER = ["./dict.json", ...["pdf.js/3.11.174/pdf.min.js", "pdf.js/3.11.174/pdf.worker.min.js", "mammoth/1.6.0/mammoth.browser.min.js"].map(n => "https://cdnjs.cloudflare.com/ajax/libs/" + n)];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).then(() =>
     // 對照表抓不到（例如沒網路）也不影響安裝，之後用到時會再存
-    Promise.all(CMAPS.map(u => fetch(u, { mode: "cors" }).then(r => r.ok && c.put(u, r)).catch(() => {}))))).then(() => self.skipWaiting()));
+    Promise.all(CMAPS.map(u => fetch(u, { mode: "cors" }).then(r => r.ok && c.put(u, r)).catch(() => {})).concat(
+    // 舊版存過的會在啟用時搬過來，不用再抓
+    LATER.map(async u => { if (await caches.match(u)) return; const r = await fetch(u, { mode: "cors" }).catch(() => null); if (r && r.ok) await c.put(u, r); }).map(p => p.catch(() => {})))))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   // 換新版時，把舊版存過的對照表、字典和 PDF 元件搬過來，不用重新下載

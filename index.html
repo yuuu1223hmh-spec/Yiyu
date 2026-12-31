@@ -1969,7 +1969,7 @@ async function renderLib(){
   const q=$("#libSearch").value.trim().toLowerCase(), so=$("#libSort").value;
   let rows=all.filter(r=>libF==="all"||(r.folder||"")===libF||(libF===""&&r.folder&&!F.list.some(f=>f.id===r.folder)));
   if(q) rows=rows.filter(r=>String(r.name).toLowerCase().includes(q));
-  rows.sort(so==="name"?(a,b)=>String(a.name).localeCompare(String(b.name),"zh-Hant"):so==="added"?(a,b)=>(b.added||b.time||0)-(a.added||a.time||0):(a,b)=>(b.time||0)-(a.time||0));
+  rows.sort(so==="name"?(a,b)=>String(a.name).localeCompare(String(b.name),"zh-Hant",{numeric:true}):so==="added"?(a,b)=>(b.added||b.time||0)-(a.added||a.time||0):(a,b)=>(b.time||0)-(a.time||0));
   const cur=F.list.find(f=>f.id===libF);
   $("#libBar").innerHTML='<span>'+(q?"書名符合 ":"")+rows.length+" 份文件</span>"+(cur?'<button data-fa="ren">重新命名資料夾</button><button data-fa="del">刪除資料夾</button>':"");
   if(q.length<2) $("#libHits").innerHTML="";
@@ -2176,6 +2176,7 @@ function showView(v){
   const dual=!!(doc&&doc.dual);
   document.body.dataset.view=v; routeTo(v); $("#landView").hidden=v!=="land"; $("#storyView").hidden=v!=="story"; $("#fbView").hidden=v!=="fb"; $("#navRead").hidden=!doc;
   homeEl.hidden=v!=="home"; $("#dictView").hidden=v!=="dict"; $("#libView").hidden=v!=="lib"; $("#meView").hidden=v!=="me"; pagesEl.hidden=!(v==="pdf"&&!dual); articleEl.hidden=!(v==="text"||(v==="pdf"&&dual));
+  closeRowMenu();
   const r=reading();
   document.body.classList.toggle("reading",r); $("#focusExit").hidden=!(barsOff&&r);
   document.querySelectorAll(".rtool").forEach(x=>x.hidden=!r); $("#layMenu").hidden=true; if(!r){ $("#leftPanel").hidden=true; document.body.classList.remove("lpon"); }
@@ -3529,10 +3530,17 @@ function htmlToParas(html){
   });
   return {title:(d.title||"").trim(),paras:out};
 }
+/* 抓回來的不是文章，而是「請確認你是真人」或「找不到網頁」：內容很短才算，完整的文章照常打開 */
+function blocked(raw,paras){
+  const t=paras.map(p=>p.t).join(" "); if(t.length>1500) return "";
+  const e=(raw.split("Markdown Content:")[0].match(/^Warning: Target URL returned error (\d+)/m)||[])[1];
+  if(e==="404"||e==="410") return "找不到這個網頁（"+e+"），請確認網址";
+  return e||/verify (that )?you are (a )?human|security of your connection|enable javascript and cookies|checking your browser before/i.test(t)?"這個網站不讓 Pip 讀，可能要登入或確認是真人":"";
+}
 async function importUrl(raw){
   let u=raw.trim(); if(!u) return;
   if(!/^https?:\/\//i.test(u)) u="https://"+u;
-  try{ new URL(u); }catch(e){ toast("這看起來不是有效的網址。"); return; }
+  let host=""; try{ host=new URL(u).hostname; }catch(e){} if(!/[.:]/.test(host)){ toast("這看起來不是有效的網址。"); return; }
   const myGen=++gen; resetUI(); showView("text"); articleEl.replaceChildren(); showLoading("正在讀取網頁…"); setTitle("讀取中…",hostOf(u));
   try{
     if(S.reader==="proxy"){
@@ -3547,9 +3555,9 @@ async function importUrl(raw){
       if(!paras.length) throw new Error("這個網頁找不到可讀的英文內文");
       openText(title||hostOf(u),paras,{src:u});
     } else {
-      const r=await fetch("https://r.jina.ai/"+u,{headers:{"Accept":"text/plain"}});
+      const r=await fetch("https://r.jina.ai/"+u,{headers:{"Accept":"text/plain"}}).catch(()=>{ throw new Error(navigator.onLine===false?"現在沒有網路":"連不上讀取服務，請稍後再試"); });
       if(!r.ok) throw new Error(r.status===429?"公開讀取服務暫時忙碌，請稍後再試":"讀取失敗（"+r.status+"）");
-      const {title,paras}=mdToParas(await r.text());
+      const raw=await r.text(), {title,paras}=mdToParas(raw), no=blocked(raw,paras); if(myGen!==gen) return; if(no) throw new Error(no);
       if(myGen!==gen) return;
       if(!paras.length) throw new Error("這個網頁找不到可讀的英文內文，可能需要登入");
       openText(title||hostOf(u),paras,{src:u});
@@ -4578,7 +4586,7 @@ $("#bkImp").onclick=()=>$("#bkFile").click();
 $("#bkFile").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   try{
-    let j=JSON.parse(await f.text()); if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔"); j=cleanImport(j);
+    let j=null; try{ j=JSON.parse(await f.text()); }catch(e){} if(!j||!j.v||!j.words) throw new Error("不是 Pip 的備份檔"); j=cleanImport(j);
     await applyMerged(mergeSync(await collectLocal(),j));
     await flushNote();
     for(const n of j.notesData){ await flushNote(); await DB.nmod(n.key,o=>{ let x=n; if(o){ const o2=Object.assign({},o); setClr(o2,noteFps(n,true,true).filter(k=>(o.clr||{})[k]>0),-1);   /* 清掉後又匯入備份，就是要拿回來 */ x=mergeNote(o2,n,"備份裡的筆記（","匯入前的筆記（"); if(sameNote(x,o)) return null; x.key=o.key; x.name=o.name||n.name; } showNote(n.key,x); return x; }); }   // 兩邊都有就合併，不管哪份比較新，也不整本蓋掉
@@ -6299,6 +6307,16 @@ $("#ctxMenu").addEventListener("click",e=>{
   else if(c==="copy") copy(doc.paras[pid].t);
 });
 
+/* 文字檔不一定是 UTF-8：舊的中文檔常是 Big5 或簡體編碼，記事本會存成 Unicode，英文舊檔的彎引號是 Windows 編碼 */
+async function readText(f){
+  const b=new Uint8Array(await f.arrayBuffer()), D=e=>new TextDecoder(e).decode(b);
+  if(b[0]===255&&b[1]===254) return D("utf-16le"); if(b[0]===254&&b[1]===255) return D("utf-16be");
+  const u=D("utf-8"), bad=(u.match(/\ufffd/g)||[]).length; if(!bad||(u.match(/[^\x00-\x7f\ufffd]/g)||[]).length>bad) return u;
+  _han=_han||new Set(COMMON_HAN);
+  const score=t=>{ const c=t.match(/[^\x00-\x7f]/g)||[]; return c.length?c.filter(x=>_han.has(x)||/[\u3000-\u303f\uff00-\uffef]/.test(x)).length/c.length:0; };
+  const best=["big5","gb18030"].map(e=>{ const t=D(e); return {t,s:score(t)}; }).sort((a,b)=>b.s-a.s)[0];
+  return best.s>=0.6?best.t:D("windows-1252");
+}
 /* ================= Open files / paste / URL ================= */
 async function openFile(f){
   if(!f) return;
@@ -6306,7 +6324,7 @@ async function openFile(f){
   try{
     if(ext==="pdf") await openPdf(await f.arrayBuffer(),f.name);
     else if(ext==="docx"){ if(!await needLibs()) return; if(!window.mammoth) throw new Error("Word 元件沒有載入"); showLoading("正在開啟…"); const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}).catch(()=>{ throw new Error("這份 Word 檔已損壞，或有密碼保護"); }); const ps=textParas(r.value); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
-    else if(ext==="txt"||ext==="md"){ const ps=textParas(await f.text()); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
+    else if(ext==="txt"||ext==="md"){ const ps=textParas(await readText(f)); if(!ps.length) throw new Error("讀不到文字"); openText(f.name,ps); }
     else toast("目前支援 PDF、Word（.docx）和純文字檔。");
   }catch(e){ hideLoading(); toast("開啟失敗："+((e&&e.message)||"檔案可能有密碼或已損壞")); }
 }
