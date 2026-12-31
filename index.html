@@ -3789,10 +3789,10 @@ function setHL(pid){
 }
 /* 剛畫的重點像螢光筆一樣從左刷到右，一行接一行。刷完就拿掉暫時的樣式 */
 function sweepMk(pid){
-  if(!doc||matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  if(!doc) return; const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const L=doc.type==="pdf"&&!doc.dual?doc.pages.flatMap(g=>g.items.filter(t=>t.para===pid&&t.el).map(t=>t.el)):[...articleEl.querySelectorAll('.ap[data-p="'+pid+'"]')];
   const step=Math.min(40,400/(L.length||1));
-  L.forEach((e,i)=>{ if(!e.animate) return; const c=getComputedStyle(e).backgroundColor; e.style.background="linear-gradient("+c+","+c+") 0 0/100% 100% no-repeat";
+  L.forEach((e,i)=>{ e.classList.remove("hl");   /* 選取的淡黃會蓋住剛選的顏色 */ const c=getComputedStyle(e).backgroundColor; if(calm||!e.animate) return; e.style.background="linear-gradient("+c+","+c+") 0 0/100% 100% no-repeat";
     const done=()=>{ e.style.background=""; }, a=e.animate([{backgroundSize:"0% 100%"},{backgroundSize:"100% 100%"}],{duration:200,delay:i*step,fill:"backwards",easing:"ease-out"}); a.onfinish=a.oncancel=done; });
 }
 function applyMarks(){
