@@ -504,8 +504,18 @@ body.nmini:not(.nink) #npRail [data-it="pencil"],body.nmini:not(.nink) #npRail [
 #capLayer{position:fixed;z-index:40;cursor:crosshair;background:rgba(30,26,23,.12);touch-action:none}
 #capBox{position:absolute;border:1px dashed var(--accent);background:rgba(155,47,53,.1)}
 .caphint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);font:600 14px/1.5 var(--f-ui);background:#1E1A17;color:#fff;border-radius:12px;padding:8px 14px;text-align:center;pointer-events:none}.caphint b{color:var(--mustard)}
-#ocrBar{position:sticky;top:8px;z-index:6;display:flex;gap:12px;align-items:center;max-width:760px;margin:8px auto 12px;background:var(--paper,#FFFBF3);border:1px solid #1E1A17;border-radius:16px;padding:12px 14px;box-shadow:none}#ocrBar[hidden]{display:none}#ocrBar .mini{width:42px;height:50px;flex:none}#ocrBar .ocrt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.5}#ocrBar .ocrt span{color:var(--muted)}#ocrBar button{flex:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}#ocrBar button:disabled{opacity:.6;cursor:default}
-@media (max-width:560px){#ocrBar{flex-wrap:wrap}#ocrBar button{width:100%}}
+#ocrBar{position:sticky;top:8px;left:0;z-index:6;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;max-width:760px;margin:8px auto 12px;background:var(--chrome);border:1.5px solid var(--ink);border-radius:8px;padding:12px 14px;box-shadow:none}#ocrBar[hidden],body:not(.reading) #ocrBar{display:none}#ocrBar .mini{width:42px;height:50px;flex:none}
+#ocrBar .ocrt{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.6}#ocrBar .ocrt b{font-size:17px}#ocrBar .ocrt span{color:var(--muted)}
+#ocrMap{flex:1 0 100%;display:flex;gap:4px}#ocrMap u{flex:1 1 0;min-width:0;height:20px;border-radius:2px;background:#5F8A5B;color:#fff;font:11px/20px var(--f-ui);text-align:center;text-decoration:none;overflow:hidden}#ocrMap u.x{background:var(--accent);color:var(--accent-ink)}#ocrMap.many{gap:0}#ocrMap.many u{border-radius:0}
+#ocrBar .ocrb{flex:1 0 100%;display:flex;gap:8px}#ocrBar button{flex:1;min-height:44px;border:1px solid var(--ink);border-radius:5px;padding:9px 12px;font:700 15px var(--f-ui);cursor:pointer;background:var(--chrome);color:var(--ink)}#ocrBar button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}#ocrBar button:disabled{opacity:.6;cursor:default}#ocrBar [hidden]{display:none}
+#ocrTip{display:none}
+#ocrBar[data-k="none"]{position:fixed;left:var(--rx,0);top:var(--ry,0);width:var(--rw,100%);height:var(--rh,100%);max-width:none;margin:0;border:0;border-radius:0;background:var(--desk);flex-direction:column;flex-wrap:nowrap;justify-content:safe center;gap:14px;padding:24px 26px;text-align:center;overflow:auto}
+#ocrBar[data-k="none"]>*{flex:none;width:100%;max-width:400px}#ocrBar[data-k="none"] .mini{width:96px;height:115px}#ocrBar[data-k="none"] .ocrt{font-size:16px;gap:8px}#ocrBar[data-k="none"] .ocrt b{font-size:24px;line-height:1.4}#ocrBar[data-k="none"] .ocrt span{color:var(--ink)}
+#ocrBar[data-k="none"] #ocrTip{display:block;text-align:left;background:var(--chrome);border:1px solid var(--ink);border-radius:8px;padding:12px 16px;font-size:15px;line-height:1.7}#ocrTip ul{margin:4px 0 0;padding-left:1.2em}
+#ocrBar[data-k="none"] .ocrb{flex-direction:column;gap:10px}#ocrBar[data-k="none"] #ocrNo{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:3px}
+body.cant #colHint{display:none}
+#rngBox{margin-bottom:12px}#rngBox .rr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}#rngBox input{width:72px;min-height:40px;padding:4px 8px;font:inherit;font-size:16px;text-align:center;border:1px solid var(--ink);border-radius:5px;background:var(--chrome);color:var(--ink)}#rngBox .hintline{margin:6px 0 0}
+.rngGo{border:0;background:none;padding:0 2px;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .capcancel{position:absolute;top:10px;left:50%;transform:translateX(-50%);font:700 14px var(--f-ui);border:1px solid #1E1A17;border-radius:12px;background:var(--mustard);color:#1E1A17;padding:6px 12px;cursor:pointer}
 /* highlight colors */
 .tl span.mk-y,#article .ap.mk-y{background:rgba(242,190,30,.4)}
@@ -827,6 +837,8 @@ body.colbar #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 body.colbar #undo{--b:var(--undoB,calc(86px + env(safe-area-inset-bottom,0px)))}
 body.undoing #toast,body.undoing.colbar #toast{bottom:calc(var(--undoB,calc(86px + env(safe-area-inset-bottom,0px))) + 56px)}
 @media (pointer:coarse){#pop .act,#pop .hb,#pop .lk,#pop .chipbtn,#pop .phr{min-height:44px;min-width:44px}#pop .x,#pop .spk{width:44px;height:44px}#pop .accbtn{min-width:44px;height:44px;border-radius:22px}#pop .actrow,#pop .mkpick,#pop .notebox .row{gap:8px}#pop .act{padding:4px 12px;font-size:14.5px}}
+/* --barH：畫面下方工具列（標註、換欄、提示卡）佔的高度，提示和按鈕要在它上面 */
+body.bars:not(.undoing) #toast{bottom:calc(var(--barH,0px) + 10px)}body.bars #citeBack{bottom:calc(var(--barH,0px) + 10px)}
 body.colbar #viewer{padding-bottom:120px}
 #fullBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top,0px));z-index:60;width:min(640px,calc(100vw - 32px));box-sizing:border-box}
 #fullBar .fbb{display:flex;gap:8px;flex-wrap:wrap}
@@ -1326,7 +1338,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
       <div class="fbok" id="fbOk" tabindex="-1" hidden><h2>收到了，謝謝你。</h2><p>這則會送到 Pip 的開發者手上。有留信箱的話，需要多問一點時會寫信給你。</p><div class="lbs"><button type="button" class="lbtn" id="fbAgain">再寫一則</button><a class="lbtn pri" href="#desk">回到書桌</a></div></div>
     </div></div></div>
 
-  <div id="ocrBar" hidden><svg class="mini" viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><div class="ocrt"><b id="ocrTitle">這份 PDF 是掃描的圖片</b><span id="ocrSub">Pip 讀不到裡面的文字。</span></div><button class="primary" id="ocrGo">用 AI 辨識文字</button></div>
+  <div id="ocrBar" role="region" aria-labelledby="ocrTitle" hidden><svg class="mini" viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><div class="ocrt"><b id="ocrTitle"></b><span id="ocrSub"></span></div><div id="ocrMap" aria-hidden="true" hidden></div><div id="ocrTip"></div><div class="ocrb"><button id="ocrNew">換一篇論文</button><button id="ocrRng">選頁數</button><button id="ocrGo">用 AI 辨識文字</button><button id="ocrNo">先這樣讀</button></div></div>
   <div id="pages" hidden></div>
   <div id="article" hidden></div>
 </div>
@@ -1342,6 +1354,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
   <div class="db">
     <div id="paneSum" hidden>
       <section>
+        <div id="rngBox" hidden><div class="rr"><label for="rngA">從第</label><input id="rngA" type="number" inputmode="numeric" min="1"><label for="rngB"><span class="ru">頁</span>到第</label><input id="rngB" type="number" inputmode="numeric" min="1"><span class="ru">頁</span></div><p class="hintline" id="rngMsg" role="status"></p></div>
         <div class="row" style="margin-top:0"><button class="primary" id="sumGo">產生摘要</button><button id="sumStop" hidden>停止</button></div>
         <div id="sumOut"></div>
       </section>
@@ -1813,14 +1826,14 @@ function errMsg(e){
     if(s===429) return "Gemini 免費額度暫時用完或太頻繁，請稍等一下再試，或到「設定」換成 Claude。";
     if(s===0) return "Gemini 沒有回應這段內容，換一段試試。";
     if(s>=500) return "Gemini 服務忙碌中，請稍後再試。";
-    return "翻譯失敗："+(m||("錯誤 "+(s||"")));
+    return "AI 沒有完成："+(m||("錯誤 "+(s||"")));
   }
   if(s===401) return "API 金鑰無效，請到「設定」重新貼上。";
   if(s===429) return "使用太頻繁，請稍等一下再試。";
   if(s===400&&/credit|balance/i.test(m)) return "API 帳戶餘額不足，請到 Claude Console 儲值。";
   if(s===404&&/model/i.test(m)) return "找不到這個模型，請到「設定」換一個模型。";
   if(s>=500) return "Claude 服務忙碌中，請稍後再試。";
-  return "翻譯失敗："+(m||("錯誤 "+(s||"")));
+  return "AI 沒有完成："+(m||("錯誤 "+(s||"")));
 }
 function handleErr(e){ if(e&&e.code==="cancelled") return; toast(errMsg(e)); }
 const termsTxt=()=>S.termsEn===false?"":"重要專有名詞或術語第一次出現時，在中文後用括號保留英文原文。";
@@ -2139,10 +2152,22 @@ function readingPara(){
   for(const el of articleEl.querySelectorAll(doc.dual?".drow":".ap")) if(el.getBoundingClientRect().bottom>y) return +(doc.dual?el.querySelector(".ap"):el).dataset.p;
   return -1;
 }
-function scrollToPara(pid,now){
+/* 搜尋到的字在 PDF 的哪一塊文字裡：先照順序找，跨行斷開的就用在段落裡的比例估 */
+function itemAt(pid,hit){
+  const L=[]; let n=0; for(const pg of doc.pages) for(const it of pg.items) if(it.para===pid){ L.push({pg,it,a:n}); n+=it.s.length+1; } if(!L.length) return null;
+  const q=hit.q.toLowerCase(), est=hit.at/Math.max(1,doc.paras[pid].t.length)*n, by=l=>l.sort((a,b)=>Math.abs(a.a-est)-Math.abs(b.a-est))[0];
+  return by(L.filter(x=>x.it.s.toLowerCase().includes(q)))||by(L);
+}
+function wordTop(el,q){
+  const w=document.createTreeWalker(el,4), N=[]; let t, all=""; while(t=w.nextNode()){ N.push([t,all.length]); all+=t.data; } const k=all.toLowerCase().indexOf(q.toLowerCase()); if(k<0) return 0;
+  const [n,a]=N.filter(x=>x[1]<=k).pop(), r=document.createRange(); r.setStart(n,k-a); r.setEnd(n,Math.min(n.data.length,k-a+1)); return r.getBoundingClientRect().top-el.getBoundingClientRect().top;
+}
+/* hit＝搜尋到的字 {q, at}：段落很長或跨頁時，捲到有那個字的那一行，不是段落開頭 */
+function scrollToPara(pid,now,hit){
   let y=null, x=viewer.scrollLeft;
-  if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(it.r&&!colOn()?it.r.t:(py-it.z)*scale); if(colOn()){ x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
-  else { const ap=articleEl.querySelector('.ap[data-p="'+pid+'"]'); if(ap){ y=ap.offsetTop; let o=ap.offsetParent; while(o&&o!==articleEl&&o!==viewer){ y+=o.offsetTop; o=o.offsetParent; } if(o===articleEl) y+=articleEl.offsetTop; } }
+  const at=hit&&doc.type==="pdf"&&!doc.dual?itemAt(pid,hit):null;
+  if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages){ const it=at?at.pg===pg&&at.it:pg.items.find(i=>i.para===pid); if(it){ if((PV.mode!=="scroll"&&!spread().includes(pg.n))||(doc.head&&pg.n&&narrow())) gotoPage(pg.n+1,true); const [px,py]=pdfjsLib.Util.applyTransform([it.x,it.y],pg.page.getViewport({scale:1}).transform); y=pg.el.offsetTop+(it.r&&!colOn()?it.r.t:(py-it.z)*scale); if(colOn()){ x=colLeft(pg,pg.cols.length>1&&px>(pg.cols[0].r+pg.cols[1].x)/2?1:0); } break; } } }
+  else { const ap=articleEl.querySelector('.ap[data-p="'+pid+'"]'); if(ap){ y=ap.offsetTop; let o=ap.offsetParent; while(o&&o!==articleEl&&o!==viewer){ y+=o.offsetTop; o=o.offsetParent; } if(o===articleEl) y+=articleEl.offsetTop; const d=hit?wordTop(ap,hit.q):0; if(d>viewer.clientHeight*0.4) y+=d; } }
   if(y!==null) viewer.scrollTo({top:Math.max(0,y-140),left:x,behavior:now?"instant":"smooth"});
 }
 function showView(v){
@@ -2663,7 +2688,7 @@ function restorePos(){
     else if(ps.f&&ps.f>0.02){ viewer.scrollTop=ps.f*viewer.scrollHeight; toast("已跳到上次讀到的位置"); } });
 }
 function restore(){ doc.zhRaw=store.get(doc.key); try{ const s=JSON.parse(doc.zhRaw||"null"); if(Array.isArray(s)) s.forEach((z,i)=>{ if(doc.paras[i]&&z) doc.paras[i].zh=z; }); }catch(e){} }
-function resetUI(){ $("#ocrBar").hidden=true; closePop(); hideSel(); sumCtl&&sumCtl.abort(); fullCtl&&fullCtl.abort(); fullState.msg=""; $("#sumOut").innerHTML=""; $("#sumGo").textContent="產生摘要"; $("#citeOut").innerHTML=""; $("#citeCopy").hidden=true; $("#drawer").hidden=true; articleEl.classList.remove("dual"); }
+function resetUI(){ hideOcr(); $("#rngBox").hidden=true; closePop(); hideSel(); sumCtl&&sumCtl.abort(); fullCtl&&fullCtl.abort(); fullState.msg=""; $("#sumOut").innerHTML=""; $("#sumGo").textContent="產生摘要"; $("#citeOut").innerHTML=""; $("#citeCopy").hidden=true; $("#drawer").hidden=true; articleEl.classList.remove("dual"); }
 function showLoading(t){ const l=$("#loading"); l.textContent=t; l.hidden=false; }
 function hideLoading(){ $("#loading").hidden=true; }
 
@@ -3001,10 +3026,10 @@ async function openPdf(buf,name,meta){
     let broken=items.length?pageBroken(items,blankW,allW):"";
     /* 前 4 頁檢查字型；只要有一頁字型壞掉，之後每一頁都檢查 */
     if(!broken&&(n<=4||fontWatch)&&await badFontOn(page)){ broken="missing"; fontWatch=true; }
-    if(broken&&ocr&&Array.isArray(ocr[n-1])) items.length=0;
+    if(ocr&&Array.isArray(ocr[n-1])&&(broken||ocr[n-1].length&&items.reduce((a,i)=>a+i.s.length,0)<150)) items.length=0;   /* 整頁只有一行下載聲明的掃描頁，也用辨識出來的文字 */
     if(!items.length&&ocr&&Array.isArray(ocr[n-1])) ocr[n-1].forEach(l=>{ const [s,x,y,w,z]=l; if(s&&String(s).trim()) items.push({s:String(s),x,y,w,z,tr:[z,0,0,z,x,y],para:-1,el:null,r:null,ocr:true}); });
     if(items.length&&items[0].ocr){ const zs=items.map(i=>i.z).sort((a,b)=>a-b), med=zs[Math.floor(zs.length/2)]; items.forEach(i=>{ if(Math.abs(i.z-med)<med*0.3){ i.z=med; i.tr=[med,0,0,med,i.x,i.y]; } }); }
-    const pg={n:n-1,page,w:vp.width,h:vp.height,items,el:null,task:null,rendered:false,broken:items.length&&items[0].ocr?"":broken,miss:miss.length};
+    const pg={n:n-1,ocr:!!(ocr&&Array.isArray(ocr[n-1])),page,w:vp.width,h:vp.height,items,el:null,task:null,rendered:false,broken:items.length&&items[0].ocr?"":broken,miss:miss.length};
     pages.push(pg);
     if(!items.length) continue;
     if(!broken) neat+=items.reduce((n,i)=>n+(/[A-Za-z]{2}[\u001b-\u001f][a-z]/.test(i.s)?1:0),0);
@@ -3025,11 +3050,7 @@ async function openPdf(buf,name,meta){
   if(!meta.sample) saveRecent({id:rid,kind:"pdf",name,src:meta.src||"",data:keep.byteLength<60e6?keep:null,cloudId:meta.cloudId||"",key:doc.key,texts:paras.map(p=>p.t),pp});
   doc.raw=keep; doc.openMeta=meta;
   if(isDesk()&&innerWidth>=1360&&!barsOff&&store.get("yidu:toc")!=="0"){ const d=doc; pdf.getOutline().then(o=>{ if(o&&o.length&&doc===d&&reading()&&!d.dual&&$("#leftPanel").hidden) openLeft("toc"); }).catch(()=>{}); }
-  const blank=pages.filter(pg=>!pg.items.length).length, bad=pages.filter(pg=>pg.broken);
-  const missP=pages.filter(pg=>pg.miss&&!pg.broken);
-  if(bad.length) showBadBar(bad.map(pg=>pg.n+1));
-  else if(missP.length) showMissBar(missP);
-  else if(blank&&blank>=pages.length/2) showOcrBar(blank);
+  checkRead(doc);
 }
 function buildPages(){
   io&&io.disconnect();
@@ -3282,20 +3303,104 @@ function hitItem(pageEl,cx,cy){
 
 /* ---- 掃描 PDF：用 AI 辨識文字（OCR），結果存起來，下次開啟不用再辨識 ---- */
 const P_OCR="This is an image of one page of a scanned document. Transcribe ALL of its text line by line, in reading order (for a two-column layout, finish the left column before the right one). Keep the original language, spelling and end-of-line hyphens; do not translate or summarize. Return ONLY a JSON array, no other text, like [{\"t\":\"text of the line\",\"b\":[ymin,xmin,ymax,xmax]}], where b is the bounding box of that line on the image, normalized to 0-1000. Return [] if the page has no text.";
-function showBadBar(ns){
-  const list=ns.length<=6?ns.join("、"):ns.slice(0,5).join("、")+" 等 "+ns.length;
-  $("#ocrTitle").textContent="第 "+list+" 頁的文字讀取不完整";
-  $("#ocrSub").textContent=navigator.onLine===false?"現在沒有網路，Pip 可能還沒下載到中文字型對照表。請連上網路後重新開啟這份 PDF，通常就能讀到完整文字。":"這幾頁的字型缺少文字資料，Pip 讀到的是亂碼或缺字。可以只用 AI 辨識這 "+ns.length+" 頁（每頁約 10–20 秒），其他頁不受影響。";
-  $("#ocrGo").disabled=false; $("#ocrGo").textContent="辨識這 "+ns.length+" 頁"; $("#ocrBar").hidden=false;
+/* 打開後檢查讀到多少：大部分讀不到（none）、有幾頁讀不到（part）、AI 一次讀不完（long）。
+   空白頁和有圖說的整頁圖都不算讀不到 */
+const PAINT=["paintImageXObject","paintJpegXObject","paintInlineImageXObject","paintImageMaskXObject","fill","eoFill","stroke","fillStroke","eoFillStroke","closeStroke","shadingFill","showText"];
+const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+/* 這一頁有沒有畫東西、圖一共佔幾成（有的掃描檔一頁切成好幾條） */
+async function pageArt(pg){
+  const O=pdfjsLib.OPS, ops=await pg.page.getOperatorList(), st=[]; let m=[1,0,0,1,0,0], art=false, big=0;
+  ops.fnArray.forEach((f,i)=>{ const a=ops.argsArray[i];
+    if(f===O.save) st.push(m); else if(f===O.restore) m=st.pop()||m; else if(f===O.transform) m=mul(m,a);
+    else if(f===O.paintFormXObjectBegin){ st.push(m); if(a&&a[0]) m=mul(m,a[0]); } else if(f===O.paintFormXObjectEnd) m=st.pop()||m;
+    if(PAINT.some(k=>O[k]===f)){ art=true; if(/Image|Jpeg/.test(PAINT.find(k=>O[k]===f))) big+=Math.abs(m[0]*m[3]-m[1]*m[2])/(pg.w*pg.h); } });
+  return {art,big};
+}
+/* 只缺一些符號、大部分的字還讀得到的頁，不算「讀不到」 */
+function someText(pg){ _han=_han||new Set(COMMON_HAN); let n=0; for(const w of pg.items.map(i=>i.s).join(" ").match(/[A-Za-z]{3,}|[\u3400-\u9fff]/g)||[]) if(w.length>1||_han.has(w)) n+=w.length; return n>=300; }
+const wasRead=d=>{ const p=d.meta.pos; return !!(p&&(p.p>1||p.f>0.02)); };
+const seenBar=new Set();   /* 這次已經按掉的提醒，同一份再打開不重複擋 */
+async function checkRead(d){
+  const ps=d.pages, N=ps.length, len=pg=>pg.items.reduce((a,i)=>a+i.s.length,0);
+  /* AI 辨識過卻沒找到字的頁：只有幾頁就當空白；一半以上就還是讀不到，可以再試一次 */
+  const none=ps.filter(pg=>!pg.items.length&&pg.ocr); d.retry=none.length>=N/2;
+  const no=ps.filter(pg=>!pg.items.length&&(!pg.ocr||d.retry)), blank=new Set(d.retry?[]:none);
+  try{
+    /* 空的頁不到一半時才逐頁看是不是真的空白；整份掃描檔不用看，也比較快 */
+    if(no.length<N/2||N<3) for(const pg of no.slice(0,40)) if(!(await pageArt(pg)).art) blank.add(pg);
+    /* 每頁只有一行差不多的下載聲明、底下是整頁圖片：其實是掃描檔 */
+    const few=ps.filter(pg=>pg.items.length&&!pg.broken&&!pg.ocr&&len(pg)<150), sig=pg=>pg.items.map(i=>i.s).join("").replace(/[\d\s]+/g,""), n={};
+    few.forEach(pg=>{ const k=sig(pg); n[k]=(n[k]||0)+1; }); const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0], same=few.filter(pg=>sig(pg)===top);
+    if(same.length>=3&&same.length>=N/2){ let ok=true; for(const pg of same.slice(0,3)) if((await pageArt(pg)).big<0.6) ok=false; if(ok) same.forEach(pg=>pg.broken="scan"); }
+  }catch(e){}
+  if(doc!==d) return;
+  const img=ps.filter(pg=>!blank.has(pg)&&(!pg.items.length||pg.broken==="scan")), bad=ps.filter(pg=>pg.items.length&&pg.broken&&pg.broken!=="scan"&&pg.broken!=="miss"), miss=ps.filter(pg=>pg.miss&&!pg.broken);
+  d.unread=img.concat(bad).sort((a,b)=>a.n-b.n); const U=d.unread.length, lost=img.length+bad.filter(pg=>!someText(pg)).length, all=N-blank.size, read=wasRead(d);
+  if(lost&&lost>=all/2&&!read&&!seenBar.has(d.rid)) showCant(lost,all,bad.length);
+  else if(U) showPart(d.unread.map(pg=>pg.n+1),img.length,bad.length,N);
+  else if(miss.length) showMissBar(miss);
+  else longBar(d,read);
+}
+const offline=()=>navigator.onLine===false, minOf=n=>Math.max(1,Math.ceil(n*15/60));
+const someP=ns=>ns.length<=6?ns.join("、"):ns.slice(0,5).join("、")+" 等 "+ns.length;
+function hideOcr(){ $("#ocrBar").hidden=true; document.body.classList.remove("cant"); }
+/* btns：要出現的按鈕，第一個是主要按鈕 */
+function ocrShow(k,title,sub,btns){
+  const b=$("#ocrBar"); b.dataset.k=k; $("#ocrTitle").textContent=title; $("#ocrSub").textContent=sub; $("#ocrMap").hidden=true; $("#ocrGo").disabled=false;
+  for(const id of ["ocrNew","ocrRng","ocrGo","ocrNo"]){ const e=$("#"+id); e.hidden=!(id in btns); if(id in btns) e.textContent=btns[id]; e.classList.toggle("primary",Object.keys(btns)[0]===id); }
+  document.body.classList.toggle("cant",k==="none"); b.hidden=false; fitCant();
+}
+/* 「沒辦法讀」蓋住整個閱讀區，跟著閱讀區的大小走 */
+function fitCant(){ const b=$("#ocrBar"); if(b.hidden||b.dataset.k!=="none") return; const r=viewer.getBoundingClientRect(); for(const [k,v] of [["--rx",r.left],["--ry",r.top],["--rw",viewer.clientWidth],["--rh",viewer.clientHeight]]) b.style.setProperty(k,v+"px"); }
+if(window.ResizeObserver) new ResizeObserver(fitCant).observe(viewer); addEventListener("resize",fitCant);
+function showCant(U,all,bad){
+    $("#ocrTip").innerHTML="<b>可以試試</b><ul>"+(bad?"<li>確認有連上網路，再打開一次（中文字型可能還沒下載完）</li>":"")+"<li>到期刊網站重新下載 PDF</li><li>找找看有沒有網頁版，再貼上網址</li><li>用 AI 辨識文字（約 "+minOf(U)+" 分鐘）</li></ul>";
+  ocrShow("none","這篇論文 Pip 沒辦法讀",U>=all?"這 "+all+" 頁都讀不到文字，不能點字查意思，也不能翻譯和做摘要。":all+" 頁裡只有 "+(all-U)+" 頁讀得到文字，翻譯和摘要會漏掉很多內容。",{ocrNew:"換一篇論文",ocrGo:"用 AI 辨識文字",ocrNo:"還是要看原文"});
+}
+function showPart(ns,img,bad,N){
+  const n=ns.length, why=bad&&offline()?"現在沒有網路，Pip 可能還沒下載到中文字型對照表。連上網路再打開一次，通常就讀得到。":!bad?"第 "+someP(ns)+" 頁是圖片，不能點字。摘要也不會包含"+(n===1?"這一頁":"這幾頁")+"。":"第 "+someP(ns)+" 頁"+(img?"有的是圖片，有的":"")+"有缺字或亂碼，可能是字型缺少資料。摘要也可能漏掉一些內容。";
+  ocrShow("part","有 "+n+" 頁"+(img?"讀不到文字":"的文字讀不完整"),why,{ocrGo:"用 AI 辨識這 "+n+" 頁",ocrNo:"先這樣讀"});
+  const m=$("#ocrMap"), S=new Set(ns); m.classList.toggle("many",N>40); m.innerHTML=Array.from({length:N},(_,i)=>'<u'+(S.has(i+1)?' class="x"':"")+">"+(N<=20?i+1:"")+"</u>").join(""); m.hidden=false;
 }
 function showMissBar(ps){
-  const n=ps.reduce((a,p)=>a+p.miss,0), ns=ps.map(p=>p.n+1), list=ns.length<=6?ns.join("、"):ns.slice(0,5).join("、")+" 等 "+ns.length;
+  const n=ps.reduce((a,p)=>a+p.miss,0), ns=ps.map(p=>p.n+1);
   ps.forEach(p=>p.broken="miss");
-  $("#ocrTitle").textContent="有 "+n+" 個字 PDF 本身缺資料（第 "+list+" 頁）";
-  $("#ocrSub").textContent="這些字在 PDF 裡是畫出來的圖形，不是文字，Pip 用「□」標出位置。想補上的話，可以用 AI 辨識這 "+ns.length+" 頁。";
-  $("#ocrGo").disabled=false; $("#ocrGo").textContent="辨識這 "+ns.length+" 頁"; $("#ocrBar").hidden=false;
+  ocrShow("part","有 "+n+" 個字 PDF 本身缺資料（第 "+someP(ns)+" 頁）","這些字在 PDF 裡是畫出來的圖形，不是文字，Pip 用「□」標出位置。想補上的話，可以用 AI 辨識這 "+ns.length+" 頁。",{ocrGo:"用 AI 辨識這 "+ns.length+" 頁",ocrNo:"先這樣讀"});
 }
-function showOcrBar(n){ $("#ocrTitle").textContent="這份 PDF 是掃描的圖片"; $("#ocrSub").textContent="Pip 讀不到裡面的文字。可以用 AI 辨識（"+n+" 頁，每頁約 10–20 秒），辨識完就能像一般 PDF 一樣點字翻譯。"; $("#ocrGo").disabled=false; $("#ocrGo").textContent="用 AI 辨識文字"; $("#ocrBar").hidden=false; }
+/* 太長：查字照常，AI 一次讀不完，讓讀者選頁數。讀過的文件不再提醒 */
+function longBar(d,read){
+  if(!isLong(d)||read||seenBar.has(d.rid)) return; const u=unitOf(d);
+  ocrShow("long","這篇很長，共 "+u.n+" "+u.u,"查字、翻譯和筆記都能照常用。摘要和問 Pip 一次讀不完，請選要讀的"+(u.u==="頁"?"頁數":"段落")+"。",{ocrRng:u.u==="頁"?"選頁數":"選段落",ocrNo:"知道了"});
+}
+$("#ocrNo").onclick=()=>{ const k=$("#ocrBar").dataset.k, d=doc; hideOcr(); if(!d) return; if(k==="part"){ longBar(d,wasRead(d)); if(!$("#ocrBar").hidden) return; } seenBar.add(d.rid); };
+$("#ocrNew").onclick=()=>$("#file").click();
+$("#ocrRng").onclick=()=>{ if(doc) seenBar.add(doc.rid); hideOcr(); goRng(); };
+/* ---- 太長的文件：選要讀的頁數（doc.rng＝第幾段到第幾段） ---- */
+const unitOf=d=>d.type==="pdf"&&d.pp?{u:"頁",n:d.pages.length}:{u:"段",n:d.paras.length};
+const withRng=(d,r,f)=>{ const o=d.rng; d.rng=r; try{ return f(); }finally{ d.rng=o; } };
+const isLong=d=>doc===d&&d.paras.length>3&&withRng(d,null,()=>readEnd()<d.paras.length);
+function setRng(A,B){
+  const d=doc, u=unitOf(d); let a=A-1, b=B;
+  if(u.u==="頁"){ a=Infinity; b=0; for(let i=A-1;i<B;i++) for(const it of d.pages[i].items) if(it.para>=0){ a=Math.min(a,it.para); b=Math.max(b,it.para+1); } if(!b) a=0; }
+  d.rng={a,b,A,B,u:u.u};
+}
+function showRng(){
+  const d=doc, on=!!d&&isLong(d); $("#rngBox").hidden=!on; if(!on) return; const u=unitOf(d);
+  document.querySelectorAll("#rngBox .ru").forEach(e=>e.textContent=u.u);
+  let r=d.rng; if(!r){ const e=Math.max(1,readEnd()); r={A:1,B:u.u==="頁"?Math.max(1,(d.pp[e-1]==null?0:d.pp[e-1])+1):e}; }
+  $("#rngA").max=$("#rngB").max=u.n; $("#rngA").value=r.A; $("#rngB").value=r.B; rngMsg();
+}
+function rngMsg(){
+  const d=doc, u=unitOf(d), e=readEnd(), end=d.rng?d.rng.b:null;
+  if(d.rng&&d.rng.b<=d.rng.a){ $("#rngMsg").textContent="選的這幾"+u.u+"讀不到文字，請換別的"+(u.u==="頁"?"頁數":"段落")+"。"; return; }
+  $("#rngMsg").textContent="共 "+u.n+" "+u.u+"。"+(end==null?"這是一次讀得完的範圍，摘要、問 Pip 和心智圖都會照這裡選的讀。":e<end?"選太多了，一次只能讀到"+readTo(e,readPart(e))+"。":"這個範圍一次讀得完，摘要、問 Pip 和心智圖都會照這裡選的讀。");
+}
+["rngA","rngB"].forEach(id=>$("#"+id).onchange=()=>{
+  const d=doc; if(!d) return; const n=unitOf(d).n, v=x=>Math.min(n,Math.max(1,Math.round(+$(x).value)||1)); const w=d.rng?d.rng.B-d.rng.A:0; let A=v("#rngA"), B=v("#rngB"); if(A>B){ if(id==="rngA") B=Math.min(n,A+w); else [A,B]=[B,A]; }   /* 先填開頭、還沒填結尾時，不要把兩個數字對調 */
+  $("#rngA").value=A; $("#rngB").value=B; setRng(A,B); rngMsg();
+});
+function goRng(){ $("#mmView").hidden=true; closePop(); openDrawer("sum"); setTimeout(()=>{ const e=$("#rngA"); if(e.getClientRects().length){ e.focus(); e.select(); } },80); }
+document.addEventListener("click",e=>{ if(e.target.closest(".rngGo")) goRng(); });
 async function aiImage(prompt,b64,max){
   if(navigator.onLine===false) throw {code:"offline"};
   if(S.engine==="gemini"){
@@ -3326,8 +3431,8 @@ function ocrLines(txt,vp){
 async function runOcr(){
   const d=doc; if(!d||d.type!=="pdf"||!d.raw) return;
   const rid=d.rid||("pdf:"+d.name+":"+d.raw.byteLength), key="yidu:ocr:"+rid, cache=(await OCRC.get(key))||{};
-  const todo=d.pages.filter(pg=>(!pg.items.length||pg.broken)&&!Array.isArray(cache[pg.n]));
-  $("#ocrGo").disabled=true;
+  const todo=d.pages.filter(pg=>(!pg.items.length||pg.broken)&&(!Array.isArray(cache[pg.n])||d.retry&&!cache[pg.n].length));   /* 空白頁也試一次，找不到字就算了 */
+  $("#ocrGo").disabled=true; $("#ocrNo").hidden=true;   /* 辨識時不能按掉，免得換成別的提醒 */
   try{
     for(let i=0;i<todo.length;i++){
       if(doc!==d) return;
@@ -3340,10 +3445,10 @@ async function runOcr(){
       const txt=await aiImage(P_OCR,b64,8000);
       cache[pg.n]=ocrLines(txt,vp1); await OCRC.set(key,cache);
     }
-  }catch(e){ handleErr(e); $("#ocrTitle").textContent="辨識到一半停住了"; $("#ocrGo").disabled=false; $("#ocrGo").textContent="繼續辨識"; return; }
+  }catch(e){ if(doc!==d) return; handleErr(e); $("#ocrNo").hidden=false; $("#ocrTitle").textContent="辨識到一半停住了"; $("#ocrGo").disabled=false; $("#ocrGo").textContent="繼續辨識"; return; }
   if(doc!==d) return;
   const got=Object.values(cache).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
-  if(!got){ toast("AI 在這份 PDF 裡沒有辨識到文字。"); $("#ocrBar").hidden=true; return; }
+  if(!got){ toast("AI 在這份 PDF 裡沒有辨識到文字。"); hideOcr(); return; }
   toast("辨識完成，現在可以點字翻譯了"); await openPdf(d.raw.slice(0),d.name,Object.assign({},d.openMeta,d.rid?{id:d.rid}:null));
 }
 $("#ocrGo").onclick=runOcr;
@@ -3363,7 +3468,7 @@ function openText(name,ps,meta){
   $("#zoomVal").textContent=Math.round(zoom*100)+"%"; renderArticle();
   hideLoading(); viewer.scrollTop=0;
   doc.sub=(meta.src?hostOf(meta.src):ps.length+" 段")+(doc.zh?" · 中文文件":""); setTitle(name, doc.sub); restorePos();
-  const dd=doc; migrateKey(dd).then(()=>{ if(doc!==dd) return; loadNote(dd);
+  const dd=doc; migrateKey(dd).then(()=>{ if(doc!==dd) return; loadNote(dd); longBar(dd,wasRead(dd));
   saveRecent({id:rid,kind:meta.kind||(meta.src?"url":"text"),name,src:meta.src||"",paras:ps,cloudId:meta.cloudId||"",key:dd.key}); });
 }
 
@@ -3484,10 +3589,18 @@ function odLemma(w){
   const m=k.match(/^(.+?)([bcdfgklmnprstvz])\2(ed|ing)$/); if(m&&OD.w[m[1]+m[2]]) return m[1]+m[2];
   return null;
 }
+/* 字典把這些字當成別的字（saw 只有「鋸子」、rose 只有「玫瑰」），論文裡多半是過去式或複數：先給原形的意思 */
+const OD_BASE={saw:"see",felt:"feel",fell:"fall",rose:"rise",found:"find",left:"leave",lay:"lie",wound:"wind",bound:"bind",ground:"grind",bore:"bear",states:"state",works:"work",terms:"term",marks:"mark",times:"time",remains:"remain",sales:"sale",rolls:"roll",burns:"burn",wells:"well",mills:"mill",fines:"fine",proceeds:"proceed"}, OD_LATE=/^(left|lay|wound|bound|ground|works|terms|times|sales|proceeds|marks)$/;   /* 這幾個原本的意思也常用，原形放後面 */
+/* 「lead的过去式和过去分词」這種只寫了原形的，把原形的意思一起帶出來 */
+function odBase(k,tr){
+  const m=tr.match(/^([a-z]+)\s*的((?:过去|现在|复数|名词复数|比较|最高|第三)[^\n]*)$/m), b=OD_BASE[k]||m&&m[1]; if(!b||b===k||!OD.w[b]) return null;
+  const all=OD.w[b][1].split("\n").map(x=>x.trim()).filter(x=>x&&!/^[a-z]+的(过去|现在)/.test(x)), v=/s$/.test(k)||m&&/比较|最高|复数/.test(m[2])?[]:all.filter(x=>/^(v|aux)/.test(x));
+  return {b,late:OD_LATE.test(k),l:(v.length?v:all).slice(0,2).map(x=>TW(x)+"（原形 "+b+"）")};
+}
 function odEntry(w){
   const lem=odLemma(w); if(!lem) return null;
   const ph=OD.w[lem][0], tr=OD.w[lem][1];
-  const senses=TW(tr).split("\n").map(x=>x.trim()).filter(Boolean);
+  let senses=TW(tr).split("\n").map(x=>x.trim()).filter(Boolean); const bs=odBase(lem,tr); if(bs) senses=bs.late?senses.concat(bs.l):bs.l.concat(senses);
   return {lemma:lem,ipa:ph?"/"+ph.replace(/'/g,"ˈ")+"/":"",pos:"",senses,note:"",src:"od"};
 }
 const toks=t=>(String(t).match(/[A-Za-z][A-Za-z'’-]*/g)||[]);
@@ -4215,7 +4328,8 @@ function openDrawer(which){
   if(which==="search"){ runSearch(); setTimeout(()=>{ try{ $("#sq").focus(); }catch(e){} },60); }
   if(which==="marks") renderMarks();
   if(which==="ask") renderAsk();
-  if(which==="sum"&&doc&&doc.note&&doc.note.sum&&!$("#sumOut").innerHTML){ $("#sumOut").innerHTML=md(doc.note.sum)+cutHint(); $("#sumGo").textContent="重新產生"; }
+  if(which==="sum") showRng();
+  if(which==="sum"&&doc&&doc.note&&doc.note.sum&&!$("#sumOut").innerHTML){ $("#sumOut").innerHTML=md(doc.note.sum)+savedHint(doc.note.sum); $("#sumGo").textContent="重新產生"; }
   if(which==="set") renderSync();
 }
 $("#drawerClose").onclick=()=>closeDrawer();
@@ -4223,12 +4337,12 @@ function closeDrawer(){ const d=$("#drawer"); d.hidden=true; if(d.classList.cont
 $("#keyBannerBtn").onclick=()=>openDrawer("set");
 /* 舊網址（GitHub）的搬家提醒 */
 $("#moveBanner").hidden=!OLDHOME; $("#mvSync").onclick=()=>goMe(); $("#mvExp").onclick=()=>$("#bkExp").click(); $("#mvGo").onclick=()=>open(NEWHOME,"_blank","noopener");
-function goToPara(pid){
+function goToPara(pid,hit){
   if(innerWidth<900) $("#drawer").hidden=true;
   if(!reading()) goRead();
-  closePop(); scrollToPara(pid); setHL(pid); setTimeout(()=>{ if(!pop) setHL(-1); },2000);
+  closePop(); scrollToPara(pid,false,hit); setHL(pid); setTimeout(()=>{ if(!pop) setHL(-1); },2000);
 }
-$("#drawer").addEventListener("click",e=>{ const b=e.target.closest(".sres[data-pid]"); if(b){ goToPara(+b.dataset.pid); return; } const l=e.target.closest(".plink"); if(l){ e.preventDefault(); if(innerWidth<900) $("#drawer").hidden=true; if(!reading()) goRead(); if(l.dataset.pg) gotoPage(+l.dataset.pg); else goToPara(+l.dataset.pid); } });
+$("#drawer").addEventListener("click",e=>{ const b=e.target.closest(".sres[data-pid]"); if(b){ goToPara(+b.dataset.pid,b.dataset.at?{q:$("#sq").value.trim(),at:+b.dataset.at}:null); return; } const l=e.target.closest(".plink"); if(l){ e.preventDefault(); if(innerWidth<900) $("#drawer").hidden=true; if(!reading()) goRead(); if(l.dataset.pg) gotoPage(+l.dataset.pg); else goToPara(+l.dataset.pid); } });
 
 /* ---- tools ---- */
 $("#tocBtn").onclick=()=>{ const lp=$("#leftPanel"), shut=!lp.hidden; if(shut) lp.hidden=true; else { openLeft("toc"); const d=doc; d.pdf.getOutline().then(o=>{ if((!o||!o.length)&&doc===d&&lpTab==="toc"&&!lp.hidden) openLeft("thumbs"); }).catch(()=>{}); } store.set("yidu:toc",shut?"0":"1"); syncLay(); };
@@ -4238,7 +4352,7 @@ $("#searchBtn").onclick=()=>{ closePop(); openDrawer("search"); };
 $("#paneTools").addEventListener("click",e=>{
   const b=e.target.closest("[data-tool]"); if(!b) return; const t=b.dataset.tool;
   if(t==="dual"){ if(doc&&doc.dual){ $("#drawer").hidden=true; toast("已經在全文對照模式"); } else enterDual(); }
-  else if(t==="sum"){ openDrawer("sum"); if(!$("#sumOut").innerHTML) summarize(); }
+  else if(t==="sum"){ openDrawer("sum"); if(!$("#sumOut").innerHTML&&!(doc&&isLong(doc))) summarize(); }   /* 太長的先讓人選頁數，不自動開始 */
   else if(t==="map"){ $("#drawer").hidden=true; openMap(); }
   else if(t==="export"){ $("#drawer").hidden=true; openExport(); }
   else if(t==="open"){ $("#drawer").hidden=true; $("#file").click(); }
@@ -4268,11 +4382,11 @@ function md(t){
 }
 async function summarize(){
   if(sumCtl||!doc) return;
-  const out=$("#sumOut"); out.innerHTML='<p class="muted">正在閱讀全文，約需半分鐘…</p>';
-  const full=refText();
-  if(!full){ out.innerHTML='<p class="muted">這份文件讀不到文字。</p>'; return; }
+  const out=$("#sumOut"); out.innerHTML='<p class="muted">'+(doc.rng?"正在閱讀選的範圍":"正在閱讀全文")+'，約需半分鐘…</p>';
+  const full=refText(), h0=rngHead(), hint=cutHint(), hd=h0?h0+(readEnd()<rngB0()?"\n\n**選的範圍太長，只讀到"+readTo(readEnd(),readPart(readEnd()))+"。**":"")+"\n\n":"";
+  if(!full){ out.innerHTML='<p class="muted">'+(doc.rng?"選的這幾"+doc.rng.u+"讀不到文字，請換一個範圍。":"這份文件讀不到文字。")+'</p>'; return; }
   const ctl=sumCtl=new AbortController(), d=doc; $("#sumStop").hidden=false; $("#sumGo").disabled=true;
-  try{ const txt=await claude(P_SUM_()+full,{max:2500,signal:ctl.signal,onText:t=>{ if(doc===d) out.innerHTML=md(t)+cutHint(); }}); $("#sumGo").textContent="重新產生"; if(doc===d&&d.note){ d.note.sum=txt; saveNote(); } }
+  try{ const txt=hd+await claude(P_SUM_()+full,{max:2500,signal:ctl.signal,onText:t=>{ if(doc===d) out.innerHTML=md(hd+t)+(hd?"":hint); }}); $("#sumGo").textContent="重新產生"; if(doc===d&&d.note){ d.note.sum=txt; saveNote(); } }
   catch(e){ if(e&&e.text) out.innerHTML=md(e.text); else if(e&&e.code==="cancelled") out.innerHTML=""; else out.innerHTML=errBlock(e); }
   finally{ sumCtl=null; $("#sumStop").hidden=true; $("#sumGo").disabled=false; }
 }
@@ -4288,7 +4402,7 @@ function runSearch(){
   const ql=q.toLowerCase(), res=[];
   doc.paras.forEach((p,i)=>{ const a=p.t.toLowerCase().indexOf(ql), b=p.zh?p.zh.toLowerCase().indexOf(ql):-1; if(a>=0) res.push({i,src:p.t,at:a}); else if(b>=0) res.push({i,src:p.zh,at:b}); });
   if(!res.length){ out.innerHTML='<p class="muted">找不到符合的段落。還沒翻譯的段落只能用英文找。</p>'; return; }
-  out.innerHTML='<p class="hintline">找到 '+res.length+" 段</p>"+res.slice(0,100).map(r=>{ const st=Math.max(0,r.at-40); return '<button class="sres" data-pid="'+r.i+'">'+(st?"…":"")+esc(r.src.slice(st,r.at))+"<mark>"+esc(r.src.slice(r.at,r.at+q.length))+"</mark>"+esc(r.src.slice(r.at+q.length,r.at+q.length+90))+"…</button>"; }).join("");
+  out.innerHTML='<p class="hintline">找到 '+res.length+" 段</p>"+res.slice(0,100).map(r=>{ const st=Math.max(0,r.at-40); return '<button class="sres" data-pid="'+r.i+'" data-at="'+r.at+'">'+(st?"…":"")+esc(r.src.slice(st,r.at))+"<mark>"+esc(r.src.slice(r.at,r.at+q.length))+"</mark>"+esc(r.src.slice(r.at+q.length,r.at+q.length+90))+"…</button>"; }).join("");
 }
 $("#sq").addEventListener("input",runSearch);
 
@@ -4321,6 +4435,7 @@ function renderAsk(){
 const asking=new Set(); // 正在等回答的文件
 async function askGo(){
   if(!doc||asking.has(doc.key)) return; const q=$("#askIn").value.trim(); if(!q) return;
+  if(!refText()){ toast(doc.rng?"選的這幾頁讀不到文字，請到「摘要」換別的頁數。":"這份文件讀不到文字，沒辦法回答。"); return; }
   const d=doc, k=d.key; $("#askIn").value=""; asking.add(k); d.chat=d.chat||[];
   const hist=d.chat.slice(-6).map(m=>(m.r==="u"?"使用者：":"Pip：")+m.t).join("\n");
   const u={r:"u",t:q}, a={r:"a",t:""}; d.chat.push(u,a); renderAsk();
@@ -5429,22 +5544,31 @@ function locOf(i){ return doc&&doc.type==="pdf"&&doc.pp&&doc.pp[i]!=null?"p."+(d
 /* 一次最多給 AI 讀多少字：英文約 110 頁以上的期刊論文，中文字比較佔額度所以少一點 */
 function readMax(){ const t=doc.paras.slice(0,60).map(p=>p.t).join("").slice(0,6000), c=(t.match(/[\u3040-\u9fff\uac00-\ud7af]/g)||[]).length; return c>t.length*0.2?100000:400000; }
 /* 讀得到幾段；整份只有一大段的文字檔，下一段放得下多少就放多少，切在句子結尾 */
-function readEnd(){ const max=readMax(); let n=0,i=0; for(;i<doc.paras.length;i++){ n+=doc.paras[i].t.length+16; if(n>max) break; } return i; }
-function readPart(end){ let left=readMax(); for(let i=0;i<end;i++) left-=doc.paras[i].t.length+16; const p=doc.paras[end]; if(!p||left<p.t.length*0.2&&end) return ""; const t=p.t.slice(0,Math.max(0,left)), m=t.match(/^[\s\S]*[.?!。？！]/); return m&&m[0].length>t.length*0.5?m[0]:t; }
+const rngA0=()=>doc.rng?doc.rng.a:0, rngB0=()=>doc.rng?doc.rng.b:doc.paras.length;
+function readEnd(){ const max=readMax(), to=rngB0(); let n=0,i=rngA0(); for(;i<to;i++){ n+=doc.paras[i].t.length+16; if(n>max) break; } return i; }
+function readPart(end){ let left=readMax(); const from=rngA0(); for(let i=from;i<end;i++) left-=doc.paras[i].t.length+16; const p=doc.paras[end]; if(!p||left<p.t.length*0.2&&end>from) return ""; const t=p.t.slice(0,Math.max(0,left)), m=t.match(/^[\s\S]*[.?!。？！]/); return m&&m[0].length>t.length*0.5?m[0]:t; }
 function refText(){
-  if(!doc) return ""; let out="", last=-1; const end=readEnd(), part=end<doc.paras.length?readPart(end):"";
-  for(let i=0;i<end+(part?1:0);i++){
+  if(!doc) return ""; let out="", last=-1; const end=readEnd(), to=rngB0(), g=doc.rng, part=end<to?readPart(end):"";
+  for(let i=rngA0();i<end+(part?1:0);i++){
     let pre="";
     if(doc.type==="pdf"){ const pg=doc.pp?doc.pp[i]:null; if(pg!=null&&pg!==last){ pre="〔p."+(pg+1)+"〕\n"; last=pg; } pre+="〔第"+(i+1)+"段〕"; }
     else pre="〔第"+(i+1)+"段〕";
     out+=pre+(i===end?part:doc.paras[i].t)+"\n\n";
   }
-  if(end<doc.paras.length) out+="（文件太長，這裡只附到"+readTo(end,part)+"，後面還有沒附上的內容。需要用到後面的內容時，請說明後面沒有讀到，不要說文件沒有提到。）\n";
+  if(!out) return "";
+  if(g) out="（使用者只選了第 "+g.A+"–"+g.B+" "+g.u+"，其他頁沒有附上。需要用到其他頁時，請說明沒有讀到，不要說文件沒有提到。）\n\n"+out;
+  if(end<to) out+="（文件太長，這裡只附到"+readTo(end,part)+"，後面還有沒附上的內容。需要用到後面的內容時，請說明後面沒有讀到，不要說文件沒有提到。）\n";
   return out;
 }
 const readTo=(end,part)=>{ const i=part?end:end-1; return doc.type==="pdf"&&doc.pp&&doc.pp[i]!=null?"第 "+(doc.pp[i]+1)+" 頁":"第 "+(i+1)+" 段"+(part?"的中間":""); };
 /* 太長讀不完時，讓使用者知道讀到哪裡 */
-function cutHint(){ if(!doc) return ""; const end=readEnd(); if(end>=doc.paras.length) return ""; const pdf=doc.type==="pdf"&&doc.pp; return '<p class="hintline">這份文件很長，Pip 只讀到'+readTo(end,readPart(end))+"（共 "+(pdf?doc.pages.length+" 頁":doc.paras.length+" 段")+"），後面的內容沒有讀到。</p>"; }
+function cutHint(){
+  if(!doc) return ""; const end=readEnd(), to=rngB0(), g=doc.rng; if(end>=to&&!g) return ""; const pdf=doc.type==="pdf"&&doc.pp, go=doc.paras.length>3?' <button type="button" class="rngGo">改'+(pdf?"頁數":"段落")+"</button>":"";
+  if(g) return '<p class="hintline">Pip 現在只讀第 '+g.A+"–"+g.B+" "+g.u+(end<to?"，而且一次只能讀到"+readTo(end,readPart(end)):"")+"（共 "+unitOf(doc).n+" "+g.u+"）。"+go+"</p>";
+  return '<p class="hintline">這份文件很長，Pip 只讀到'+readTo(end,readPart(end))+"（共 "+(pdf?doc.pages.length+" 頁":doc.paras.length+" 段")+"），後面的內容沒有讀到。"+go+"</p>"; }
+/* 選了頁數做的摘要，開頭就寫明是哪幾頁；以前存的整篇摘要不受現在選的頁數影響 */
+const rngHead=()=>{ const g=doc&&doc.rng; return g?"（只讀第 "+g.A+"–"+g.B+" "+g.u+"）":""; };
+const savedHint=t=>/^（只讀第 /.test(t)?"":withRng(doc,null,cutHint);
 function refChip(n){
   if(!doc) return String(n);
   if(doc.type==="pdf"){ if(n<1||n>doc.pages.length) return "p."+n; return '<a class="plink" data-pg="'+n+'">p.'+n+"</a>"; }
@@ -5621,7 +5745,7 @@ function openMap(){
 const mapData=src=>doc&&doc.note&&doc.note.mm&&doc.note.mm[src];
 async function genMap(){
   if(!doc||mmBusy) return; const src=mmSrc, d=doc;
-  const text=src==="mine"?mineText():refText();
+  const text=src==="mine"?mineText():refText(), hd=src==="mine"?"":rngHead();
   if(!text.trim()){ $("#mmBody").innerHTML=mmMsg(src==="mine"?"還沒有畫重點或寫筆記。先在文件裡點段落、按「畫重點」或「寫筆記」，再回來產生。":"這份文件讀不到文字。"); return; }
   mmBusy=src; $("#mmBody").innerHTML=mmMsg("Pip 正在讀"+(src==="mine"?"你的重點和筆記":"整篇文件")+"、畫心智圖，大約需要半分鐘…");
   try{
@@ -5629,7 +5753,7 @@ async function genMap(){
     const a=t.indexOf("{"), b=t.lastIndexOf("}"); if(a<0||b<a) throw {code:"http",message:"心智圖格式有誤，請按「重新產生」"};
     let tree; try{ tree=JSON.parse(t.slice(a,b+1)); }catch(e){ throw {code:"http",message:"心智圖格式有誤，請按「重新產生」"}; }
     if(doc!==d){ mmBusy=null; if(!$("#mmView").hidden) openMap(); return; }
-    verifyTree(tree,true); mmAssign(tree); d.note=d.note||normNote({key:d.key}); d.note.mm=d.note.mm||{}; d.note.mm[src]={tree,t:Date.now()}; saveNote(); mmCol.clear(); mmSel=null;
+    verifyTree(tree,true); mmAssign(tree); if(hd) tree.t+=hd; d.note=d.note||normNote({key:d.key}); d.note.mm=d.note.mm||{}; d.note.mm[src]={tree,t:Date.now()}; saveNote(); mmCol.clear(); mmSel=null;
   }catch(e){ if(doc===d&&mmSrc===src) $("#mmBody").innerHTML=mmMsg(errMsg(e)); mmBusy=null; if(doc!==d&&!$("#mmView").hidden) openMap(); return; }
   mmBusy=null; if(mmSrc===src&&!$("#mmView").hidden) renderMap();
 }
@@ -5701,7 +5825,7 @@ function renderMap(){
   document.querySelectorAll("[data-mms]").forEach(b=>b.classList.toggle("on",b.dataset.mms===mmSrc));
   $("#mmZ").textContent=Math.round(mmZoom*100)+"%";
   const md0=mapData(mmSrc), box=$("#mmBody");
-  $("#mmPng").disabled=!md0; const ch=mmSrc==="all"?cutHint():""; $("#mmCut").innerHTML=ch; $("#mmCut").hidden=!ch;
+  $("#mmPng").disabled=!md0; const ch=mmSrc!=="all"?"":!md0?cutHint():/（只讀第 [^）]*）$/.test(md0.tree.t)?"":withRng(doc,null,cutHint); $("#mmCut").innerHTML=ch; $("#mmCut").hidden=!ch;
   if(!md0){ mmSel=null; $("#mmAct").hidden=true; if(mmBusy!==mmSrc) box.innerHTML=mmMsg(mmSrc==="mine"?"按「重新產生」用你畫的重點和筆記做一張心智圖。":"按「重新產生」做一張整篇文件的心智圖。"); return; }
   if(md0.tree._a!==2){ mmAssign(md0.tree); saveNote(); }  // 舊的心智圖用新規則重新對一次原文
   const {W,H,body}=mapSVG(md0.tree,false);
@@ -6100,7 +6224,7 @@ function setDTab(t){
   if(!isDeskR()) return;
   if(t==="note"){ $("#drawer").hidden=true; dTab="note"; if(!npOpen) toggleNotes(true); else { npTab="note"; layoutSplit(); showNpTab(); refreshNoteUI(); } }
   else if(t==="tr"){ $("#drawer").hidden=true; dTab="tr"; if(npOpen){ npTab="tr"; layoutSplit(); showNpTab(); if(pop) drawPop(true); } else updateSide(); }
-  else { if(npOpen){ npTab="note"; } closePop(); hideSel(); openDrawer(t); if(t==="sum"&&!$("#sumOut").innerHTML&&doc&&doc.note&&doc.note.sum){ $("#sumOut").innerHTML=md(doc.note.sum)+cutHint(); } return; }
+  else { if(npOpen){ npTab="note"; } closePop(); hideSel(); openDrawer(t); if(t==="sum"&&!$("#sumOut").innerHTML&&doc&&doc.note&&doc.note.sum){ $("#sumOut").innerHTML=md(doc.note.sum)+savedHint(doc.note.sum); } return; }
   syncDTabs(); updateSide();
 }
 $("#deskTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-dt]"); if(b) setDTab(b.dataset.dt); });
@@ -6222,6 +6346,8 @@ function offerUndo(kind,label,fn,id){
 function hideUndo(){ clearTimeout(unT); UN=null; $("#undo").hidden=true; document.body.classList.remove("undoing"); }
 function placeUndo(){ if(!UN) return; const p=$("#pop"); document.body.style.setProperty("--undoB",!p.hidden&&p.classList.contains("sheet")?innerHeight-p.getBoundingClientRect().top+8+"px":""); }   // 手機的面板在下面，提示要放在它上面
 $("#undoGo").onclick=()=>{ const u=UN; hideUndo(); if(!u||stale()||u.own!==owner()) return; u.fns.reverse().forEach(f=>f()); };   // 中途換了帳號，就不能把前一個帳號的東西放進來
+{ const L=["#annBar","#colBar","#colHint"].map(q=>$(q)).filter(Boolean), up=()=>{ const h=Math.max(0,...L.map(e=>{ const q=e.getBoundingClientRect(); return q.height?innerHeight-q.top:0; })); document.body.classList.toggle("bars",h>0); document.body.style.setProperty("--barH",h+"px"); };
+  if(window.ResizeObserver){ const o=new ResizeObserver(up); L.forEach(e=>o.observe(e)); addEventListener("resize",up); } }
 function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,4200); }
 
 try{ Object.defineProperty(window,"__pip",{value:{get doc(){ return doc; },get view(){ return view; },buildExport:s=>buildExport(s),toDOCX,toPPTX,toTXT,toPDFiOS,mapPNG}}); }catch(e){}
