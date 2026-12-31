@@ -1119,7 +1119,8 @@ button:active:not(:disabled),.lbtn:active{scale:.95}
 #drawer:not(.dock){transition:translate .18s ease-in,display .18s allow-discrete}#drawer:not(.dock)[hidden]{translate:103% 0;pointer-events:none}
 .dlg{transition:opacity .14s ease-in,display .14s allow-discrete}.dlg[hidden]{opacity:0;pointer-events:none}.dlg:not([hidden]){animation:mvfade .16s}
 #toast,.laymenu,#rowMenu{transition:opacity .14s ease-in,display .14s allow-discrete}:is(#toast,.laymenu,#rowMenu)[hidden]{opacity:0;pointer-events:none}
-#annBar:not([hidden]),#notePane:not([hidden]){animation:mvrise .22s cubic-bezier(.2,.8,.3,1)}
+#annBar:not([hidden]){animation:mvfade .2s}   /* 只淡入：位置會被量來放提示，不能移動 */
+#notePane:not([hidden]){animation:mvrise .22s cubic-bezier(.2,.8,.3,1)}
 #leftPanel:not([hidden]){animation:mvright .22s cubic-bezier(.2,.8,.3,1)}
 .page canvas,#pages.paged .page:not(.off){animation:mvfade .2s ease-out}body.mv :is(#pages,#article):not([hidden]){animation:mvfade .2s ease-out var(--ld,0ms) both}
 #drawer:not(.dock):not([hidden]){animation:mvleft .22s cubic-bezier(.2,.8,.3,1)}
