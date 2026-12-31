@@ -415,7 +415,7 @@ body.annon .cl,body.annon .citeul{pointer-events:none}
 #citeCard .ce+.ce{border-top:1px dotted var(--line);margin-top:6px;padding-top:8px}
 #citeCard .cacts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #citeCard .cacts button{font:inherit;font-size:13.5px;font-weight:600;border:1.5px solid #1E1A17;background:var(--chrome);border-radius:8px;padding:5px 11px;cursor:pointer;color:var(--ink)}
-#citeCard .cacts button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+#citeCard .cacts button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #citeBack{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:110;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #citeBack[hidden]{display:none}
 /* 原文對照：上標註腳 */
@@ -551,7 +551,7 @@ body.cant #colHint{display:none}
 .mmact{display:flex;align-items:center;gap:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--chrome);border-top:1px solid var(--line)}
 .mmact .mmat{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mmact button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:4px 12px;background:var(--chrome);color:var(--ink);cursor:pointer;min-height:36px}
-.mmact button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.mmact button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mmact button:disabled{opacity:.5}
 .mmact .x{border:0;background:none;padding:4px 8px}
 .mmmsg{max-width:520px;margin:60px auto;text-align:center;color:var(--muted);font-size:15.5px;line-height:1.8;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -841,7 +841,7 @@ body.reading .brand,body.reading .webnav,body:not(.reading) .backbtn,body:not(.r
 #toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 #colBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12;width:min(420px,calc(100vw - 24px));box-sizing:border-box;display:grid;gap:10px;padding:8px;background:var(--chrome);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--hard-lg)}
 #colBar[hidden],#colHint[hidden],body.split #colBar,body.barsoff #colBar,body.annon #colBar{display:none}
-#colBar .cb{display:flex;gap:8px}#colBar button{flex:1;min-height:44px;margin:0;font:700 15px var(--f-ui);color:var(--ink);background:var(--chrome);border:1px solid var(--ink);border-radius:4px;cursor:pointer}#colBar button.primary{background:var(--accent);border-color:var(--accent);color:#FFF6EC}#colBar button:disabled{opacity:.4;cursor:default}
+#colBar .cb{display:flex;gap:8px}#colBar button{flex:1;min-height:44px;margin:0;font:700 15px var(--f-ui);color:var(--ink);background:var(--chrome);border:1px solid var(--ink);border-radius:4px;cursor:pointer}#colBar button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}#colBar button:disabled{opacity:.4;cursor:default}
 #colHint{display:flex;gap:12px;align-items:center;padding:6px 6px 0;font-size:15px;line-height:1.5}#colHint svg{flex:none;width:44px;height:36px}
 body.colbar #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 #undo{--b:var(--undoB,calc(28px + env(safe-area-inset-bottom,0px)));position:fixed;left:50%;transform:translateX(-50%);bottom:var(--b);z-index:51;width:max-content;display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:min(94vw,460px);padding:0 4px 0 16px;background:var(--ink);color:var(--desk);border:1px solid var(--line);border-radius:4px;font-size:15px}
