@@ -3307,21 +3307,24 @@ const P_OCR="This is an image of one page of a scanned document. Transcribe ALL 
    空白頁和有圖說的整頁圖都不算讀不到 */
 const PAINT=["paintImageXObject","paintJpegXObject","paintInlineImageXObject","paintImageMaskXObject","fill","eoFill","stroke","fillStroke","eoFillStroke","closeStroke","shadingFill","showText"];
 const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
-/* 這一頁有沒有畫東西、最大的圖佔幾成 */
+/* 這一頁有沒有畫東西、圖一共佔幾成（有的掃描檔一頁切成好幾條） */
 async function pageArt(pg){
   const O=pdfjsLib.OPS, ops=await pg.page.getOperatorList(), st=[]; let m=[1,0,0,1,0,0], art=false, big=0;
   ops.fnArray.forEach((f,i)=>{ const a=ops.argsArray[i];
     if(f===O.save) st.push(m); else if(f===O.restore) m=st.pop()||m; else if(f===O.transform) m=mul(m,a);
     else if(f===O.paintFormXObjectBegin){ st.push(m); if(a&&a[0]) m=mul(m,a[0]); } else if(f===O.paintFormXObjectEnd) m=st.pop()||m;
-    if(PAINT.some(k=>O[k]===f)){ art=true; if(/Image|Jpeg/.test(PAINT.find(k=>O[k]===f))) big=Math.max(big,Math.abs(m[0]*m[3]-m[1]*m[2])/(pg.w*pg.h)); } });
+    if(PAINT.some(k=>O[k]===f)){ art=true; if(/Image|Jpeg/.test(PAINT.find(k=>O[k]===f))) big+=Math.abs(m[0]*m[3]-m[1]*m[2])/(pg.w*pg.h); } });
   return {art,big};
 }
 /* 只缺一些符號、大部分的字還讀得到的頁，不算「讀不到」 */
 function someText(pg){ _han=_han||new Set(COMMON_HAN); let n=0; for(const w of pg.items.map(i=>i.s).join(" ").match(/[A-Za-z]{3,}|[\u3400-\u9fff]/g)||[]) if(w.length>1||_han.has(w)) n+=w.length; return n>=300; }
+const wasRead=d=>{ const p=d.meta.pos; return !!(p&&(p.p>1||p.f>0.02)); };
 const seenBar=new Set();   /* 這次已經按掉的提醒，同一份再打開不重複擋 */
 async function checkRead(d){
   const ps=d.pages, N=ps.length, len=pg=>pg.items.reduce((a,i)=>a+i.s.length,0);
-  const no=ps.filter(pg=>!pg.items.length&&!pg.ocr), blank=new Set(ps.filter(pg=>!pg.items.length&&pg.ocr));
+  /* AI 辨識過卻沒找到字的頁：只有幾頁就當空白；一半以上就還是讀不到，可以再試一次 */
+  const none=ps.filter(pg=>!pg.items.length&&pg.ocr); d.retry=none.length>=N/2;
+  const no=ps.filter(pg=>!pg.items.length&&(!pg.ocr||d.retry)), blank=new Set(d.retry?[]:none);
   try{
     /* 空的頁不到一半時才逐頁看是不是真的空白；整份掃描檔不用看，也比較快 */
     if(no.length<N/2||N<3) for(const pg of no.slice(0,40)) if(!(await pageArt(pg)).art) blank.add(pg);
@@ -3332,7 +3335,7 @@ async function checkRead(d){
   }catch(e){}
   if(doc!==d) return;
   const img=ps.filter(pg=>!blank.has(pg)&&(!pg.items.length||pg.broken==="scan")), bad=ps.filter(pg=>pg.items.length&&pg.broken&&pg.broken!=="scan"&&pg.broken!=="miss"), miss=ps.filter(pg=>pg.miss&&!pg.broken);
-  d.unread=img.concat(bad).sort((a,b)=>a.n-b.n); const U=d.unread.length, lost=img.length+bad.filter(pg=>!someText(pg)).length, all=N-blank.size, po=d.meta.pos, read=!!(po&&(po.p>1||po.f>0.02));
+  d.unread=img.concat(bad).sort((a,b)=>a.n-b.n); const U=d.unread.length, lost=img.length+bad.filter(pg=>!someText(pg)).length, all=N-blank.size, read=wasRead(d);
   if(lost&&lost>=all/2&&!read&&!seenBar.has(d.rid)) showCant(lost,all,bad.length);
   else if(U) showPart(d.unread.map(pg=>pg.n+1),img.length,bad.length,N);
   else if(miss.length) showMissBar(miss);
@@ -3369,7 +3372,7 @@ function longBar(d,read){
   if(!isLong(d)||read||seenBar.has(d.rid)) return; const u=unitOf(d);
   ocrShow("long","這篇很長，共 "+u.n+" "+u.u,"查字、翻譯和筆記都能照常用。摘要和問 Pip 一次讀不完，請選要讀的"+(u.u==="頁"?"頁數":"段落")+"。",{ocrRng:u.u==="頁"?"選頁數":"選段落",ocrNo:"知道了"});
 }
-$("#ocrNo").onclick=()=>{ const k=$("#ocrBar").dataset.k, d=doc; hideOcr(); if(!d) return; if(k==="part"){ longBar(d,!!d.meta.pos); if(!$("#ocrBar").hidden) return; } seenBar.add(d.rid); };
+$("#ocrNo").onclick=()=>{ const k=$("#ocrBar").dataset.k, d=doc; hideOcr(); if(!d) return; if(k==="part"){ longBar(d,wasRead(d)); if(!$("#ocrBar").hidden) return; } seenBar.add(d.rid); };
 $("#ocrNew").onclick=()=>$("#file").click();
 $("#ocrRng").onclick=()=>{ if(doc) seenBar.add(doc.rid); hideOcr(); goRng(); };
 /* ---- 太長的文件：選要讀的頁數（doc.rng＝第幾段到第幾段） ---- */
@@ -3389,6 +3392,7 @@ function showRng(){
 }
 function rngMsg(){
   const d=doc, u=unitOf(d), e=readEnd(), end=d.rng?d.rng.b:null;
+  if(d.rng&&d.rng.b<=d.rng.a){ $("#rngMsg").textContent="選的這幾"+u.u+"讀不到文字，請換別的"+(u.u==="頁"?"頁數":"段落")+"。"; return; }
   $("#rngMsg").textContent="共 "+u.n+" "+u.u+"。"+(end==null?"這是一次讀得完的範圍，摘要、問 Pip 和心智圖都會照這裡選的讀。":e<end?"選太多了，一次只能讀到"+readTo(e,readPart(e))+"。":"這個範圍一次讀得完，摘要、問 Pip 和心智圖都會照這裡選的讀。");
 }
 ["rngA","rngB"].forEach(id=>$("#"+id).onchange=()=>{
@@ -3427,8 +3431,8 @@ function ocrLines(txt,vp){
 async function runOcr(){
   const d=doc; if(!d||d.type!=="pdf"||!d.raw) return;
   const rid=d.rid||("pdf:"+d.name+":"+d.raw.byteLength), key="yidu:ocr:"+rid, cache=(await OCRC.get(key))||{};
-  const todo=d.pages.filter(pg=>(!pg.items.length||pg.broken)&&!Array.isArray(cache[pg.n]));   /* 空白頁也試一次，找不到字就算了 */
-  $("#ocrGo").disabled=true;
+  const todo=d.pages.filter(pg=>(!pg.items.length||pg.broken)&&(!Array.isArray(cache[pg.n])||d.retry&&!cache[pg.n].length));   /* 空白頁也試一次，找不到字就算了 */
+  $("#ocrGo").disabled=true; $("#ocrNo").hidden=true;   /* 辨識時不能按掉，免得換成別的提醒 */
   try{
     for(let i=0;i<todo.length;i++){
       if(doc!==d) return;
@@ -3441,7 +3445,7 @@ async function runOcr(){
       const txt=await aiImage(P_OCR,b64,8000);
       cache[pg.n]=ocrLines(txt,vp1); await OCRC.set(key,cache);
     }
-  }catch(e){ handleErr(e); $("#ocrTitle").textContent="辨識到一半停住了"; $("#ocrGo").disabled=false; $("#ocrGo").textContent="繼續辨識"; return; }
+  }catch(e){ if(doc!==d) return; handleErr(e); $("#ocrNo").hidden=false; $("#ocrTitle").textContent="辨識到一半停住了"; $("#ocrGo").disabled=false; $("#ocrGo").textContent="繼續辨識"; return; }
   if(doc!==d) return;
   const got=Object.values(cache).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
   if(!got){ toast("AI 在這份 PDF 裡沒有辨識到文字。"); hideOcr(); return; }
@@ -3464,7 +3468,7 @@ function openText(name,ps,meta){
   $("#zoomVal").textContent=Math.round(zoom*100)+"%"; renderArticle();
   hideLoading(); viewer.scrollTop=0;
   doc.sub=(meta.src?hostOf(meta.src):ps.length+" 段")+(doc.zh?" · 中文文件":""); setTitle(name, doc.sub); restorePos();
-  const dd=doc; migrateKey(dd).then(()=>{ if(doc!==dd) return; loadNote(dd);
+  const dd=doc; migrateKey(dd).then(()=>{ if(doc!==dd) return; loadNote(dd); longBar(dd,wasRead(dd));
   saveRecent({id:rid,kind:meta.kind||(meta.src?"url":"text"),name,src:meta.src||"",paras:ps,cloudId:meta.cloudId||"",key:dd.key}); });
 }
 
@@ -4380,7 +4384,7 @@ async function summarize(){
   if(sumCtl||!doc) return;
   const out=$("#sumOut"); out.innerHTML='<p class="muted">'+(doc.rng?"正在閱讀選的範圍":"正在閱讀全文")+'，約需半分鐘…</p>';
   const full=refText(), h0=rngHead(), hint=cutHint(), hd=h0?h0+(readEnd()<rngB0()?"\n\n**選的範圍太長，只讀到"+readTo(readEnd(),readPart(readEnd()))+"。**":"")+"\n\n":"";
-  if(!full){ out.innerHTML='<p class="muted">這份文件讀不到文字。</p>'; return; }
+  if(!full){ out.innerHTML='<p class="muted">'+(doc.rng?"選的這幾"+doc.rng.u+"讀不到文字，請換一個範圍。":"這份文件讀不到文字。")+'</p>'; return; }
   const ctl=sumCtl=new AbortController(), d=doc; $("#sumStop").hidden=false; $("#sumGo").disabled=true;
   try{ const txt=hd+await claude(P_SUM_()+full,{max:2500,signal:ctl.signal,onText:t=>{ if(doc===d) out.innerHTML=md(hd+t)+(hd?"":hint); }}); $("#sumGo").textContent="重新產生"; if(doc===d&&d.note){ d.note.sum=txt; saveNote(); } }
   catch(e){ if(e&&e.text) out.innerHTML=md(e.text); else if(e&&e.code==="cancelled") out.innerHTML=""; else out.innerHTML=errBlock(e); }
@@ -4431,6 +4435,7 @@ function renderAsk(){
 const asking=new Set(); // 正在等回答的文件
 async function askGo(){
   if(!doc||asking.has(doc.key)) return; const q=$("#askIn").value.trim(); if(!q) return;
+  if(!refText()){ toast(doc.rng?"選的這幾頁讀不到文字，請到「摘要」換別的頁數。":"這份文件讀不到文字，沒辦法回答。"); return; }
   const d=doc, k=d.key; $("#askIn").value=""; asking.add(k); d.chat=d.chat||[];
   const hist=d.chat.slice(-6).map(m=>(m.r==="u"?"使用者：":"Pip：")+m.t).join("\n");
   const u={r:"u",t:q}, a={r:"a",t:""}; d.chat.push(u,a); renderAsk();
