@@ -12,7 +12,7 @@ if(!bad.length){
   try{JSON.parse(read('manifest.webmanifest'))}catch(e){bad.push('manifest.webmanifest 格式錯誤')}
   const v={'sw.js':(read('sw.js').match(/pip-(v\d+)/)||[])[1],'updates.html':(read('updates.html').match(/\bv\d+\b/)||[])[0],'更新說明.txt':(read('更新說明.txt').match(/\bv\d+\b/)||[])[0]};
   if(new Set(Object.values(v)).size>1)bad.push('版本號不一致：'+Object.entries(v).map(x=>x.join(' ')).join('、'));
-  for(const f of FILES)if(/AIza[\w-]{35}|GOCSPX-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY/.test(read(f)))bad.push(f+' 裡有像真實金鑰的內容');
+  for(const f of FILES)if(/AIza[\w-]{35}|\bAQ\.[\w-]{30,}|GOCSPX-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY/.test(read(f)))bad.push(f+' 裡有像真實金鑰的內容');
   try{const g=(...a)=>cp.execFileSync('git',a,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','ignore'],maxBuffer:3e7});if(g('show','origin/main:index.html')!==read('index.html')&&g('show','origin/main:sw.js').includes(`"pip-${v['sw.js']}"`))warn.push(`index.html 改過了，但版本還是 ${v['sw.js']}。上線前要把版本號加 1，使用者才會拿到新版`)}catch(e){}
 }
 for(const w of warn)console.log('提醒：'+w);

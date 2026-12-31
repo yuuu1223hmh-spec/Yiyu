@@ -25,7 +25,7 @@
 
 ## 測試
 - `node _test/check.js`：快速檢查，約 1 秒。改網站檔案後會自動跑。
-- `node _test/run.js`：完整測試 98 組，約 2 分鐘。只跑幾組：`node _test/run.js sync note`。
+- `node _test/run.js`：完整測試 100 組，約 2 分鐘。只跑幾組：`node _test/run.js sync note`。
 - `node _test/look.js`：手機和電腦截圖，並量開啟速度，約半分鐘。加上 `live` 是看正式網站。
 - 測試用的是模擬雲端。真實 Google 帳號、iPhone Safari 和 AI 翻譯品質測不到，回報時要說清楚。
 - 修 bug 時，先寫出會失敗的測試，再修程式。測試失敗要查原因，不要直接重跑到過。
@@ -47,7 +47,7 @@ v48 審查找到、v49 還沒修的（都用模擬雲端重現過）：
 
 ## 難題清單
 現在做不到的先記在這裡，每個月重試一次，寫下日期和卡在哪裡。
-- 自動測試 iPhone Safari。2026-12-26：這個環境只有 Chromium。
+- 自動測試 iPhone Safari。2026-12-26：這個環境只有 Chromium。2026-12-31：用 `apt install webkit2gtk-driver xvfb` 可以裝同核心的 WebKit（Linux 版），v59 主要操作都通過；但不是真的 iPhone，沒有觸控。這個 Linux 版畫 PDF 偶爾會錯位，單獨用 PDF.js、不經過 Pip 也會，iPhone 有沒有同樣問題還不知道。
 - 用真實 Google 帳號測同步和刪除。2026-12-26：需要測試專用帳號，還沒有。
 
 ## 上線步驟

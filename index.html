@@ -501,7 +501,7 @@ body.nmini:not(.nink) #npRail [data-it="pencil"],body.nmini:not(.nink) #npRail [
 #annBar .ipop{left:50%;transform:translateX(-50%);top:auto;bottom:100%;margin:0 0 10px}
 @media (max-height:560px){ body.sland #npRail .it span{display:none} body.sland #npRail .it{min-height:38px} }
 #annBar .done{background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;border:1px solid var(--line);border-radius:11px;padding:3px 12px;min-height:32px;cursor:pointer}
-@media (max-width:560px){#annBar{flex-wrap:nowrap;width:min(366px,calc(100vw - 24px));gap:4px;padding:8px;box-sizing:border-box}#annSlot{flex:1 1 auto;min-width:0}#annBar .irail{flex-wrap:nowrap;gap:1px}#annBar .it{flex:1 1 38px;min-width:0;padding-left:0;padding-right:0}#annBar .irail .ivr{flex:none;margin:4px 2px}#annBar .done{flex:none;min-height:42px;white-space:nowrap;padding:3px 10px}}
+@media (max-width:560px){#annBar{flex-wrap:nowrap;width:min(366px,calc(100vw - 24px));gap:4px;padding:8px;box-sizing:border-box}#annSlot{flex:1 1 auto;min-width:0}#annBar .irail{flex-wrap:nowrap;gap:1px}#annBar .it{flex:1 1 38px;min-width:0;padding-left:0;padding-right:0}#annBar .irail .ivr{flex:none;margin:4px 2px}#annBar .it span{display:block;font-size:11px;line-height:1.2;white-space:nowrap}#annBar .done{flex:none;min-height:42px;white-space:nowrap;padding:3px 10px}}
 #capLayer{position:fixed;z-index:40;cursor:crosshair;background:rgba(30,26,23,.12);touch-action:none}
 #capBox{position:absolute;border:1px dashed var(--accent);background:rgba(155,47,53,.1)}
 .caphint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);font:600 14px/1.5 var(--f-ui);background:#1E1A17;color:#fff;border-radius:12px;padding:8px 14px;text-align:center;pointer-events:none}.caphint b{color:var(--mustard)}
@@ -792,6 +792,12 @@ body.zhdoc #article .ap{text-align:justify}
 #drawer:not(.dock) .tool.row{min-height:46px;align-items:center}#drawer:not(.dock) .tool.row s{transform:none}#drawer:not(.dock) .tool small{font-size:14px}#drawer:not(.dock) #drawerClose{width:44px;height:44px}
 .needkey{color:var(--ink);font-size:16px;line-height:1.6;margin:8px 0 4px}.needkey b{font-weight:700}
 .gokey{display:block;width:100%;min-height:46px;margin:10px 0 4px;font:700 16px var(--f-ui);background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;cursor:pointer}
+.kguide{display:block;min-height:44px;margin:12px 0 4px;padding:0 16px;font:700 15.5px var(--f-ui);background:var(--mustard,#F6D23E);color:#1E1A17;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#dlgKey .dlgc{width:min(440px,100%);box-sizing:border-box}.kstep svg{display:block;width:100%;height:auto;margin:10px 0 12px;font-family:var(--f-ui)}.kstep h2{margin:0;font-size:21px}.kstep p{margin:6px 0 12px;font-size:16px;line-height:1.7;min-height:3.4em}
+.kgo{display:flex;align-items:center;justify-content:center;min-height:46px;margin-bottom:10px;border:1px solid var(--accent);border-radius:6px;color:var(--accent);font-weight:700;text-decoration:none}.kgo[hidden]{display:none}
+.knav{display:flex;gap:10px}.knav button{flex:1;min-height:46px;font:700 16px var(--f-ui);border:1px solid var(--line);border-radius:6px;background:var(--chrome);color:var(--ink);cursor:pointer}.knav button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.knav button:disabled{opacity:.4;cursor:default}
+#ptip{position:fixed;z-index:18;left:0;right:0;margin:0 auto;bottom:calc(var(--barH,0px) + 14px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 24px));box-sizing:border-box;background:var(--chrome);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:var(--hard-lg);padding:12px 14px}#ptip b{display:block;font-size:16.5px;line-height:1.5}#ptip .knav{margin-top:10px}
+#ptipDot{position:fixed;z-index:17;width:22px;height:22px;margin:-11px 0 0 -9px;border-radius:50%;background:rgba(155,47,53,.4);border:3px solid #fff;box-shadow:0 0 0 2px #9B2F35;box-sizing:border-box;pointer-events:none}
 .empty .pick{min-height:46px;padding:0 24px;font:700 16px var(--f-ui);background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;cursor:pointer}
 .inkbar{flex-direction:column;align-items:stretch;gap:8px}
 .inkbar .ig{width:100%}
@@ -808,7 +814,8 @@ body.zhdoc #article .ap{text-align:justify}
 .inkbar .swt.on i{background:var(--mustard)}
 .inkbar .swt.on i::after{left:16px}
 #mmBody svg{background:#FBF7EF;border-radius:4px}
-.tools2 .narrowonly{display:none!important}
+.tools2 .narrowonly,.tduo{display:none!important}
+@media (max-width:560px){.tduo{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 14px}.tduo .tool{flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border-radius:6px;box-shadow:none}.tduo svg{width:24px;height:24px;flex:none;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tduo .tx{display:flex;flex-direction:column;min-width:0}}
 @media (max-width:560px){.tools2 .tool.narrowonly{display:flex!important}.tools2 .tg.narrowonly{display:block!important}}
 
 /* ===================== 網站版面（v35） ===================== */
@@ -947,7 +954,7 @@ body.desk #searchBtn,body.desk #noteBtn,body.desk #toolsBtn{display:none!importa
 body:not(.desk) #expBtn{display:none!important}
 body.desk .tb .rtool,body.desk .tb .rtool.primary{flex-direction:row;height:44px!important;padding:0 16px!important;margin:0;border:1px solid var(--muted)!important;border-radius:6px!important;font-size:16px!important}
 body.desk .tb .rtool:hover{background:var(--hl)!important}
-body.desk .tb .rtool.on{border-color:var(--accent)!important}
+body.desk .tb .rtool.on,body.desk:has(#layMenu:not([hidden])) .tb #layBtn{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
 body.desk .tb .rtool.primary{border-color:var(--accent)!important}
 body.desk .tb .rtool svg{display:none}
 #deskTabs{padding:0 8px;gap:0;border-bottom-color:color-mix(in srgb,var(--line) 35%,transparent)}
@@ -1093,6 +1100,30 @@ body[data-view="land"] .tb a{color:#FFF6EC}body[data-view="land"] .tb a:hover{te
 .tb button.menub:active{transform:none}}
 .tb.up{pointer-events:none}.tb.up>:not(.menub){visibility:hidden}.tb.up button.menub{pointer-events:auto;border-radius:50%;background:#FBF7EF;color:#1E1A17;box-shadow:0 2px 10px rgba(20,14,10,.35)}.tb.up .menub svg{width:24px;height:24px}
 .menub svg{width:28px;height:28px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+@media (max-width:359px){#annBar .it span{display:none}}
+/* 動畫：讓人知道按到了、東西從哪裡來。手機設定減少動態時全部不動 */
+@media (prefers-reduced-motion:no-preference){
+button,.lbtn{transition:scale .12s ease-out}
+button:active:not(:disabled),.lbtn:active{scale:.95}
+.tool:active,.dk-way:active,.sres:active,.gokey:active,.card:active{scale:.985!important}
+#pop.sheet:not([hidden]){animation:mvup .22s cubic-bezier(.2,.8,.3,1)}
+#drawer:not(.dock):not([hidden]){animation:mvleft .22s cubic-bezier(.2,.8,.3,1)}
+.laymenu:not([hidden]),#rowMenu:not([hidden]),.dlg:not([hidden])>.dlgc{animation:mvpop .16s ease-out}
+body.mv :is(#home,#libView,#dictView,#meView,#fbView):not([hidden]){animation:mvin .16s ease-out}
+.foot .saved{border-radius:4px;animation:mvsaved 1.1s ease-out}
+#ptipDot{animation:mvtap 1.3s ease-in-out infinite}
+.pjb{transform-box:view-box;transform-origin:100px 271px;animation:pjb .9s ease-in-out .15s both}
+.pjl{transform-box:fill-box;transform-origin:50% 50%;animation:pjl 1.2s ease-in-out .15s both}
+}
+@keyframes mvup{from{translate:0 100%}}
+@keyframes mvleft{from{translate:100% 0}}
+@keyframes mvpop{from{opacity:0;translate:0 -6px}}
+@keyframes mvin{from{opacity:0;translate:0 8px}}
+@keyframes mvtap{0%,100%{scale:1.25;opacity:.55}45%,60%{scale:.8;opacity:1}}
+@keyframes mvsaved{0%,45%{background:#F6D23E;color:#1E1A17;box-shadow:0 0 0 4px #F6D23E}100%{background:transparent;box-shadow:0 0 0 4px transparent}}
+@keyframes pjb{0%,100%{transform:none}14%{transform:scale(1.08,.9)}38%{transform:translateY(-34px)}60%{transform:none}68%{transform:scale(1.04,.95)}80%{transform:none}}
+@keyframes pjl{0%,15%,100%{transform:none}35%{transform:translate(13px,-30px) rotate(18deg)}55%{transform:translate(-10px,-36px) rotate(-16deg)}78%{transform:translate(6px,-14px) rotate(8deg)}}
+.rvcard .pjump{width:104px;height:143px;overflow:visible}
 /* 選單：從三條線的位置打開一張小卡，檯燈照著 Pip */
 #menu{box-sizing:border-box;position:fixed;inset:var(--mtop,8px) 8px auto auto;width:min(330px,calc(100vw - 16px));max-width:none;height:auto;max-height:calc(100vh - var(--mtop,8px) - 12px);max-height:calc(100dvh - var(--mtop,8px) - 12px - env(safe-area-inset-bottom,0px));margin:0;border:1px solid #6A4C34;border-radius:20px;background:radial-gradient(circle 200px at calc(100% - 78px) var(--glow,172px),rgba(255,190,105,.46),rgba(200,120,60,.17) 58%,transparent) no-repeat,#1B120C;color:#FFF3E2;font-family:var(--f-ui);padding:12px 22px 10px;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 60px rgba(20,14,10,.5);transform-origin:calc(100% - 26px) 26px}
 #menu[open]{animation:menuin .22s cubic-bezier(.2,.8,.2,1)}@keyframes menuin{from{opacity:0;transform:scale(.86)}}
@@ -1167,7 +1198,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
     <button class="rtool" id="noteBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg>筆記</button>
     <button class="rtool" id="annBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>標註</button>
     <button class="sq rtool" id="searchBtn" aria-label="搜尋本文" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>搜尋</button>
-    <button class="primary rtool" id="expBtn" hidden>匯出</button>
+    <button class="rtool" id="expBtn" hidden>匯出</button>
     <button class="primary rtool" id="toolsBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>工具</button>
     <button class="rtool" id="hideBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c3-5 13-5 16 0-3 5-13 5-16 0z"/><path d="M5 19L19 5"/></svg>隱藏</button>
     <button id="syncChip" hidden>☁ 重新連線</button>
@@ -1350,6 +1381,8 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
 
 
 <div id="pop" role="dialog" aria-label="翻譯" hidden></div>
+<div id="ptipDot" hidden></div>
+<div id="ptip" role="status" hidden><b>點這段最後的空白，就會翻譯整段</b><div class="knav"><button type="button" id="ptipNo">知道了</button><button type="button" class="primary" id="ptipGo">試試看</button></div></div>
 <button id="selBtn" hidden>翻譯選取</button>
 <button id="focusExit" hidden>顯示工具列</button>
 <button id="sideOpen" hidden>打開右欄</button>
@@ -1366,6 +1399,7 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
     </div>
     <div id="paneTools" hidden>
       <div class="tools2">
+        <div class="tduo"><button class="tool" data-tool="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg><span class="tx"><b>筆記</b><small>打字或手寫</small></span></button><button class="tool" data-tool="ann"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span class="tx"><b>標註</b><small>畫在論文上</small></span></button></div>
         <div class="tfeat">
         <button class="tool feat" data-tool="dual"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M8 4v2M6 6c0 4 3 7 6 8M11 6c0 3-2 6-5 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg><span class="tx"><b>全文翻譯</b><small>一次翻完，左右對照</small></span></button>
         <button class="tool feat" data-tool="sum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9"/></svg><span class="tx"><b>全文摘要</b><small>研究問題、方法、發現</small></span></button>
@@ -1385,8 +1419,6 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
         <button class="tool row" data-tool="open"><b>開啟其他檔案</b><s></s><small>PDF、Word、文字檔</small></button>
         <button class="tool row" data-tool="url"><b>網址匯入</b><s></s><small>期刊、新聞文章</small></button>
         <div class="tg narrowonly">介面</div>
-        <button class="tool row narrowonly" data-tool="note"><b>筆記</b><s></s><small>打字或手寫</small></button>
-        <button class="tool row narrowonly" data-tool="ann"><b>標註</b><s></s><small>直接在 PDF 上手寫</small></button>
         <button class="tool row narrowonly" data-tool="lay"><b>版面</b><s></s><small>單頁、雙頁、縮放</small></button>
         <button class="tool row narrowonly" data-tool="hide"><b>隱藏工具列</b><s></s><small>只留一個小按鈕</small></button>
         <button class="tool row" data-tool="clear"><b>清除筆記和畫的痕跡</b><s></s><small>只清這份文件，清完可以復原</small></button>
@@ -1425,8 +1457,9 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
       <section id="gemSec">
         <h3>Gemini 金鑰</h3>
         <div class="keystate" id="gkeyState" hidden><span>✓ 已儲存，金鑰不會顯示在畫面上</span><button type="button" class="ghost" id="gkeyDel">移除</button></div>
-        <input id="gkey" type="password" aria-label="Gemini 金鑰" autocomplete="new-password" spellcheck="false" placeholder="AIza...">
+        <input id="gkey" type="password" aria-label="Gemini 金鑰" autocomplete="new-password" spellcheck="false" placeholder="在這裡貼上金鑰">
         <div class="row"><button class="primary" id="gkeySave">儲存並測試</button><span id="gkeyMsg" class="hintline" role="status"></span></div>
+        <button type="button" class="kguide" id="keyGuide">看圖，一步一步申請</button>
         <p class="hintline">到 <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> 左下角的鑰匙圖示建立，不需要綁信用卡。免費方案傳送的內容會被 Google 用來改進產品，未發表的研究請斟酌。登入 Google 後，金鑰會存進你自己雲端硬碟裡 Pip 專用的隱藏資料夾，換裝置或被瀏覽器清掉都會自動補回。</p>
       </section>
       <section id="claSec">
@@ -1563,6 +1596,19 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
     <h2>生字本 PDF 準備好了</h2>
     <p id="wpdfMsg"></p>
     <div class="row"><button data-close>關閉</button><button class="primary" id="wpdfSave">儲存 PDF</button></div>
+  </div>
+</div>
+<div class="dlg" id="dlgKey" hidden>
+  <div class="dlgc" role="dialog" aria-labelledby="keyT">
+    <div class="rvprog"><span id="keyN" role="status"></span><button class="lk" data-close>關閉</button></div>
+    <div class="kstep" data-k="0" hidden><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="10" y="10" width="300" height="160" rx="8" fill="#FCFAF6" stroke="#1E1A17" stroke-width="2"/><path d="M10 36h300" stroke="#1E1A17" stroke-width="1.5"/><text x="22" y="28" font-size="12" fill="#6E6358">aistudio.google.com</text><rect x="60" y="50" width="200" height="96" rx="8" fill="#fff" stroke="#1E1A17" stroke-width="2"/><circle cx="160" cy="78" r="13" fill="#7DA0BE"/><text x="160" y="106" text-anchor="middle" font-size="13" fill="#1E1A17">你的 Google 帳號</text><rect x="115" y="116" width="90" height="22" rx="11" fill="#F6D23E" stroke="#9B2F35" stroke-width="3"/><text x="160" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1A17">登入</text></svg><h2 id=keyT>打開申請頁面</h2><p>用你的 Google 帳號登入。平常用的那個就可以。</p></div>
+    <div class="kstep" data-k="1" hidden><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="10" y="10" width="300" height="160" rx="8" fill="#FCFAF6" stroke="#1E1A17" stroke-width="2"/><path d="M10 36h300" stroke="#1E1A17" stroke-width="1.5"/><text x="22" y="28" font-size="12" fill="#6E6358">aistudio.google.com</text><rect x="50" y="46" width="220" height="104" rx="8" fill="#fff" stroke="#1E1A17" stroke-width="2"/><rect x="68" y="64" width="18" height="18" rx="3" fill="#F6D23E" stroke="#9B2F35" stroke-width="3"/><path d="M72 73l4 5 7-9" fill="none" stroke="#1E1A17" stroke-width="2.5"/><path d="M98 69h150M98 79h110" stroke="#C9BFB0" stroke-width="5"/><rect x="176" y="116" width="78" height="24" rx="12" fill="#F6D23E" stroke="#9B2F35" stroke-width="3"/><text x="215" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#1E1A17">繼續</text></svg><h2>同意使用條款</h2><p>第一次會問一次。把方框打勾，再按「繼續」。</p></div>
+    <div class="kstep" data-k="2" hidden><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="10" y="10" width="300" height="160" rx="8" fill="#FCFAF6" stroke="#1E1A17" stroke-width="2"/><path d="M10 36h300" stroke="#1E1A17" stroke-width="1.5"/><text x="22" y="28" font-size="12" fill="#6E6358">aistudio.google.com</text><path d="M20 40h62v122H20z" fill="#EFE6D6"/><circle cx="38" cy="140" r="6" fill="none" stroke="#9B2F35" stroke-width="3"/><path d="M44 140h20m-6 0v7" stroke="#9B2F35" stroke-width="3" fill="none"/><path d="M32 62h38M32 80h30M32 98h36" stroke="#C9BFB0" stroke-width="5"/><rect x="158" y="54" width="126" height="28" rx="14" fill="#F6D23E" stroke="#9B2F35" stroke-width="3"/><text x="221" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#1E1A17">建立 API 金鑰</text><path d="M100 106h184M100 126h140" stroke="#DDD2C0" stroke-width="6"/></svg><h2>找到你的金鑰</h2><p>第一次用，通常已經自動有一把，直接看下一步。沒有的話，按「建立 API 金鑰」（Create API key）。</p></div>
+    <div class="kstep" data-k="3" hidden><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="10" y="10" width="300" height="160" rx="8" fill="#FCFAF6" stroke="#1E1A17" stroke-width="2"/><path d="M10 36h300" stroke="#1E1A17" stroke-width="1.5"/><text x="22" y="28" font-size="12" fill="#6E6358">aistudio.google.com</text><rect x="40" y="70" width="240" height="48" rx="8" fill="#fff" stroke="#1E1A17" stroke-width="2"/><text x="56" y="99" font-size="14" fill="#6E6358">••••••••••••••</text><rect x="196" y="80" width="72" height="28" rx="14" fill="#F6D23E" stroke="#9B2F35" stroke-width="3"/><text x="232" y="99" text-anchor="middle" font-size="13" font-weight="700" fill="#1E1A17">複製</text></svg><h2>把金鑰複製起來</h2><p>要按「複製」，畫面上看到的只有一部分。金鑰像密碼，不要傳給別人。</p></div>
+    <div class="kstep" data-k="4" hidden><svg viewBox="0 0 320 180" aria-hidden="true"><rect x="10" y="10" width="300" height="160" rx="8" fill="#FCFAF6" stroke="#1E1A17" stroke-width="2"/><path d="M10 36h300" stroke="#1E1A17" stroke-width="1.5"/><text x="22" y="28" font-size="12" fill="#6E6358">Pip 設定</text><text x="40" y="64" font-size="13" font-weight="700" fill="#1E1A17">Gemini 金鑰</text><rect x="40" y="72" width="240" height="32" rx="5" fill="#fff" stroke="#1E1A17" stroke-width="2"/><text x="52" y="93" font-size="14" fill="#6E6358">••••••••••••••••</text><rect x="40" y="114" width="104" height="32" rx="5" fill="#9B2F35"/><text x="92" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF6EC">儲存並測試</text></svg><h2>回到 Pip 貼上</h2><p>貼進「Gemini 金鑰」那一格，按「儲存並測試」。看到「已儲存」就完成了。</p></div>
+    <a class="kgo" id="keyOpen" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">打開申請頁面</a>
+    <div class="knav"><button type="button" id="keyPrev">上一步</button><button type="button" class="primary" id="keyNext">下一步</button></div>
+    <p class="hintline">圖是示意，實際畫面可能不太一樣。</p>
   </div>
 </div>
 <div class="dlg" id="dlgRv" hidden>
@@ -1730,7 +1776,7 @@ function refreshKeyBanner(){ $("#keyBanner").hidden=!!activeKey(); const t=$("#k
 function showEngine(){ $("#engine").value=S.engine; $("#gemSec").hidden=S.engine!=="gemini"; $("#claSec").hidden=S.engine!=="claude"; refreshKeyBanner(); }
 /* 金鑰欄位永遠是空的，只顯示「已儲存」，不把金鑰秀在畫面上 */
 function keyUI(){
-  $("#gkeyState").hidden=!S.gkey; $("#gkey").value=""; $("#gkey").placeholder=S.gkey?"要更換時，貼上新的金鑰":"AIza...";
+  $("#gkeyState").hidden=!S.gkey; $("#gkey").value=""; $("#gkey").placeholder=S.gkey?"要更換時，貼上新的金鑰":"在這裡貼上金鑰";
   $("#keyState").hidden=!S.key; $("#key").value=""; $("#key").placeholder=S.key?"要更換時，貼上新的金鑰":"sk-ant-...";
 }
 keyUI(); showEngine();
@@ -1827,6 +1873,7 @@ function errMsg(e){
   if(c==="net") return "連不上網路，請檢查連線後再試。";
   if(e&&e.gem){
     if(s===400&&/key/i.test(m)) return "Gemini 金鑰無效，請到「設定」重新貼上。";
+    if(s===401) return "Google 不接受這把 Gemini 金鑰。請重新複製一次；還是不行，就重新建立一把。";
     if(s===403) return "這把 Gemini 金鑰沒有權限，或你所在的地區暫不支援。";
     if(s===429) return "Gemini 免費額度暫時用完或太頻繁，請稍等一下再試，或到「設定」換成 Claude。";
     if(s===0) return "Gemini 沒有回應這段內容，換一段試試。";
@@ -2177,6 +2224,8 @@ function scrollToPara(pid,now,hit){
 }
 function showView(v){
   if(reading()&&doc){ doc.scroll=viewer.scrollTop; doc.scrollX=viewer.scrollLeft; }
+  tipOff(); tipSoon(); $("#dlgKey").hidden=true;
+  if(v!==view) document.body.classList.add("mv");   // 第一次打開不淡入，換頁才會
   view=v;
   const dual=!!(doc&&doc.dual);
   document.body.dataset.view=v; routeTo(v); $("#landView").hidden=v!=="land"; $("#storyView").hidden=v!=="story"; $("#fbView").hidden=v!=="fb"; $("#navRead").hidden=!doc;
@@ -2476,12 +2525,14 @@ function startReview(){
   if(!list.length){ toast("今天沒有要複習的字。"); return; }
   RV={list,i:0,done:0,flip:false,again:new Set()}; $("#dlgRv").hidden=false; drawRv();
 }
+/* 葉子和身體分開，才能各動各的 */
+function pipJump(){ const k=[...$("#pip").children].map(e=>e.outerHTML); return '<svg class="pjump" viewBox="0 -50 200 275" aria-hidden="true"><g class="pjb">'+k.slice(2).join("")+'</g><g class="pjl">'+k.slice(0,2).join("")+"</g></svg>"; }
 function drawRv(){
   const card=$("#rvCard"), act=$("#rvAct");
   if(!RV) return;
   if(RV.i>=RV.list.length){
     $("#rvProg").textContent="完成";
-    card.innerHTML='<svg class="mini" viewBox="0 0 200 240" aria-hidden="true" style="width:72px;height:86px"><use href="#pip"/></svg><b style="font-size:20px">今天複習完了！</b><span class="muted">複習了 '+RV.done+" 個字，記住的字會隔久一點再出現。</span>";
+    card.innerHTML=pipJump()+'<b style="font-size:20px">今天複習完了！</b><span class="muted">複習了 '+RV.done+" 個字，記住的字會隔久一點再出現。</span>";
     act.innerHTML='<button class="rvflip primary" data-close style="width:100%">好</button>'; renderRvBar(); if(view==="home") renderDeskRv(); return;
   }
   const g=RV.list[RV.i], e=g.e, s=srs[g.head];
@@ -3126,7 +3177,7 @@ function goCol(n,i,top){
 function zoomToCol(){ const n=curPage(); doc.head=false; PV.col=true; PV.fit="width"; savePV(); zoom=1; hintDone(); buildPages(); goCol(n,0); }
 function wholePage(){ const n=curPage(); doc.head=false; PV.col=false; savePV(); zoom=1; hintDone(); buildPages(); gotoPage(n,true); }
 /* 縮放提示只出現一次 */
-function hintDone(){ if($("#colHint").hidden) return; $("#colHint").hidden=true; store.set("yidu:zhint","1"); }
+function hintDone(){ if($("#colHint").hidden) return; $("#colHint").hidden=true; store.set("yidu:zhint","1"); tipSoon(); }
 function showColHint(){ if(!colAble()||store.get("yidu:zhint")||!(navigator.maxTouchPoints>0)) return; $("#colHintT").textContent=doc.head?"往上滑，就會放大到單欄開始讀。想看細節，用兩根手指張開放大。":doc.col.two?"想再放大，用兩根手指在頁面上張開。":"字太小的話，用兩根手指張開放大，或把手機轉成橫的。"; $("#colHint").hidden=false; }
 function updColBar(){
   const on=colAble()&&view==="pdf"&&!doc.dual&&doc.pages.length>0&&!!doc.pages[0].el; $("#colBar").hidden=!on; document.body.classList.toggle("colbar",on); if(!on) return;
@@ -3207,7 +3258,7 @@ function syncLay(){
   document.body.classList.toggle("nightpg",!!PV.night);
   const on=!lp.hidden; if(document.body.classList.contains("lpon")!==on){ document.body.classList.toggle("lpon",on); if(innerWidth>=1000&&doc&&doc.type==="pdf"&&!doc.dual){ const p=curPage(); buildPages(); if(PV.mode!=="scroll") gotoPage(p,true); else setTimeout(()=>gotoPage(p,true),0); } }
 }
-function toggleLay(){ const m=$("#layMenu"); if(m.hidden){ closePop(); syncLay(); m.hidden=false; } else m.hidden=true; }
+function toggleLay(){ const m=$("#layMenu"); if(m.hidden){ closePop(); tipOff(); tipSoon(); syncLay(); m.hidden=false; } else m.hidden=true; }
 $("#layBtn").onclick=toggleLay;
 $("#layMenu").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
@@ -3405,7 +3456,7 @@ function rngMsg(){
   const d=doc; if(!d) return; const n=unitOf(d).n, v=x=>Math.min(n,Math.max(1,Math.round(+$(x).value)||1)); const w=d.rng?d.rng.B-d.rng.A:0; let A=v("#rngA"), B=v("#rngB"); if(A>B){ if(id==="rngA") B=Math.min(n,A+w); else [A,B]=[B,A]; }   /* 先填開頭、還沒填結尾時，不要把兩個數字對調 */
   $("#rngA").value=A; $("#rngB").value=B; setRng(A,B); rngMsg();
 });
-function goRng(){ $("#mmView").hidden=true; closePop(); openDrawer("sum"); setTimeout(()=>{ const e=$("#rngA"); if(e.getClientRects().length){ e.focus(); e.select(); } },80); }
+function goRng(){ $("#mmView").hidden=true; closePop(); openDrawer("sum"); setTimeout(()=>{ const e=$("#rngA"); if(e.getClientRects().length&&!$("#rngBox").contains(document.activeElement)){ e.focus(); e.select(); } },80); }
 document.addEventListener("click",e=>{ if(e.target.closest(".rngGo")) goRng(); });
 async function aiImage(prompt,b64,max){
   if(navigator.onLine===false) throw {code:"offline"};
@@ -3737,6 +3788,14 @@ function setHL(pid){
   if(doc.type==="pdf"&&!doc.dual){ for(const pg of doc.pages) for(const it of pg.items) if(it.para===pid&&it.el) it.el.classList.add("hl"); }
   else { const p=articleEl.querySelector('.ap[data-p="'+pid+'"]'); p&&p.classList.add("hl"); }
 }
+/* 剛畫的重點像螢光筆一樣從左刷到右，一行接一行。刷完就拿掉暫時的樣式 */
+function sweepMk(pid){
+  if(!doc) return; const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const L=doc.type==="pdf"&&!doc.dual?doc.pages.flatMap(g=>g.items.filter(t=>t.para===pid&&t.el).map(t=>t.el)):[...articleEl.querySelectorAll('.ap[data-p="'+pid+'"]')];
+  const step=Math.min(40,400/(L.length||1));
+  L.forEach((e,i)=>{ e.classList.remove("hl");   /* 選取的淡黃會蓋住剛選的顏色 */ const c=getComputedStyle(e).backgroundColor; if(calm||!e.animate) return; e.style.background="linear-gradient("+c+","+c+") 0 0/100% 100% no-repeat";
+    const done=()=>{ e.style.background=""; }, a=e.animate([{backgroundSize:"0% 100%"},{backgroundSize:"100% 100%"}],{duration:200,delay:i*step,fill:"backwards",easing:"ease-out"}); a.onfinish=a.oncancel=done; });
+}
 function applyMarks(){
   if(!doc||!doc.meta) return; const hl=doc.meta.hl||{};
   const setMk=(el,v)=>{ el.classList.remove("mk","mk-y","mk-b","mk-g","mk-r"); if(v) el.classList.add("mk","mk-"+hlCol(v)); };
@@ -3744,7 +3803,7 @@ function applyMarks(){
   articleEl.querySelectorAll(".ap").forEach(ap=>setMk(ap,hl[+ap.dataset.p]));
 }
 function openPara(pid,word,x,y){
-  hideSel(); if(word||!pop||pop.pid!==pid) leaveNote();
+  tipOff(!word); hideSel(); if(word||!pop||pop.pid!==pid) leaveNote();
   if(pop&&pop.kind==="para"&&pop.pid===pid&&!word&&pop.view==="main"){ closePop(); return; }
   if(word){
     if(pop&&pop.kind==="para"&&pop.view==="word"&&pop.word===word&&pop.pid===pid){ closePop(); return; }
@@ -3757,6 +3816,7 @@ function openPara(pid,word,x,y){
   showMark(null); showParaView();
 }
 function showParaView(){
+  tipOff(true);
   const pid=pop.pid; pop.view="main"; if(getDraft(doc.key,pid)) editNote(); showMark(null);
   pushHist(pid); setHL(pid); drawPop(true);
   const p=doc.paras[pid]; if(!p.zh&&!p.busy) translatePara(pid);
@@ -3777,13 +3837,15 @@ function openSel(text,rect,ctx){
   if(nw>=2&&nw<=5&&clean.length<=60&&clean.length>=text.trim().length-3){ pop=Object.assign(base,{view:"phrase",phrase:clean.toLowerCase(),sentence:ctx?sentenceIn(ctx,clean.split(" ")[0]):""}); openPhrase(); return; }
   pop=Object.assign(base,{view:"main"}); drawPop(true); translateSel();
 }
-function closePop(){ leaveNote(); selCtl&&selCtl.abort(); pop=null; $("#pop").hidden=true; setHL(-1); showMark(null); stopSpeak(); if(sideOn()) drawPop(); placeUndo(); }
+function closePop(){ if(pop) tipSoon(); leaveNote(); selCtl&&selCtl.abort(); pop=null; $("#pop").hidden=true; setHL(-1); showMark(null); stopSpeak(); if(sideOn()) drawPop(); placeUndo(); }
 function errBlock(e,what){
   if(e&&e.code==="no_key") return '<div class="needkey"><b>'+(what||"這個功能")+'要先放一把 AI 金鑰</b><br>Google 有免費方案，不用綁信用卡。查單字不用金鑰。</div><button class="gokey" data-a="settings">看怎麼免費申請</button>';
   return '<div class="err">'+esc(errMsg(e))+"</div>";
 }
 const act=(a,label,on)=>'<button class="act'+(on?" on":"")+'" data-a="'+a+'">'+label+"</button>";
 
+/* 剛收進生字本時亮一下；卡片中途重畫也從同一個時間接著亮 */
+function savedTag(){ const t=pop.glow?Date.now()-pop.glow:9999; return t<1100?'<span class="saved" style="animation-delay:-'+t+'ms">已收進生字本</span>':"已收進生字本"; }
 function drawPop(fresh){
   const el=$("#pop");
   const ta=el.querySelector("textarea"); if(ta&&pop&&pop.editNote&&pop.ta===ta) pop.noteDraft=ta.value;   // 只讀自己這一段的編輯框
@@ -3813,7 +3875,7 @@ function drawPop(fresh){
       if(e.src==="od"&&!e.note) btns.push('<button class="hb" data-a="ai">'+(pop.aiBusy?"AI 查詢中…":"AI 補充用法")+"</button>");
       if(btns.length) h+='<div class="row" style="margin-top:0">'+btns.join("")+"</div>";
       if(!dict[pop.word.toLowerCase()]) h+='<div class="row" style="margin-top:0"><button class="hb" data-a="addw">＋ 加入生字本</button></div>';
-      h+='<div class="foot">'+(e.src==="od"?"離線字典":"AI 解釋")+(dict[pop.word.toLowerCase()]?" · 已收進生字本（共 "+Object.keys(dict).length+" 字）":" · 還沒收進生字本")+"</div>";
+      h+='<div class="foot">'+(e.src==="od"?"離線字典":"AI 解釋")+(dict[pop.word.toLowerCase()]?" · "+savedTag()+"（共 "+Object.keys(dict).length+" 字）":" · 還沒收進生字本")+"</div>";
     }
   } else if(pop.view==="term"){
     h+='<div class="ph"><span class="pl">名詞解釋</span><div class="pa">'+PEEK+X+"</div></div>";
@@ -3884,12 +3946,12 @@ $("#pop").addEventListener("click",e=>{
   else if(a==="phai") phraseAI();
   else if(a==="retry") translatePara(pid);
   else if(a==="hist"){ const p2=+b.dataset.pid; openPara(p2,"",0,0); scrollToPara(p2); }
-  else if(a==="settings"){ closePop(); openDrawer("set"); }
+  else if(a==="settings"){ closePop(); goKey(); }
   else if(a==="plain") plainPara();
   else if(a==="read"){ if(speaking){ stopSpeak(); drawPop(); } else { speak(doc.paras[pid].t,()=>{ if(pop&&pop.pid===pid) drawPop(); }); drawPop(); } }
   else if(a==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); const ok=saveMeta(); drawPop(); if(ok) toast(i>=0?"已移除書籤":"已加書籤"); }
   else if(a==="mk"){ pop.mkPick=!pop.mkPick; drawPop(); }
-  else if(a==="mkc"){ const c=b.dataset.c; if(c) doc.meta.hl[pid]=c; else delete doc.meta.hl[pid]; store.set("yidu:lastmk",c||store.get("yidu:lastmk")||"y"); pop.mkPick=false; const ok=saveMeta(); applyMarks(); setHL(pid); drawPop(); if(ok) toast(c?"已畫成「"+MKN[c]+"」重點":"已取消重點"); }
+  else if(a==="mkc"){ const c=b.dataset.c; if(c) doc.meta.hl[pid]=c; else delete doc.meta.hl[pid]; store.set("yidu:lastmk",c||store.get("yidu:lastmk")||"y"); pop.mkPick=false; const ok=saveMeta(); applyMarks(); setHL(pid); if(c) sweepMk(pid); drawPop(); if(ok) toast(c?"已畫成「"+MKN[c]+"」重點":"已取消重點"); }
   else if(a==="note"){ editNote(true); drawPop(); }
   else if(a==="notecancel"){ const key=doc.key, d=getDraft(key,pid); endNote(); drawPop(); if(d) undoNote(key,pid,"已取消，筆記沒有儲存","",d); }
   else if(a==="notesave"){ const v=(($("#noteIn")||{}).value||"").trim(); pullMeta(); const old=doc.meta.notes[pid]||"", base=pop.noteBase||"", moved=old!==base;   // moved＝打字途中，另一台或別的分頁改過這一段
@@ -3952,7 +4014,7 @@ async function startWord(){
   if(pop!==cur) return;
   if(OD&&cur.sentence){ cur.phrase=findPhrase(cur.sentence,cur.word); markPhrase(cur); }
   if(dict[key]){ cur.entry=dict[key]; drawPop(); autoSay(cur); return; }
-  if(OD){ const e=odEntry(cur.word); if(e){ e.t=Date.now(); e.from=wordFrom(cur); if(S.autoAdd!==false){ dict[key]=e; saveDict(); } cur.entry=e; drawPop(); autoSay(cur); return; } }
+  if(OD){ const e=odEntry(cur.word); if(e){ e.t=Date.now(); e.from=wordFrom(cur); if(S.autoAdd!==false){ if(!dict[key]) cur.glow=Date.now(); dict[key]=e; saveDict(); } cur.entry=e; drawPop(); autoSay(cur); return; } }
   if(!cur.force&&(OD?looksBad(cur.word):quickBad(cur.word))){ cur.wordBad=true; drawPop(); return; }
   if(!cur.force&&isFragment(cur.word,doc&&doc.paras[cur.pid]&&doc.paras[cur.pid].t)){ cur.wordBad=true; drawPop(); return; }
   cur.wordErr=null; cur.wordBad=false; drawPop();
@@ -3960,7 +4022,7 @@ async function startWord(){
     const r=parseJSON(await claude(P_DICT(cur.word,cur.sentence),{max:400}));
     if(r&&r.invalid){ cur.wordBad=true; cur.aiBad=true; if(pop===cur) drawPop(); return; }
     const e={lemma:String(r.lemma||""),ipa:String(r.ipa||""),pos:String(r.pos||""),senses:Array.isArray(r.senses)?r.senses.slice(0,3).map(String):[],note:String(r.note||""),src:"ai"};
-    if(e.senses.length){ e.t=Date.now(); e.from=wordFrom(cur); if(S.autoAdd!==false){ dict[key]=e; saveDict(); } }
+    if(e.senses.length){ e.t=Date.now(); e.from=wordFrom(cur); if(S.autoAdd!==false){ if(!dict[key]) cur.glow=Date.now(); dict[key]=e; saveDict(); } }
     cur.entry=e; autoSay(cur);
   }catch(err){ cur.wordErr=err; }
   if(pop===cur) drawPop();
@@ -4336,6 +4398,7 @@ $("#words").addEventListener("click",e=>{ const b=e.target.closest(".wsay"); if(
 const PANES={sum:"全文摘要",tools:"工具",ask:"問 Pip",search:"搜尋全文",marks:"書籤與筆記",cite:"引用格式"};
 function openDrawer(which){
   if(which==="set"){ goMe(); return; }
+  tipOff(); tipSoon();
   const dock=isDeskR()&&!(sideOff&&!npOpen); $("#drawer").classList.toggle("dock",dock);
   if(dock){ dTab=["sum","ask","marks","search","tools"].includes(which)?which:"tools"; setTimeout(syncDTabs,0); }
   for(const k in PANES){ const el=$("#pane"+k[0].toUpperCase()+k.slice(1)); if(el) el.hidden=k!==which; }
@@ -4350,7 +4413,7 @@ function openDrawer(which){
 }
 $("#drawerClose").onclick=()=>closeDrawer();
 function closeDrawer(){ const d=$("#drawer"); d.hidden=true; if(d.classList.contains("dock")){ dTab=npOpen?"note":"tr"; if(npOpen){ npTab="note"; layoutSplit(); showNpTab(); } syncDTabs(); updateSide(); } }
-$("#keyBannerBtn").onclick=()=>openDrawer("set");
+$("#keyBannerBtn").onclick=()=>store.get("yidu:gsigned")?openDrawer("set"):goKey();
 /* 舊網址（GitHub）的搬家提醒 */
 $("#moveBanner").hidden=!OLDHOME; $("#mvSync").onclick=()=>goMe(); $("#mvExp").onclick=()=>$("#bkExp").click(); $("#mvGo").onclick=()=>open(NEWHOME,"_blank","noopener");
 function goToPara(pid,hit){
@@ -4408,7 +4471,7 @@ async function summarize(){
 }
 $("#sumGo").onclick=summarize;
 $("#sumStop").onclick=()=>sumCtl&&sumCtl.abort();
-$("#drawer").addEventListener("click",e=>{ if(e.target.closest('[data-a="settings"]')) openDrawer("set"); });
+$("#drawer").addEventListener("click",e=>{ if(e.target.closest('[data-a="settings"]')) goKey(); });
 
 /* ---- search ---- */
 function runSearch(){
@@ -4471,6 +4534,41 @@ async function askGo(){
 }
 $("#askGo").onclick=askGo;
 $("#askIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); askGo(); } });
+
+/* ---- 申請金鑰：一步一張圖 ---- */
+let keyI=0;
+function drawKey(){ const L=[...document.querySelectorAll("#dlgKey .kstep")]; L.forEach((e,i)=>e.hidden=i!==keyI); $("#keyN").textContent="第 "+(keyI+1)+" 步，共 "+L.length+" 步"; $("#keyOpen").hidden=keyI!==0; $("#keyPrev").disabled=!keyI; $("#keyNext").textContent=keyI===L.length-1?"去貼上金鑰":"下一步"; }
+function openKey(){ keyI=0; drawKey(); $("#dlgKey").hidden=false; }
+function goKey(){ openDrawer("set"); if(S.engine==="gemini"&&!S.gkey) openKey(); }
+$("#keyGuide").onclick=openKey;
+$("#keyPrev").onclick=()=>{ if(keyI){ keyI--; drawKey(); } };
+$("#keyNext").onclick=()=>{ if(keyI<document.querySelectorAll("#dlgKey .kstep").length-1){ keyI++; drawKey(); return; } $("#dlgKey").hidden=true; const g=$("#gkey"); g.scrollIntoView({block:"center"}); try{ g.focus({preventScroll:true}); }catch(e){} };
+
+/* ---- 第一次讀的時候，在段落旁示範怎麼翻譯整段 ---- */
+let ptT=0, ptPid=-1, ptN=0;
+function tipOff(done){ clearTimeout(ptT); $("#ptip").hidden=$("#ptipDot").hidden=true; ptPid=-1; if(done) store.set("yidu:ptip","1"); }
+function tipSoon(again){ if(!again) ptN=0; clearTimeout(ptT); if(!store.get("yidu:ptip")) ptT=setTimeout(showTip,1200); }
+function tipOk(){ return doc&&reading()&&!doc.dual&&!ZH()&&!pop&&!annOn&&!npOpen&&!barsOff&&["#colHint","#ocrBar","#loading","#layMenu","#ctxMenu"].every(q=>!$(q)||$(q).hidden)&&($("#drawer").hidden||$("#drawer").classList.contains("dock"))&&![...document.querySelectorAll(".dlg")].some(d=>!d.hidden); }
+/* 段落最後一行的右邊：那裡點下去一定算這一段，又不會點到字 */
+function tipSpot(){
+  const v=viewer.getBoundingClientRect(), lo=Math.max(v.top,$(".tb").getBoundingClientRect().bottom)+30, hi=v.top+v.height*.6;
+  const ends=new Map(), pdf=doc.type==="pdf";
+  if(pdf) for(const g of doc.pages) for(const t of g.items){ if(t.el&&t.para>=0) ends.set(t.para,t.el); }
+  else articleEl.querySelectorAll(".ap").forEach(e=>ends.set(+e.dataset.p,e));
+  for(const [pid,e] of ends){ const P=doc.paras[pid]; if(!P||P.t.length<160||P.zh) continue; let q=e.getBoundingClientRect();
+    if(!pdf){ const g=document.createRange(); g.selectNodeContents(e); const L=[...g.getClientRects()].filter(x=>x.width); if(!L.length) continue; q=L[L.length-1]; }
+    const x=q.right+8, y=q.top+q.height/2; if(y>lo&&y<hi&&x>v.left+16&&x<v.right-16) return {pid,x,y}; }
+  return null;
+}
+function showTip(){
+  if(store.get("yidu:ptip")) return; if(!tipOk()){ if(reading()) tipSoon(true); return; } if(Object.keys(dict).length>20){ store.set("yidu:ptip","1"); return; }
+  const t=tipSpot(); if(!t){ tipOff(); if(++ptN<5) tipSoon(true); return; }
+  ptPid=t.pid; const d=$("#ptipDot"); d.style.left=t.x+"px"; d.style.top=t.y+"px"; d.hidden=$("#ptip").hidden=false;
+}
+$("#ptipNo").onclick=()=>tipOff(true);
+$("#ptipGo").onclick=()=>{ const pid=ptPid, d=$("#ptipDot"), x=parseFloat(d.style.left), y=parseFloat(d.style.top); tipOff(true); if(doc&&doc.paras[pid]) openPara(pid,"",x,y); };
+viewer.addEventListener("scroll",()=>{ if(store.get("yidu:ptip")) return; if(ptPid>=0) tipOff(); tipSoon(); },{passive:true});
+addEventListener("resize",()=>{ if(ptPid>=0){ tipOff(); tipSoon(); } });
 
 /* ---- citation ---- */
 let citeText="";
@@ -5263,7 +5361,7 @@ document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowe
 let annTip="";
 function setAnn(on){
   if(on&&(!doc||doc.type!=="pdf"||doc.dual)) return;
-  annOn=on; document.body.classList.toggle("annon",on); $("#annBar").hidden=!on; $("#annBtn").classList.toggle("on",on);
+  tipOff(); tipSoon(); annOn=on; document.body.classList.toggle("annon",on); $("#annBar").hidden=!on; $("#annBtn").classList.toggle("on",on);
   if(on){ closePop(); hideSel(); $("#layMenu").hidden=true; if(INK.tool==="eraser") INK.tool="pen"; syncInkBar(); annTip=penSeen||!("ontouchstart" in window)?"在頁面上直接寫，寫完按「完成」。畫到終點停一下，線會自動拉直":"用觸控筆或滑鼠在頁面上寫；手指會捲動頁面"; toast(annTip); }
   else if(annTip&&$("#toast").textContent===annTip) $("#toast").hidden=true;
   placeInkBar();
@@ -5312,7 +5410,7 @@ function sizeNote(){
 }
 function toggleNotes(force){
   if(!doc||!reading()){ toast("先打開一份文件，才能並排寫筆記。"); return; }
-  npOpen=force!=null?force:!npOpen; closePop(); hideSel();
+  npOpen=force!=null?force:!npOpen; tipOff(); tipSoon(); closePop(); hideSel();
   if(npOpen){ npTab="note"; if(!doc.note) loadNote(doc); if(isDeskR()){ $("#drawer").hidden=true; dTab="note"; } }
   else if(isDeskR()&&dTab==="note") dTab="tr";
   deskLayout(); layoutSplit(); showNpTab(); refreshNoteUI(); updateSide(); relayoutDoc(); syncDTabs();
@@ -6308,7 +6406,7 @@ $("#ctxMenu").addEventListener("click",e=>{
   else if(c==="word"){ closePop(); openPara(pid,ctx.word,ctx.x,ctx.y); if(ctx.wa&&pop&&pop.view==="word") pop.mk={node:ctx.wa.node,a:ctx.wa.a,b:ctx.wa.b}; showMark(ctx.wa&&pop&&pop.view==="word"?ctx.wa:null); }
   else if(c==="para"){ closePop(); openPara(pid,"",ctx.x,ctx.y); }
   else if(c==="plain"){ closePop(); openPara(pid,"",ctx.x,ctx.y); plainPara(); }
-  else if(c==="mk"){ const k=b.dataset.k; if(k) doc.meta.hl[pid]=k; else delete doc.meta.hl[pid]; const ok=saveMeta(); applyMarks(); if(pop&&pop.pid===pid) drawPop(); if(ok) toast(k?"已畫成「"+MKN[k]+"」重點":"已取消重點"); }
+  else if(c==="mk"){ const k=b.dataset.k; if(k) doc.meta.hl[pid]=k; else delete doc.meta.hl[pid]; const ok=saveMeta(); applyMarks(); if(k) sweepMk(pid); if(pop&&pop.pid===pid) drawPop(); if(ok) toast(k?"已畫成「"+MKN[k]+"」重點":"已取消重點"); }
   else if(c==="bm"){ const i=doc.meta.bm.indexOf(pid); if(i>=0) doc.meta.bm.splice(i,1); else doc.meta.bm.push(pid); if(saveMeta()) toast(i>=0?"已移除書籤":"已加書籤"); }
   else if(c==="note"){ closePop(); openPara(pid,"",ctx.x,ctx.y); if(pop){ editNote(true); drawPop(); } }
   else if(c==="quote"){ const t=doc.paras[pid].t, lk=doc.type==="pdf"&&doc.pp&&doc.pp[pid]!=null?'<a class="plink" data-pg="'+(doc.pp[pid]+1)+'" contenteditable="false">p.'+(doc.pp[pid]+1)+"</a>":'<a class="plink" data-pid="'+pid+'" contenteditable="false">第'+(pid+1)+"段</a>";
@@ -6373,7 +6471,7 @@ function offerUndo(kind,label,fn,id){
   clearTimeout(unT); unT=setTimeout(hideUndo,8000);
 }
 function hideUndo(){ clearTimeout(unT); UN=null; $("#undo").hidden=true; document.body.classList.remove("undoing"); }
-function placeUndo(){ if(!UN) return; const p=$("#pop"); document.body.style.setProperty("--undoB",!p.hidden&&p.classList.contains("sheet")?innerHeight-p.getBoundingClientRect().top+8+"px":""); }   // 手機的面板在下面，提示要放在它上面
+function placeUndo(){ if(!UN) return; const p=$("#pop"); document.body.style.setProperty("--undoB",!p.hidden&&p.classList.contains("sheet")?p.offsetHeight+8+"px":""); }   // 手機的面板在下面，提示要放在它上面
 $("#undoGo").onclick=()=>{ const u=UN; hideUndo(); if(!u||stale()||u.own!==owner()) return; u.fns.reverse().forEach(f=>f()); };   // 中途換了帳號，就不能把前一個帳號的東西放進來
 { const L=["#annBar","#colBar","#colHint"].map(q=>$(q)).filter(Boolean), up=()=>{ const h=Math.max(0,...L.map(e=>{ const q=e.getBoundingClientRect(); return q.height?innerHeight-q.top:0; })); document.body.classList.toggle("bars",h>0); document.body.style.setProperty("--barH",h+"px"); };
   if(window.ResizeObserver){ const o=new ResizeObserver(up); L.forEach(e=>o.observe(e)); addEventListener("resize",up); } }
@@ -6382,6 +6480,7 @@ function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTi
 try{ Object.defineProperty(window,"__pip",{value:{get doc(){ return doc; },get view(){ return view; },buildExport:s=>buildExport(s),toDOCX,toPPTX,toTXT,toPDFiOS,mapPNG}}); }catch(e){}
 { const hit=window.__early&&window.__early(); startRoute(); if(hit&&!backFromG) hit.click(); } try{ updRvBadge(); }catch(e){}
 // Windows：在檔案總管對 PDF 按右鍵「開啟檔案 → Pip」時，直接打開那個檔案
+document.addEventListener("touchstart",()=>{},{passive:true});   // iPhone 要有這行，按住按鈕才會有反應
 if("launchQueue" in window){ try{ window.launchQueue.setConsumer(async p=>{ if(p.files&&p.files.length){ const f=await p.files[0].getFile(); $("#drawer").hidden=true; openFile(f); } }); }catch(e){} }
 })();
 
