@@ -293,7 +293,7 @@ body.side #pgNext{right:calc(var(--sideW) + 28px)}
 @media (min-width:1000px){body.lpon #viewer{margin-left:min(300px,86vw)}}
 body.nightpg .page{background:#151515}
 body.nightpg .page canvas{filter:invert(.9) hue-rotate(180deg)}
-.laymenu{position:fixed;z-index:25;top:calc(64px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 24px));background:var(--chrome);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--hard-lg);padding:12px 14px}
+.laymenu{position:fixed;z-index:32;top:calc(64px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:min(340px,calc(100vw - 24px));background:var(--chrome);color:var(--ink);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--hard-lg);padding:12px 14px}
 @media (pointer:coarse){.laymenu{box-sizing:border-box;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto}.laymenu button{min-height:44px!important;min-width:44px!important;padding-left:12px!important;padding-right:12px!important}}
 .laymenu .lab{margin:8px 0 4px}
 .laymenu .lab:first-child{margin-top:0}
@@ -501,6 +501,7 @@ body.nmini:not(.nink) #npRail [data-it="pencil"],body.nmini:not(.nink) #npRail [
 #annBar .ipop{left:50%;transform:translateX(-50%);top:auto;bottom:100%;margin:0 0 10px}
 @media (max-height:560px){ body.sland #npRail .it span{display:none} body.sland #npRail .it{min-height:38px} }
 #annBar .done{background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;border:1px solid var(--line);border-radius:11px;padding:3px 12px;min-height:32px;cursor:pointer}
+@media (max-width:560px){#annBar{flex-wrap:nowrap;width:min(366px,calc(100vw - 24px));gap:4px;padding:8px;box-sizing:border-box}#annSlot{flex:1 1 auto;min-width:0}#annBar .irail{flex-wrap:nowrap;gap:1px}#annBar .it{flex:1 1 38px;min-width:0;padding-left:0;padding-right:0}#annBar .irail .ivr{flex:none;margin:4px 2px}#annBar .done{flex:none;min-height:42px;white-space:nowrap;padding:3px 10px}}
 #capLayer{position:fixed;z-index:40;cursor:crosshair;background:rgba(30,26,23,.12);touch-action:none}
 #capBox{position:absolute;border:1px dashed var(--accent);background:rgba(155,47,53,.1)}
 .caphint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);font:600 14px/1.5 var(--f-ui);background:#1E1A17;color:#fff;border-radius:12px;padding:8px 14px;text-align:center;pointer-events:none}.caphint b{color:var(--mustard)}
@@ -788,6 +789,10 @@ body.zhdoc #article .ap{text-align:justify}
 .tool.row s{flex:1;text-decoration:none;border-bottom:1px dotted var(--muted);transform:translateY(-4px);min-width:12px}
 .tool.row small{text-align:right;max-width:55%}
 .tool.feat:active,.tool.row:active{transform:none;background:var(--hl)}
+#drawer:not(.dock) .tool.row{min-height:46px;align-items:center}#drawer:not(.dock) .tool.row s{transform:none}#drawer:not(.dock) .tool small{font-size:14px}#drawer:not(.dock) #drawerClose{width:44px;height:44px}
+.needkey{color:var(--ink);font-size:16px;line-height:1.6;margin:8px 0 4px}.needkey b{font-weight:700}
+.gokey{display:block;width:100%;min-height:46px;margin:10px 0 4px;font:700 16px var(--f-ui);background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;cursor:pointer}
+.empty .pick{min-height:46px;padding:0 24px;font:700 16px var(--f-ui);background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;cursor:pointer}
 .inkbar{flex-direction:column;align-items:stretch;gap:8px}
 .inkbar .ig{width:100%}
 .inkbar .sp{flex:1}
@@ -1279,16 +1284,16 @@ try{ [["theme","auto"],["accent","wine"],["zhfont","song"]].forEach(function(x){
       <span><b>Pip 搬家了，新網址是 readwithpip.pages.dev</b><br>這裡還能用，但資料不會自動搬過去。搬之前，先到設定用 Google 登入同步，再把要帶走的 PDF 按「⋯」→「上傳到雲端」。沒有 Google 帳號，就匯出備份，再到新網址匯入（備份不含 PDF 和 API 金鑰）。</span>
       <span class="mvb"><button type="button" id="mvSync">去設定同步</button><button type="button" id="mvExp">匯出備份</button><button type="button" id="mvGo">打開新網址</button></span>
     </div>
-    <div class="banner" id="keyBanner" hidden>
-      <span id="keyBannerTx">還沒設定 API 金鑰，翻譯功能需要它才能運作。</span>
-      <button id="keyBannerBtn">前往設定</button>
-    </div>
     <section class="dk-open"><h2>開一篇新的</h2>
       <div class="dk-drop"><p>把檔案拖進這個視窗，<br>或從右邊選一種方式。</p>
         <button class="dk-way" id="tileFile"><b>選擇檔案</b><small>PDF、Word、文字檔</small></button>
         <button class="dk-way" id="tileUrl"><b>貼上網址</b><small>期刊或新聞文章</small></button>
         <button class="dk-way" id="tilePaste"><b>貼上文字</b><small>複製來的英文內容</small></button></div>
     </section>
+    <div class="banner" id="keyBanner" hidden>
+      <span id="keyBannerTx">還沒設定 API 金鑰，翻譯功能需要它才能運作。</span>
+      <button id="keyBannerBtn">前往設定</button>
+    </div>
     <section class="sect" id="recentSect">
       <div class="sh"><h2>我的文件</h2><a class="fblink" href="#files" id="seeAll"></a></div>
       <div class="recent" id="recent"></div>
@@ -1973,7 +1978,7 @@ async function renderLib(){
   const cur=F.list.find(f=>f.id===libF);
   $("#libBar").innerHTML='<span>'+(q?"書名符合 ":"")+rows.length+" 份文件</span>"+(cur?'<button data-fa="ren">重新命名資料夾</button><button data-fa="del">刪除資料夾</button>':"");
   if(q.length<2) $("#libHits").innerHTML="";
-  $("#libList").innerHTML=(q&&!rows.length)?"":rows.length?rows.map(r=>rowHTML(r,libF==="all")).join(""):'<div class="empty"><svg class="mini" viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(q?"找不到符合的文件。":libF==="all"?"還沒有文件，從書桌開一份吧。":"這個資料夾還沒有文件。在文件右邊的「⋯」選「移到資料夾」。")+"</span></div>";
+  $("#libList").innerHTML=(q&&!rows.length)?"":rows.length?rows.map(r=>rowHTML(r,libF==="all")).join(""):'<div class="empty"><svg class="mini" viewBox="0 0 200 240" aria-hidden="true"><use href="#pip"/></svg><span>'+(q?"找不到符合的文件。":libF==="all"?"還沒有文件。":"這個資料夾還沒有文件。在文件右邊的「⋯」選「移到資料夾」。")+"</span>"+(!q&&libF==="all"?'<button class="pick" data-pick>選擇檔案</button>':"")+"</div>";
   try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); const mb=x=>x>1e9?(x/1e9).toFixed(1)+" GB":Math.max(0.1,x/1e6).toFixed(1)+" MB"; $("#libUsage").textContent="這台裝置上的 Pip 已用 "+mb(e.usage||0)+(e.quota?"，最多可用約 "+mb(e.quota):"")+"。標示「在雲端」的文件不佔這台的空間。"; } }catch(e){}
 }
 let lsT=null; $("#libSearch").addEventListener("input",()=>{ renderLib(); clearTimeout(lsT); lsT=setTimeout(()=>contentSearch($("#libSearch").value.trim()),250); });
@@ -3773,7 +3778,10 @@ function openSel(text,rect,ctx){
   pop=Object.assign(base,{view:"main"}); drawPop(true); translateSel();
 }
 function closePop(){ leaveNote(); selCtl&&selCtl.abort(); pop=null; $("#pop").hidden=true; setHL(-1); showMark(null); stopSpeak(); if(sideOn()) drawPop(); placeUndo(); }
-function errBlock(e){ return '<div class="err">'+esc(errMsg(e))+"</div>"+(e&&e.code==="no_key"?'<div class="pf"><button class="lk" data-a="settings">看怎麼免費申請</button></div>':""); }
+function errBlock(e,what){
+  if(e&&e.code==="no_key") return '<div class="needkey"><b>'+(what||"這個功能")+'要先放一把 AI 金鑰</b><br>Google 有免費方案，不用綁信用卡。查單字不用金鑰。</div><button class="gokey" data-a="settings">看怎麼免費申請</button>';
+  return '<div class="err">'+esc(errMsg(e))+"</div>";
+}
 const act=(a,label,on)=>'<button class="act'+(on?" on":"")+'" data-a="'+a+'">'+label+"</button>";
 
 function drawPop(fresh){
@@ -3829,7 +3837,7 @@ function drawPop(fresh){
     h+='<div class="ph"><span class="pl">'+(ZH()?"這段重點":"段落翻譯")+'</span><div class="pa">'+X+"</div></div>";
     if(p.zh) h+='<div class="zh" lang="zh-Hant">'+esc(p.zh)+"</div>";
     else if(p.busy) h+='<div class="zh muted">'+(ZH()?"整理中…":"翻譯中…")+'</div>';
-    else if(p.err) h+=errBlock(p.err)+(p.err.code!=="no_key"?'<div class="pf"><button class="lk" data-a="retry">再試一次</button></div>':"");
+    else if(p.err) h+=errBlock(p.err,"翻譯整段")+(p.err.code!=="no_key"?'<div class="pf"><button class="lk" data-a="retry">再試一次</button></div>':"");
     else h+='<div class="zh muted">'+(ZH()?"整理中…":"翻譯中…")+'</div>';
     if(pop.plain||pop.plainBusy) h+='<div class="here"><span class="lab">說白一點</span>'+(pop.plain?esc(pop.plain):'<span class="muted">整理中…</span>')+"</div>";
     if(pop.editNote) h+='<div class="notebox">'+(m.notes[pid]&&m.notes[pid]!==pop.noteBase?'<div class="here"><span class="lab">這段的筆記後來有改過，儲存時兩份都會留</span>'+esc(m.notes[pid])+"</div>":"")+(pop.noteOld?'<div class="ndlab">上次還沒儲存的草稿</div>':"")+'<textarea id="noteIn" aria-label="段落筆記" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
@@ -4400,7 +4408,7 @@ async function summarize(){
 }
 $("#sumGo").onclick=summarize;
 $("#sumStop").onclick=()=>sumCtl&&sumCtl.abort();
-$("#paneSum").addEventListener("click",e=>{ if(e.target.closest('[data-a="settings"]')) openDrawer("set"); });
+$("#drawer").addEventListener("click",e=>{ if(e.target.closest('[data-a="settings"]')) openDrawer("set"); });
 
 /* ---- search ---- */
 function runSearch(){
@@ -5252,10 +5260,12 @@ function placeInkBar(){
 document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&(annOn||(npOpen&&noteMode==="ink"))&&!(e.target.closest&&e.target.closest("input,textarea,[contenteditable=true]"))){ e.preventDefault(); e.shiftKey?inkRedo():inkUndo(); } });
 
 /* ---- PDF annotation mode ---- */
+let annTip="";
 function setAnn(on){
   if(on&&(!doc||doc.type!=="pdf"||doc.dual)) return;
   annOn=on; document.body.classList.toggle("annon",on); $("#annBar").hidden=!on; $("#annBtn").classList.toggle("on",on);
-  if(on){ closePop(); hideSel(); $("#layMenu").hidden=true; if(INK.tool==="eraser") INK.tool="pen"; syncInkBar(); toast(penSeen||!("ontouchstart" in window)?"在頁面上直接寫，寫完按「完成」。畫到終點停一下，線會自動拉直":"用觸控筆或滑鼠在頁面上寫；手指會捲動頁面"); }
+  if(on){ closePop(); hideSel(); $("#layMenu").hidden=true; if(INK.tool==="eraser") INK.tool="pen"; syncInkBar(); annTip=penSeen||!("ontouchstart" in window)?"在頁面上直接寫，寫完按「完成」。畫到終點停一下，線會自動拉直":"用觸控筆或滑鼠在頁面上寫；手指會捲動頁面"; toast(annTip); }
+  else if(annTip&&$("#toast").textContent===annTip) $("#toast").hidden=true;
   placeInkBar();
 }
 $("#annBtn").onclick=()=>setAnn(!annOn);
@@ -6330,6 +6340,7 @@ async function openFile(f){
 }
 $("#file").addEventListener("change",e=>{ openFile(e.target.files[0]); e.target.value=""; });
 $("#tileFile").onclick=()=>$("#file").click();
+$("#libList").addEventListener("click",e=>{ if(e.target.closest("[data-pick]")) $("#file").click(); });
 document.addEventListener("dragover",e=>{ e.preventDefault(); document.body.classList.add("drop"); });
 document.addEventListener("dragleave",e=>{ if(!e.relatedTarget) document.body.classList.remove("drop"); });
 document.addEventListener("drop",e=>{ e.preventDefault(); document.body.classList.remove("drop"); const f=e.dataTransfer&&e.dataTransfer.files[0]; if(f) openFile(f); });
