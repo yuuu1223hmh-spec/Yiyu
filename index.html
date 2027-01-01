@@ -661,6 +661,7 @@ body.desk.side:not(.split) #pop.side{right:12px;width:calc(var(--sideW) - 6px);b
 .tool:active{transform:translate(2px,2px);box-shadow:none}
 .sres{display:block;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.6;color:var(--ink);background:var(--desk);border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin:8px 0 0;cursor:pointer;overflow-wrap:anywhere}
 .sres mark{background:var(--hl);color:inherit;border-radius:2px}
+.nbr{white-space:pre-line;overflow-wrap:anywhere}   /* 筆記裡按的換行要看得到 */
 .sres .nq{display:block;font-weight:700;margin-bottom:2px}
 .sres small{display:block;color:var(--muted);font-size:12.5px}
 .chat{display:flex;flex-direction:column;gap:10px}
@@ -3957,8 +3958,8 @@ function drawPop(fresh){
     else if(p.err) h+=errBlock(p.err,"翻譯整段")+(p.err.code!=="no_key"?'<div class="pf"><button class="lk" data-a="retry">再試一次</button></div>':"");
     else h+='<div class="zh muted">'+(ZH()?"整理中…":"翻譯中…")+'</div>';
     if(pop.plain||pop.plainBusy) h+='<div class="here"><span class="lab">說白一點</span>'+(pop.plain?esc(pop.plain):'<span class="muted">整理中…</span>')+"</div>";
-    if(pop.editNote) h+='<div class="notebox">'+(m.notes[pid]&&m.notes[pid]!==pop.noteBase?'<div class="here"><span class="lab">這段的筆記後來有改過，儲存時兩份都會留</span>'+esc(m.notes[pid])+"</div>":"")+(pop.noteOld?'<div class="ndlab">上次還沒儲存的草稿</div>':"")+'<textarea id="noteIn" aria-label="段落筆記" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
-    else if(m.notes[pid]) h+='<div class="here"><span class="lab">我的筆記</span>'+esc(m.notes[pid])+"</div>";
+    if(pop.editNote) h+='<div class="notebox">'+(m.notes[pid]&&m.notes[pid]!==pop.noteBase?'<div class="here"><span class="lab">這段的筆記後來有改過，儲存時兩份都會留</span><span class="nbr">'+esc(m.notes[pid])+"</span></div>":"")+(pop.noteOld?'<div class="ndlab">上次還沒儲存的草稿</div>':"")+'<textarea id="noteIn" aria-label="段落筆記" placeholder="寫下你對這段的想法…">'+esc(pop.noteDraft!=null?pop.noteDraft:(m.notes[pid]||""))+'</textarea><div class="row"><button class="act on" data-a="notesave">儲存筆記</button><button class="act" data-a="notecancel">取消</button>'+(m.notes[pid]?'<button class="act" data-a="notedel">刪除</button>':"")+"</div></div>";
+    else if(m.notes[pid]) h+='<div class="here"><span class="lab">我的筆記</span><span class="nbr">'+esc(m.notes[pid])+"</span></div>";
     if(pop.mkPick) h+='<div class="mkpick">'+Object.keys(MKN).map(c=>'<button class="act mkc mkc-'+c+(m.hl[pid]&&hlCol(m.hl[pid])===c?" on":"")+'" data-a="mkc" data-c="'+c+'">'+MKN[c]+"</button>").join("")+(m.hl[pid]?'<button class="act" data-a="mkc" data-c="">取消重點</button>':"")+"</div>";
     h+='<div class="actrow">'+act("plain","說白一點")+(ZH()?"":act("read",speaking?"停止朗讀":"朗讀英文",speaking))+act("bm",m.bm.includes(pid)?"已加書籤":"加書籤",m.bm.includes(pid))+act("mk",m.hl[pid]?"重點："+MKN[hlCol(m.hl[pid])]:"畫重點",!!m.hl[pid])+(pop.editNote?"":act("note",m.notes[pid]?"編輯筆記":"寫筆記"))+(p.zh&&!p.busy?act("copy",ZH()?"複製重點":"複製譯文"):"")+"</div>";
   } else {
@@ -4555,7 +4556,7 @@ function renderMarks(){
   const hlF=hl.filter(i=>!marksF||hlCol(m.hl[i])===marksF);
   h+='<h3 style="margin-top:20px">重點</h3>'+(hl.length?'<div class="mfilter"><button data-mf=""'+(!marksF?' class="on"':"")+'>全部 '+hl.length+"</button>"+Object.keys(MKN).map(c=>{ const n=hl.filter(i=>hlCol(m.hl[i])===c).length; return n?'<button data-mf="'+c+'"'+(marksF===c?' class="on"':"")+'><span class="cdot '+c+'"></span>'+MKN[c]+" "+n+"</button>":""; }).join("")+"</div>":"")
     +(hlF.length?hlF.map(i=>'<button class="sres" data-pid="'+i+'"><span class="cdot '+hlCol(m.hl[i])+'"></span>'+sn(i)+"</button>").join(""):'<p class="hintline">點標點或段落空白處，再按「畫重點」選顏色：黃＝重要、藍＝定義、綠＝例子、紅＝疑問。</p>');
-  h+='<h3 style="margin-top:20px">筆記</h3>'+(nt.length?nt.map(i=>'<button class="sres" data-pid="'+i+'"><span class="nq">'+esc(m.notes[i])+"</span><small>"+sn(i)+"</small></button>").join(""):'<p class="hintline">點標點或段落空白處，再按「寫筆記」。</p>');
+  h+='<h3 style="margin-top:20px">筆記</h3>'+(nt.length?nt.map(i=>'<button class="sres" data-pid="'+i+'"><span class="nq nbr">'+esc(m.notes[i])+"</span><small>"+sn(i)+"</small></button>").join(""):'<p class="hintline">點標點或段落空白處，再按「寫筆記」。</p>');
   o.innerHTML=h;
 }
 
@@ -6248,7 +6249,7 @@ const b64bytes=u=>{ const b=atob(u.split(",")[1]); const a=new Uint8Array(b.leng
 async function toDOCX(title,P){
   await loadLib(()=>window.JSZip,"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
   const z=new JSZip(), rels=[], body=[]; let img=0;
-  const run=(t,o)=>{ o=o||{}; return "<w:r><w:rPr>"+(o.b?"<w:b/>":"")+(o.color?'<w:color w:val="'+o.color+'"/>':"")+(o.sz?'<w:sz w:val="'+o.sz+'"/>':"")+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':"")+'</w:rPr><w:t xml:space="preserve">'+xe(t)+"</w:t></w:r>"; };
+  const run=(t,o)=>{ o=o||{}; return "<w:r><w:rPr>"+(o.b?"<w:b/>":"")+(o.color?'<w:color w:val="'+o.color+'"/>':"")+(o.sz?'<w:sz w:val="'+o.sz+'"/>':"")+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':"")+'</w:rPr><w:t xml:space="preserve">'+xe(t).replace(/\r?\n/g,'</w:t><w:br/><w:t xml:space="preserve">')+"</w:t></w:r>"; };
   const para=(runs,style,extra)=>"<w:p>"+(style||extra?"<w:pPr>"+(style?'<w:pStyle w:val="'+style+'"/>':"")+(extra||"")+"</w:pPr>":"")+runs+"</w:p>";
   const picture=p=>{ img++; const rid="rIdImg"+img, ext=/^data:image\/png/.test(p.url)?"png":"jpeg"; z.file("word/media/img"+img+"."+ext,b64bytes(p.url));
     rels.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/img'+img+"."+ext+'"/>');
@@ -6308,7 +6309,7 @@ function printHTML(title,P){
   for(const p of P){
     if(p.type==="li"){ if(!inL){ h+="<ul>"; inL=true; } h+="<li>"+esc(p.text)+"</li>"; continue; } cl();
     if(p.type==="h2") h+="<h2>"+esc(p.text)+"</h2>"; else if(p.type==="h3") h+="<h3>"+esc(p.text)+"</h3>"; else if(p.type==="p") h+="<p>"+esc(p.text)+"</p>";
-    else if(p.type==="quote") h+='<div class="q" style="border-color:'+(lc[p.color]||"#ccc")+'"><span class="lab" style="background:'+(lc[p.color]||"#eee")+'">'+esc(p.loc+(p.label?" · "+p.label:""))+'</span> <span class="en">'+esc(p.en)+"</span><div>"+esc(p.zh)+"</div></div>";
+    else if(p.type==="quote") h+='<div class="q" style="border-color:'+(lc[p.color]||"#ccc")+'"><span class="lab" style="background:'+(lc[p.color]||"#eee")+'">'+esc(p.loc+(p.label?" · "+p.label:""))+'</span> <span class="en">'+esc(p.en)+'</span><div style="white-space:pre-line">'+esc(p.zh)+"</div></div>";
     else if(p.type==="img") h+='<figure style="margin:8pt 0"><img src="'+p.url+'" alt="">'+(p.cap?'<figcaption style="font-size:9pt;color:#666">'+esc(p.cap)+"</figcaption>":"")+"</figure>";
     else if(p.type==="outline"){ h+="<ul>"+p.items.slice(1).map(it=>'<li style="margin-left:'+(it.lvl-1)*16+'pt">'+esc(it.text.trim())+"</li>").join("")+"</ul>"; }
   }
@@ -6319,7 +6320,7 @@ async function renderPagesPDF(title,P){
   const FONT=s=>s+"px "+MMF;
   const np=()=>{ c=document.createElement("canvas"); c.width=W; c.height=H; ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H); ctx.textBaseline="top"; pages.push(c); y=M; };
   const need=h=>{ if(y+h>H-M) np(); };
-  const text=(t,sz,o)=>{ o=o||{}; ctx.font=(o.b?"700 ":"")+FONT(sz); const ind=o.ind||0, lines=wrapLines(ctx,t,CW-ind); for(const l of lines){ need(sz*1.6); if(o.bg){ ctx.fillStyle=o.bg; ctx.fillRect(M+ind-4,y-2,ctx.measureText(l).width+8,sz*1.4); } ctx.fillStyle=o.color||"#1E1A17"; ctx.font=(o.b?"700 ":"")+FONT(sz); ctx.fillText(l,M+ind,y); y+=sz*1.6; } y+=o.after||0; };
+  const text=(t,sz,o)=>{ o=o||{}; ctx.font=(o.b?"700 ":"")+FONT(sz); const ind=o.ind||0, lines=String(t).split("\n").flatMap(x=>wrapLines(ctx,x,CW-ind)); for(const l of lines){ need(sz*1.6); if(o.bg){ ctx.fillStyle=o.bg; ctx.fillRect(M+ind-4,y-2,ctx.measureText(l).width+8,sz*1.4); } ctx.fillStyle=o.color||"#1E1A17"; ctx.font=(o.b?"700 ":"")+FONT(sz); ctx.fillText(l,M+ind,y); y+=sz*1.6; } y+=o.after||0; };
   np(); text(title,40,{b:true,after:6}); text("匯出自 Pip · "+new Date().toLocaleString("zh-TW"),18,{color:"#888",after:20});
   const lc={y:"#FFE27A",b:"#CFE0FA",g:"#CDEFD8",r:"#FAD4CC"};
   P.forEach((p,i)=>{ const nx=P[i+1]; if((p.type==="h3"||p.type==="h2")&&nx&&nx.type==="img"){ let h=CW*nx.h/nx.w; h=Math.min(h,H-2*M-60); p.keep=h+40; } });
