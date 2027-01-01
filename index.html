@@ -2014,7 +2014,10 @@ async function renderRecent(){
 }
 $("#contCard").addEventListener("click",e=>{ const b=e.target.closest("button[data-id]"); if(b) openRecent(b.dataset.id); });
 /* 書桌上的複習卡：翻一張、評分、換下一張 */
-let deskFlip=false, deskLater=[], deskAt=0;
+let deskFlip=false, deskLater=[];
+/* 在同一個位置連點：第二下會落在剛換上來的按鈕，不算。點別的位置照常 */
+let tapL=null;
+function twice(e){ const a=tapL, b=tapL={t:Date.now(),x:e.clientX,y:e.clientY}; return !!a&&!!e.detail&&b.t-a.t<350&&Math.hypot(b.x-a.x,b.y-a.y)<24; }
 function deskCard(){ const all=dueGroups().all; return all.find(g=>!deskLater.includes(g.head))||all[0]; }
 function renderDeskRv(){
   const box=$("#deskRv"), n=Object.keys(dict).length; box.hidden=!n; if(!n) return;
@@ -2026,7 +2029,7 @@ function renderDeskRv(){
     +(deskFlip?'<button class="lbtn" data-dq="0">忘了</button><button class="lbtn dark" data-dq="2">記得</button>':'<button class="lbtn dark" data-dq="flip">看意思</button><button class="lbtn" data-dq="all">整組複習</button>')+"</div>";
 }
 $("#deskRv").addEventListener("click",e=>{ const b=e.target.closest("[data-dq]"); if(!b) return; const q=b.dataset.dq;
-  if(Date.now()-deskAt<350) return; if(q==="all"){ startReview(); return; } deskAt=Date.now();   // 連點的第二下不算
+  if(twice(e)) return; if(q==="all"){ startReview(); return; }
   if(q==="flip") deskFlip=true;
   else { const g=deskCard(); if(g){ gradeWord(g,+q); deskLater=deskLater.filter(x=>x!==g.head); if(q==="0") deskLater.push(g.head); if(!dueGroups().all.some(x=>!deskLater.includes(x.head))) deskLater=[]; } deskFlip=false; updRvBadge(); }
   renderDeskRv(); const f=$("#deskRv [data-dq]"); if(f) f.focus({preventScroll:true}); });
@@ -2587,9 +2590,9 @@ $("#dlgRv").addEventListener("click",e=>{
   const b=e.target.closest("[data-rv],[data-g]"); if(!b||!RV) return;
   if(b.dataset.rv==="say") speak(RV.list[RV.i].head);
   else if(b.dataset.rv==="acc"){ toggleVoice(); drawRv(); speak(RV.list[RV.i].head); }
-  else if(Date.now()-(RV.at||0)<350) return;   // 連點的第二下會落在剛換上來的按鈕，不算
-  else if(b.dataset.rv==="flip"){ RV.at=Date.now(); RV.flip=true; drawRv(); }
-  else if(b.dataset.g!=null){ RV.at=Date.now(); gradeRv(+b.dataset.g); }
+  else if(twice(e)) return;
+  else if(b.dataset.rv==="flip"){ RV.flip=true; drawRv(); }
+  else if(b.dataset.g!=null) gradeRv(+b.dataset.g);
 });
 document.addEventListener("keydown",e=>{
   if(!RV||$("#dlgRv").hidden||RV.i>=RV.list.length) return;
