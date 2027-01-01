@@ -1943,7 +1943,8 @@ const DB={
   open(){ if(this._db) return this._db; this._db=new Promise((res,rej)=>{ try{ const r=indexedDB.open("yidu",2); r.onupgradeneeded=()=>{ const db=r.result; if(!db.objectStoreNames.contains("docs")) db.createObjectStore("docs",{keyPath:"id"}); if(!db.objectStoreNames.contains("notes")) db.createObjectStore("notes",{keyPath:"key"}); }; r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); return this._db; },
   async run(mode,fn,st){ st=st||"docs"; const db=await this.open(); if(mode==="readwrite"&&stale()) throw new Error("stale"); return new Promise((res,rej)=>{ const t=db.transaction(st,mode), s=t.objectStore(st); const req=fn(s); t.oncomplete=()=>res(req&&req.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }); },
   nget(k){ return this.run("readonly",s=>s.get(k),"notes"); },
-  nput(n){ return this.run("readwrite",s=>s.put(n),"notes").then(r=>{ tellNote(n.key); return r; }); },
+  /* now＝正要關掉：馬上送出，不等瀏覽器收尾，不然重新整理時會掉字 */
+  nput(n,now){ return this.run("readwrite",s=>{ const q=s.put(n); if(now&&s.transaction.commit) s.transaction.commit(); return q; },"notes").then(r=>{ tellNote(n.key); return r; }); },
   /* 讀最新的一版、改、存回，中間不會被別的分頁或打字插隊；fn 回傳 null 就不存 */
   nmod(k,fn){ let out=null; return this.run("readwrite",s=>{ const q=s.get(k); q.onsuccess=()=>{ out=fn(q.result)||null; if(out) s.put(out); }; return null; },"notes").then(()=>{ if(out) tellNote(k); return out; }); },
   nall(){ return this.run("readonly",s=>s.getAll(),"notes"); },
@@ -2013,7 +2014,7 @@ async function renderRecent(){
 }
 $("#contCard").addEventListener("click",e=>{ const b=e.target.closest("button[data-id]"); if(b) openRecent(b.dataset.id); });
 /* 書桌上的複習卡：翻一張、評分、換下一張 */
-let deskFlip=false, deskLater=[];
+let deskFlip=false, deskLater=[], deskAt=0;
 function deskCard(){ const all=dueGroups().all; return all.find(g=>!deskLater.includes(g.head))||all[0]; }
 function renderDeskRv(){
   const box=$("#deskRv"), n=Object.keys(dict).length; box.hidden=!n; if(!n) return;
@@ -2025,7 +2026,7 @@ function renderDeskRv(){
     +(deskFlip?'<button class="lbtn" data-dq="0">忘了</button><button class="lbtn dark" data-dq="2">記得</button>':'<button class="lbtn dark" data-dq="flip">看意思</button><button class="lbtn" data-dq="all">整組複習</button>')+"</div>";
 }
 $("#deskRv").addEventListener("click",e=>{ const b=e.target.closest("[data-dq]"); if(!b) return; const q=b.dataset.dq;
-  if(q==="all"){ startReview(); return; }
+  if(Date.now()-deskAt<350) return; if(q==="all"){ startReview(); return; } deskAt=Date.now();   // 連點的第二下不算
   if(q==="flip") deskFlip=true;
   else { const g=deskCard(); if(g){ gradeWord(g,+q); deskLater=deskLater.filter(x=>x!==g.head); if(q==="0") deskLater.push(g.head); if(!dueGroups().all.some(x=>!deskLater.includes(x.head))) deskLater=[]; } deskFlip=false; updRvBadge(); }
   renderDeskRv(); const f=$("#deskRv [data-dq]"); if(f) f.focus({preventScroll:true}); });
@@ -2586,8 +2587,9 @@ $("#dlgRv").addEventListener("click",e=>{
   const b=e.target.closest("[data-rv],[data-g]"); if(!b||!RV) return;
   if(b.dataset.rv==="say") speak(RV.list[RV.i].head);
   else if(b.dataset.rv==="acc"){ toggleVoice(); drawRv(); speak(RV.list[RV.i].head); }
-  else if(b.dataset.rv==="flip"){ RV.flip=true; drawRv(); }
-  else if(b.dataset.g!=null) gradeRv(+b.dataset.g);
+  else if(Date.now()-(RV.at||0)<350) return;   // 連點的第二下會落在剛換上來的按鈕，不算
+  else if(b.dataset.rv==="flip"){ RV.at=Date.now(); RV.flip=true; drawRv(); }
+  else if(b.dataset.g!=null){ RV.at=Date.now(); gradeRv(+b.dataset.g); }
 });
 document.addEventListener("keydown",e=>{
   if(!RV||$("#dlgRv").hidden||RV.i>=RV.list.length) return;
@@ -5165,6 +5167,7 @@ const inkW=t=>t==="hl"?HL_W:t==="pencil"?PENCIL_W:PEN_W;
 let npOpen=false, npTab="note", noteMode=store.get("yidu:nmode")==="ink"?"ink":"text", annOn=false, penSeen=false;
 function normNote(n){ n=n||{}; n=cutNote(n,n.clr); n.html=n.html||""; n.ink=Array.isArray(n.ink)?n.ink:[]; n.ann=n.ann&&typeof n.ann==="object"?n.ann:{}; n.t=n.t||0; n.h=n.h||0; return n; }
 async function loadNote(d){
+  if(nsT) flushNote();   // 剛離開又打開同一份：先存好再讀，才看得到剛寫的
   let n=null; try{ n=await DB.nget(d.key); }catch(e){}
   if(doc!==d||(d.note&&noteBusy(d.key))) return;
   d.nBase=n&&n.t||0; d.note=normNote(n||{key:d.key}); d.note.key=d.key; if(!d.chat&&Array.isArray(d.note.chat)) d.chat=d.note.chat.slice();
@@ -5186,7 +5189,7 @@ async function pullNote(k){
    quick＝正要關掉，來不及先讀再寫：確定沒有別的分頁改過才直接寫 */
 async function writeNote(d,quick){
   nsT=null; nsF=0; if(!d.note) return; const was=d.nBase;
-  try{ if(quick&&NCH&&!d.noteStale){ const n=d.note; keepBack(n); n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; d.nBase=n.t; await DB.nput(n); }
+  try{ if(quick&&NCH&&!d.noteStale){ const n=d.note; keepBack(n); n.t=Math.max(Date.now(),(n.t||0)+1); n.name=d.name; d.nBase=n.t; await DB.nput(n,true); }
     else await DB.nmod(d.key,cur=>{ d.noteStale=false; const n=d.note, ct=cur&&cur.t||0; keepBack(n); n.t=Math.max(Date.now(),(n.t||0)+1,ct+1); n.name=d.name;
       if(ct&&ct!==d.nBase&&!sameNote(cur,n)){ const x=mergeNote(n,cur); if(!sameNote(x,n)){ x.key=d.key; x.name=d.name; if(doc===d) showNote(d.key,x); else{ d.note=normNote(x); d.nBase=x.t; } return x; } }
       d.nBase=n.t; return n; }); if(doc===d&&!nsT) $("#npSaved").textContent="已自動儲存 "+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"}); }catch(e){ d.nBase=was; d.noteStale=true; if(doc===d) $("#npSaved").textContent="儲存失敗"; }
