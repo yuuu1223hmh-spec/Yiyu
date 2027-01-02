@@ -3219,7 +3219,8 @@ function finSpan(){   // 現在看得到全文的哪一段（0–1）
 function finEnd(){   // 最後一段是不是在畫面上
   const v=viewer.getBoundingClientRect(); if(!finFlat()) return articleEl.getBoundingClientRect().bottom<=v.bottom+40;
   const pg=doc.pages[doc.pages.length-1]; if(!pg.el||!pg.rendered||pg.el.classList.contains("off")) return false;
-  const q=pg.el.getBoundingClientRect(), c=colOn()&&pg.cols&&pg.cols[pg.cols.length-1]; return q.bottom<=v.bottom+40&&q.bottom>v.top+80&&(!c||q.left+(c.x+c.r)/2*scale<v.right);
+  const q=pg.el.getBoundingClientRect(), c=colOn()&&pg.cols&&pg.cols.filter((k,i)=>!i||pg.items.some(t=>t.x>=k.x-5)).pop();   // 右欄沒有字就不用滑過去
+  return q.bottom<=v.bottom+40&&q.bottom>v.top+80&&(!c||q.left+(c.x+c.r)/2*scale<v.right);
 }
 /* 最後一頁現在看得到的範圍裡，找一塊真的空白（字、圖、手寫都算有東西） */
 function finSpot(){
