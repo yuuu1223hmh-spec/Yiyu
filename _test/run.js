@@ -16,7 +16,7 @@ const serve=dir=>new Promise(ok=>{const s=http.createServer((q,r)=>{let f=path.j
  const env={...process.env,PIP_OUT:out,PIP_PORT:site.address().port,PIP_OLD:old?old.address().port:0,PIP_OLD51:old51?old51.address().port:0};
  const list=T.filter(t=>(!want.length||want.some(w=>t[0].startsWith(w)))&&!skip.includes(t[0])),res=[];if(!list.length){console.error('沒有這組測試');process.exit(1)}
  const one=t=>new Promise(ok=>{const s=Date.now();cp.execFile('node',[path.join(__dirname,t[1]),...t.slice(2)],{env,timeout:120000,maxBuffer:1e7},(e,o,x)=>{const all=o+x,p=(o.match(/^PASS/gm)||[]).length,bad=e||!p||/^FAIL|SCRIPT ERR/m.test(all);res.push(!bad);console.log(`${bad?'失敗':'通過'} ${t[0]}（${p} 項，${Math.round((Date.now()-s)/1000)} 秒）`);if(bad)console.log(all.split('\n').filter(l=>/FAIL|ERR|Error/.test(l)).join('\n').slice(0,1200)||'沒有任何結果，可能逾時');ok()})});
- const q=[...list];await Promise.all(Array.from({length:Math.max(2,Math.min(5,os.cpus().length+1))},async()=>{while(q.length)await one(q.shift())}));
+ const q=[...list];await Promise.all(Array.from({length:+process.env.PIP_JOBS||Math.max(2,Math.min(5,os.cpus().length+1))},async()=>{while(q.length)await one(q.shift())}));
  site.close();old&&old.close();old51&&old51.close();const ok=res.every(Boolean),n=res.filter(Boolean).length;
  for(const s of skip)console.log(`略過 ${s}：這份專案沒有舊版的歷史，先執行 git fetch --unshallow`);
  if(ok&&!want.length&&hash()===start){fs.writeFileSync(PASS,JSON.stringify({hash:start,at:new Date().toISOString(),skip}))}
