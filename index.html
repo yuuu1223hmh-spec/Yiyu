@@ -120,6 +120,14 @@ body.side #viewer{margin-right:calc(var(--sideW) + 20px)}
 #pages{display:flex;flex-direction:column;align-items:center;gap:20px;width:max-content;min-width:100%;margin:0 auto}
 .page{position:relative;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.14),0 6px 18px rgba(60,40,20,.08);flex:none}
 .page canvas{position:absolute;inset:0;width:100%;height:100%}
+/* 讀完蓋的章：畫在紙上，不擋點字和選字 */
+.finst{position:absolute;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none;color:#9B2F35;transform:rotate(-9deg);mix-blend-mode:multiply}
+.finst svg{display:block;width:100%;height:auto;opacity:.88}
+.finst.under{top:calc(100% + 28px);right:6%;width:116px;padding-bottom:20px;color:var(--accent);mix-blend-mode:normal}body.colbar .finst.under{padding-bottom:96px}
+#article .finst{position:relative;width:116px;margin:18px 4% 0 auto;color:var(--accent);mix-blend-mode:normal}
+body.nightpg .page .finst{color:#E0707A;mix-blend-mode:normal}
+@media (prefers-reduced-motion:no-preference){.finst.now svg{animation:finst .34s cubic-bezier(.3,0,.2,1) both}}
+@keyframes finst{0%{opacity:0;transform:scale(1.9)}55%{opacity:1;transform:scale(.95)}100%{opacity:.88;transform:none}}
 .page .num{position:absolute;right:0;bottom:-20px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tl{position:absolute;inset:0;font-size:1px;line-height:1;overflow:hidden}
 .tl span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:pointer;border-radius:1px}
@@ -2266,7 +2274,7 @@ function showView(v){
   layoutSplit(); deskLayout();
   updateSide(); LP.show(v);
 }
-function softReset(){ libsN++; libsW=false; ++navN; ++gen; hideLoading();   /* 還沒開好就離開了：那份檔案就不開了 */ closePop(); hideSel(); $("#drawer").hidden=true; }
+function softReset(){ saveFin(doc); libsN++; libsW=false; ++navN; ++gen; hideLoading();   /* 還沒開好就離開了：那份檔案就不開了 */ closePop(); hideSel(); $("#drawer").hidden=true; }
 function goHome(){
   softReset(); hideLoading();
   showView("home"); setTitle("","書桌"); viewer.scrollTop=0; renderRecent(); refreshKeyBanner();
@@ -3190,8 +3198,60 @@ function buildPages(){
   }
   io=new IntersectionObserver(es=>{ for(const e of es){ const pg=doc&&doc.pages[+e.target.dataset.p]; if(!pg) continue; if(e.isIntersecting) renderPage(pg); else unrenderPage(pg); } },{root:viewer,rootMargin:"1200px 0px"});
   doc.pages.forEach(pg=>io.observe(pg.el));
-  showSpread(); updPgNav(); updColBar();
+  showSpread(); updPgNav(); updColBar(); drawFin();
 }
+/* ---- 讀完蓋章 ----
+   yidu:fin:文件＝{b:[文件分 20 份，每份看了幾秒], t:總秒數, d:蓋章日期, p:[左,上,寬]（佔最後一頁的比例；沒有就是頁面下方）}。只留在這台裝置，不同步。
+   看過大部分、時間也夠，又讀到最後，才蓋；每篇只蓋一次，之後打開還在原位 */
+let finAt=Date.now(), finMv=0;
+for(const e of ["pointerdown","keydown","wheel","touchmove"]) addEventListener(e,()=>{ finAt=Date.now(); },{passive:true,capture:true});
+viewer.addEventListener("scroll",()=>{ finAt=finMv=Date.now(); },{passive:true});
+const finOf=d=>{ if(!d.fin){ const o=getJSON("yidu:fin:"+d.key,{}); d.fin=Object.assign({},o,{b:Array.from({length:20},(_,i)=>+(o.b||[])[i]||0),t:+o.t||0}); } return d.fin; };
+function saveFin(d){ if(!d||!d.fin||!d.finNew) return; d.finNew=0; const o=getJSON("yidu:fin:"+d.key,{}); if(o.d&&!d.fin.d){ d.fin.d=o.d; d.fin.p=o.p; } store.set("yidu:fin:"+d.key,JSON.stringify(d.fin)); }   // 別的分頁蓋過就用那一個
+const finFlat=()=>doc.type==="pdf"&&!doc.dual;
+function finSpan(){   // 現在看得到全文的哪一段（0–1）
+  const v=viewer.getBoundingClientRect();
+  if(finFlat()){ const N=doc.pages.length; let a=PV.mode==="scroll"?[curPage()-1]:spread();
+    if(PV.mode==="scroll") for(const pg of doc.pages.slice(a[0]+1)){ const r=pg.el&&pg.el.getBoundingClientRect(); if(!r||r.bottom>v.bottom+2) break; a.push(pg.n); }   // 下面整頁都看得到的也算
+    return [a[0]/N,(a[a.length-1]+1)/N]; }
+  const a=articleEl.getBoundingClientRect(), h=a.height||1; return [(v.top-a.top)/h,(v.bottom-a.top)/h];
+}
+function finEnd(){   // 最後一段是不是在畫面上
+  const v=viewer.getBoundingClientRect(); if(!finFlat()) return articleEl.getBoundingClientRect().bottom<=v.bottom+40;
+  const pg=doc.pages[doc.pages.length-1]; if(!pg.el||!pg.rendered||pg.el.classList.contains("off")) return false;
+  const q=pg.el.getBoundingClientRect(), c=colOn()&&pg.cols&&pg.cols[pg.cols.length-1]; return q.bottom<=v.bottom+40&&q.bottom>v.top+80&&(!c||q.left+(c.x+c.r)/2*scale<v.right);
+}
+/* 最後一頁現在看得到的範圍裡，找一塊真的空白（字、圖、手寫都算有東西） */
+function finSpot(){
+  const pg=doc.pages[doc.pages.length-1], W=pg.el.clientWidth, H=pg.el.clientHeight, v=viewer.getBoundingClientRect(), q=pg.el.getBoundingClientRect(), k=Math.min(1,600/W), w=Math.round(W*k), h=Math.round(H*k);
+  const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d",{willReadFrequently:true}); x.fillStyle="#fff"; x.fillRect(0,0,w,h);
+  let D; try{ pg.el.querySelectorAll("canvas").forEach(e=>x.drawImage(e,0,0,w,h)); D=x.getImageData(0,0,w,h).data; }catch(e){ return null; }
+  const S=new Uint32Array((w+1)*(h+1)); for(let j=0;j<h;j++){ let n=0; for(let i=0;i<w;i++){ const o=(j*w+i)*4; if(Math.min(D[o],D[o+1],D[o+2])<244) n++; S[(j+1)*(w+1)+i+1]=S[j*(w+1)+i+1]+n; } }
+  for(const s of [Math.min(120,W*0.34),Math.min(84,W*0.24)]){   // 空白小就蓋小一點
+  const m=8, free=(l,t)=>{ const a=Math.round((l-m)*k), b=Math.round((t-m)*k), e=Math.round((l+s+m)*k), g=Math.round((t+s+m)*k); return a>=0&&b>=0&&e<=w&&g<=h&&!(S[g*(w+1)+e]-S[b*(w+1)+e]-S[g*(w+1)+a]+S[b*(w+1)+a]); };
+  const L=Math.max(0,v.left-q.left), R=Math.min(W,v.right-q.left), T=Math.max(H*0.08,v.top-q.top), B=Math.min(H,v.bottom-q.top-(document.body.classList.contains("colbar")?90:0));
+  for(const l of [R-s-Math.max(20,(R-L)*0.09),(L+R-s)/2,L+Math.max(20,(R-L)*0.09)]){ let hi=0, lo=0; for(let t=B-s-m;t>=T;t-=5){ if(free(l,t)){ if(!hi) hi=t; lo=t; } else if(hi) break; } if(hi) return [l/W,Math.min(hi,lo+Math.max(14,(hi-lo)*0.3))/H,s/W]; } }
+  return null;
+}
+const FINSVG=d=>'<svg viewBox="0 0 124 124" role="img" aria-label="讀完，'+esc(d)+'"><defs><filter id="finRu"><feTurbulence baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.55"/><feComposite in="SourceGraphic" operator="in"/></filter></defs><g filter="url(#finRu)" fill="none" stroke="currentColor"><circle cx="62" cy="62" r="57" stroke-width="3.4"/><circle cx="62" cy="62" r="51" stroke-width="1.2"/><path d="M22 47H102M22 79H102" stroke-width="1.2"/><g fill="currentColor" stroke="none" text-anchor="middle"><text x="64.5" y="72.5" font-size="27" font-weight="700" letter-spacing="5" style="font-family:var(--f-ui)">讀完</text><text x="63" y="37" font-size="13" letter-spacing="2" font-family="Georgia,serif">PIP</text><text x="62" y="97" font-size="12" letter-spacing=".5" font-family="Georgia,serif">'+esc(d)+'</text></g></g></svg>';
+function drawFin(now){
+  document.querySelectorAll(".finst").forEach(e=>e.remove()); if(!doc) return; const f=finOf(doc); if(!f.d) return;
+  const e=document.createElement("div"); e.className="finst"+(now?" now":""); e.innerHTML=FINSVG(String(f.d));
+  if(!finFlat()){ articleEl.appendChild(e); return; }
+  const pg=doc.pages[doc.pages.length-1]; if(!pg||!pg.el) return; const p=f.p;
+  if(Array.isArray(p)) e.style.cssText="left:"+p[0]*100+"%;top:"+p[1]*100+"%;width:"+p[2]*100+"%"; else e.classList.add("under"); pg.el.appendChild(e);
+}
+function finTick(){
+  const d=doc; if(!d||!d.paras||!reading()||document.hidden||!$("#loading").hidden||document.body.classList.contains("cant")) return; const f=finOf(d), n=Date.now(); if(f.d||n-finAt>18e4) return;
+  const [a,b]=finSpan(); f.b.forEach((x,i)=>{ if(i/20<b-1e-6&&(i+1)/20>a+1e-6) f.b[i]=x+1; }); f.t++; d.finNew=(d.finNew||0)+1;
+  const need=Math.max(20,Math.min(600,15*(d.type==="pdf"?d.pages.length:d.paras.reduce((s,p)=>s+p.t.length,0)/3000)));
+  if(f.b.filter(x=>x>5).length>=12&&f.t>=need&&n-finMv>600&&!annOn&&!document.querySelector(".dlg:not([hidden])")&&(isDesk()||!pop)&&finEnd()){
+    const t=new Date(); f.d=t.getFullYear()+"."+(t.getMonth()+1)+"."+t.getDate(); f.p=finFlat()?finSpot():null; if(!f.p) delete f.p; saveFin(d); drawFin(true);
+    if(!f.p){ const e=document.querySelector(".finst"), o=e?e.getBoundingClientRect().bottom+12-viewer.getBoundingClientRect().bottom:0; if(o>0) viewer.scrollBy({top:o,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"}); }   // 沒有空白就蓋在最後一頁下面，捲一點點讓人看到
+  } else if(d.finNew>=10) saveFin(d);
+}
+setInterval(finTick,1000);
+addEventListener("pagehide",()=>saveFin(doc)); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveFin(doc); });
 /* ---- 手機：放大到單欄 ---- */
 let fitBase=1, colBase=1, lastCol=0;
 const narrow=()=>viewer.clientWidth<600;
@@ -4137,7 +4197,7 @@ function renderArticle(){
   if(dual) h+='<div class="dualbar" id="dualbar"></div>';
   if(d.src) h+='<p class="src">來源：'+esc(d.src)+"</p>";
   h+=d.paras.map((p,i)=>{ const en='<p class="ap'+(p.h?" h":"")+'" data-p="'+i+'" lang="en">'+citeHTML(p.t,i)+"</p>"; return dual?'<div class="drow">'+en+'<div class="dz" data-z="'+i+'" lang="zh-Hant">'+(p.zh?esc(p.zh)+(ZH()?srcFn(i,p.zh):""):'<span class="muted">'+(ZH()?"尚未整理":"尚未翻譯")+'</span>')+"</div></div>":en; }).join("");
-  articleEl.innerHTML=h; articleEl.style.fontSize=(18*zoom)+"px"; applyMarks(); if(dual) drawDualBar();
+  articleEl.innerHTML=h; articleEl.style.fontSize=(18*zoom)+"px"; applyMarks(); if(dual) drawDualBar(); drawFin();
 }
 /* 上面的段落翻好變高時，把捲動位置一起往下移，正在讀的地方才不會跑掉 */
 function updDz(i){ const z=articleEl.querySelector('.dz[data-z="'+i+'"]'); if(!z) return; const p=doc.paras[i], row=z.parentElement, h=row.offsetHeight, up=row.getBoundingClientRect().bottom<viewer.getBoundingClientRect().top+150; z.innerHTML=p.zh?esc(p.zh)+(ZH()?srcFn(i,p.zh):""):'<span class="muted">'+(ZH()?(p.busy?"整理中…":p.failed?"這段沒有整理成功":"尚未整理"):(p.busy?"翻譯中…":p.failed?"這段沒有翻成功":"尚未翻譯"))+"</span>";  const dy=row.offsetHeight-h; if(up&&dy) viewer.scrollTop+=dy; }
@@ -4153,7 +4213,7 @@ function enterDual(){
 }
 function exitDual(){
   if(!doc) return; const at=readingPara(); fullCtl&&fullCtl.abort(); closePop();
-  doc.dual=false; if(doc.type==="text") renderArticle(); else { articleEl.classList.remove("dual"); articleEl.innerHTML=""; }
+  doc.dual=false; if(doc.type==="text") renderArticle(); else { articleEl.classList.remove("dual"); articleEl.innerHTML=""; drawFin(); }
   showView(doc.type==="pdf"?"pdf":"text"); viewer.scrollTop=0; if(doc.type==="pdf") applyMarks(); if(at>0) scrollToPara(at,true); if(doc.type==="pdf") updatePageNum(); savePos();
 }
 async function runFull(){
@@ -4762,7 +4822,7 @@ $("#bkFile").addEventListener("change",async e=>{
     syncSoon(); toast("已合併備份：生字本 "+(Object.keys(j.words).length-lost)+" 個字，"+Object.keys(j.docs).length+" 份文件的紀錄。"+(lost?"另外 "+lost+" 個字你在備份後刪掉了，沒有加回來。":""));
   }catch(err){ toast("匯入失敗："+((err&&err.message)||"檔案格式不對")); }
 });
-const docKeys=()=>store.keys().filter(k=>/^yidu:(doc|meta|ocr|mig|nd):/.test(k||""));
+const docKeys=()=>store.keys().filter(k=>/^yidu:(doc|meta|ocr|mig|nd|fin):/.test(k||""));
 $("#wipe").onclick=async()=>{
   const rec=await DB.all().catch(()=>[]), only=rec.filter(r=>!r.cloudId).length; let docs=0, marks=0;
   for(const k of store.keys()){ if(!k) continue;
