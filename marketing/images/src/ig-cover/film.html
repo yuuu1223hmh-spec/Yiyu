@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><style>
+@font-face{font-family:Sg;src:url(../fonts/sung0.ttf);font-weight:400}@font-face{font-family:Sg;src:url(../fonts/sung2.ttf);font-weight:700}
+@font-face{font-family:Nw;src:url(../fonts/news0.ttf);font-weight:400}@font-face{font-family:Nw;src:url(../fonts/news1.ttf);font-weight:600}
+*{box-sizing:border-box;margin:0}body{width:100vw;height:100vh;overflow:hidden;background:#15100C;position:relative}
+.f{position:absolute;inset:0}
+#cam{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+#pw{position:absolute;inset:0;perspective:2600px}
+#pp{position:absolute;width:1180px;height:1500px;left:-590px;top:-750px;background:linear-gradient(115deg,#F3E6CB,#FBF1DC 45%,#EBDBBB);border-radius:4px}
+#ps{position:absolute;width:1180px;height:1500px;left:-560px;top:-700px;background:#000;filter:blur(34px);opacity:.62}
+#under{position:absolute;width:1180px;height:1500px;left:-575px;top:-742px;background:#CDBB97;transform:rotate(1.6deg);border-radius:4px}
+.ly{position:absolute;inset:104px 100px;color:#2B2018}
+#en{font:400 32.5px/1.46 Nw}#en h1{font:600 50px/1.15 Nw;text-align:center;margin-bottom:34px}#en h2{font:600 31px/1.3 Nw;margin:24px 0 6px}
+#zh{font:400 33px/1.6 Sg}#zh h1{font:700 48px/1.2 Sg;text-align:center;margin-bottom:34px}#zh h2{font:700 31px/1.3 Sg;margin:24px 0 6px}
+.ly p{text-align:justify}.ly s{text-decoration:none;border-radius:4px}
+#pl{position:absolute;inset:0;border-radius:4px;mix-blend-mode:multiply}
+#lsh{position:absolute;left:0;top:0;width:190px;filter:blur(9px) brightness(0);opacity:.4}
+#pip,#leaf{position:absolute;left:0;top:0}
+</style></head><body>
+<div class="f" id="wood"></div><div class="f" id="pool"></div>
+<div id="pw"><div id="cam"><div id="ps"></div><div id="under"></div></div></div>
+<svg id="pip" viewBox="0 -50 200 290"><g stroke="#1E1A17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M100 32C120 54 158 94 160 138C162 184 134 206 98 207C62 208 38 182 40 138C42 96 78 56 100 32Z" fill="#FBF0D6"/><path d="M94 131L106 131" fill="none" stroke-width="4"/><path transform="translate(102 24) rotate(12) scale(1.5)" d="M0-14L4-4.5L14-4L6.5 2.5L9 12.5L0 7L-9 12.5L-6.5 2.5L-14-4L-4-4.5Z" fill="#F6D23E" stroke-width="3.3"/></g><g id="eyes"><circle cx="80" cy="114" r="4.8" fill="#1E1A17"/><circle cx="121" cy="116" r="4.8" fill="#1E1A17"/></g></svg>
+<div id="pw2" style="position:absolute;inset:0;perspective:2600px"><div id="cam2" style="position:absolute;left:50%;top:50%;width:0;height:0"><div id="pp"><div class="ly" id="en"></div><div class="ly" id="zh"></div><div id="pl"></div><svg id="lsh" viewBox="70 -44 66 34"><use href="#lp"/></svg></div></div></div>
+<svg id="leaf" viewBox="66 -50 74 46"><g id="lp"><path d="M76-22C82-40 110-44 130-34C120-13 92-8 76-22Z" fill="#5DB35E" stroke="#1E1A17" stroke-width="3.4" stroke-linejoin="round"/><path d="M84-22Q104-31 122-31" fill="none" stroke="#1E1A17" stroke-width="2.2" stroke-linecap="round"/></g></svg>
+<canvas class="f" id="dust"></canvas><div class="f" id="vig"></div>
+<script>
+const $=i=>document.getElementById(i),C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),L=(a,b,t)=>a+(b-a)*t,E=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,S=(t,a,b)=>E(C((t-a)/(b-a))),back=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);
+const EN=['Trust, Distance, and Delegation',['1. Introduction','Early integration scholarship assumed a permissive consensus in which citizens deferred to elite bargaining over the direction of the European project. More recent work instead describes a constraining dissensus that limits what national governments can agree to in Brussels.'],['2. Data and methods','We draw on pooled Eurobarometer waves covering all twenty-seven member states between 2010 and 2024. We estimate multilevel logistic regression models with respondents nested in country-years, controlling for income, education and age.'],['3. Findings','Respondents who report greater familiarity with decision-making procedures are significantly more likely to express trust in the Commission, even after controlling for economic evaluations. The relationship is strongest where domestic institutions are weak.'],['4. Conclusion','If distance, rather than policy outcomes, drives distrust, then reforms that increase transparency and visibility may do more to restore legitimacy than changes to the substance of policy.']];
+const ZH=['信任、距離與委託',['1. 緒論','早期的整合研究假定存在一種寬容共識：公民對歐洲計畫的走向，順從菁英之間的協商。較近期的研究改以「約束性異議」來描述，各國政府在布魯塞爾能同意的事，因此受到民意限制，不再能隨意讓步。'],['2. 資料與方法','我們使用 2010 至 2024 年間、涵蓋二十七個會員國的歐洲民意調查合併資料，以多層次邏輯迴歸模型進行估計，受訪者巢套於國家年之中，並控制收入、教育程度和年齡。'],['3. 研究發現','自述較熟悉決策程序的受訪者，明顯更可能信任執委會，即使控制了經濟評價也一樣。在國內制度較弱的國家，這個關聯最強，歐盟可能替代了薄弱的國家治理。'],['4. 結論','如果造成不信任的是距離，而不是政策結果，那麼提高透明度和能見度，可能比改變政策內容更能恢復機構的正當性。']];
+const cutE=t=>t.split(' ').map(w=>`<s>${w}</s>`).join(' '),cutZ=t=>(t.match(/[\d.]+ ?|.{1,2}[，。：、」]*/g)||[]).map(w=>`<s>${w}</s>`).join('');
+const mk=(D,c)=>`<h1>${c(D[0])}</h1>`+D.slice(1).map(d=>`<h2>${c(d[0])}</h2><p>${c(d[1])}</p>`).join('');
+$('en').innerHTML=mk(EN,cutE);$('zh').innerHTML=mk(ZH,cutZ);
+const W=innerWidth,H=innerHeight,V=H>W,rnd=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v)};
+const cam=V?{x:.52*W,y:.74*H,s:.86}:{x:.70*W,y:.785*H,s:.92};
+$('wood').style.background='repeating-linear-gradient(94deg,rgba(255,220,170,.022) 0 3px,rgba(0,0,0,.05) 3px 9px,rgba(255,220,170,.012) 9px 21px),linear-gradient(180deg,#2B1C13,#1A110B)';
+const cv=$('dust');cv.width=W;cv.height=H;const cx=cv.getContext('2d');let en,zh;
+function init(){for(const k of['en','zh']){const l=$(k),a=[...l.querySelectorAll('s')].map((e,i)=>({e,u:(e.offsetLeft+e.offsetWidth/2)/980*.5+(e.offsetTop)/1290*.62+rnd(i+(k=='en'?0:900))*.07,j:rnd(i*3)}));k=='en'?en=a:zh=a}}
+const D=10;
+// 葉子在紙面上的路徑：左下外 → 橫過紙面 → 右上 → 落到 Pip 頭上
+function pose(t){return `translate(${0}px,${0}px) rotateX(${L(47,45,S(t,0,8))}deg) rotateZ(${L(-17,-14.5,Math.sin(t/D*Math.PI*2)*.5+.5)}deg)`}
+function seek(t){
+ const on=1-S(t,8.7,9.8), lit=S(t,1.6,6.2)*on, front=L(-.1,1.38,Math.max(0,(t-1.7)/4.2)), rev=S(t,8.6,9.7);
+ const breathe=1+.012*Math.sin(t/D*Math.PI*2),sc=cam.s*breathe;
+ for(const c of['cam','cam2']){$(c).style.left=cam.x+'px';$(c).style.top=cam.y+'px';$(c).style.transform=`scale(${sc}) ${pose(t)}`}
+ for(const o of en){const q=C((front-o.u)/.05);o.e.style.opacity=L(.62*(1-q),.62,rev)}
+ for(const o of zh){const q=C((front-o.u-.015)/.05),gl=q*(1-C((front-o.u-.05)/.34));o.e.style.opacity=q*(1-rev);o.e.style.background=`rgba(246,205,50,${gl*.85})`}
+ $('under').style.filter=`brightness(${L(.42,.9,lit)})`;$('pool').style.background=`radial-gradient(ellipse ${V?95:62}% ${V?48:78}% at ${cam.x/W*100}% ${(cam.y/H-.10)*100}%,rgba(255,196,116,${L(.17,.36,lit)}),rgba(200,120,60,${L(.05,.13,lit)}) 48%,transparent 78%)`;
+ $('pl').style.background=`radial-gradient(ellipse 88% 74% at 54% 40%,rgb(${L(196,255,lit)},${L(168,246,lit)},${L(126,226,lit)}),rgb(${L(104,214,lit)},${L(80,180,lit)},${L(56,134,lit)}) 78%,rgb(${L(48,140,lit)},${L(36,108,lit)},${L(26,76,lit)}))`;
+ // Pip：從紙的上緣後面冒出來
+ const pp=$('pp').getBoundingClientRect(),w=V?300:290,rise=S(t,5.7,6.5)*(1-S(t,8.75,9.4)),b=t<6.8?back(C((t-5.7)/.8)):1,up=(t<8.7?C((t-5.7)/.8)>0?b:0:1-S(t,8.75,9.4));
+ const m=new DOMMatrix(getComputedStyle($('cam2')).transform),pt=(x,y)=>{const z=m.transformPoint(new DOMPoint(x,y,0)),k=2600/(2600-z.z);const ox=W/2-cam.x,oy=H/2-cam.y;return [cam.x+ox+(z.x-ox)*k,cam.y+oy+(z.y-oy)*k]};
+ const [ex,ey]=pt(V?120:150,-750),P=$('pip'),px=ex-w*.5,py=ey-w*L(.12,1.14,up);
+ P.style.width=w+'px';P.style.transform=`translate(${px}px,${py}px) rotate(${3+Math.sin(t*2.4)*1.2}deg)`;P.style.visibility=up>.01?'visible':'hidden';
+ P.style.filter=`brightness(${L(.72,.98,lit)}) sepia(.16)`;
+ const bl=[6.95,8.1].some(b=>Math.abs(t-b)<.07);$('eyes').setAttribute('transform',bl?'translate(0 104) scale(1 .12)':`translate(${L(-5,0,S(t,7,7.4))} ${L(4,0,S(t,7,7.4))})`);
+ // 葉子
+ const a=C((t-1.1)/4.7),A=pt(L(-900,760,a),L(420,-560,a)+Math.sin(a*8.2)*210),hx=px+w*.52,hy=py+w*.05,l=S(t,5.3,7.2),out=S(t,8.6,9.8);
+ let lx=L(A[0],hx,l),ly=L(A[1]-90-Math.sin(a*Math.PI)*36,hy,l);lx+=Math.sin(l*Math.PI*2.6)*70*(1-l);
+ lx=L(lx,W*1.12,out);ly=L(ly,H*.02,out)-Math.sin(out*Math.PI)*60;
+ if(t>7.2&&t<8.6)ly+=Math.sin((t-7.2)*4)*5;
+ const lw=L(V?210:190,w*.35,l),rt=Math.sin(a*11)*38*(1-l)+Math.sin(out*7)*40*out;
+ const lf=$('leaf');lf.style.width=lw+'px';lf.style.transform=`translate(${lx-lw/2}px,${ly-lw*.32}px) rotate(${rt}deg) scaleY(${L(1,.55+.45*Math.abs(Math.cos(a*9)),1-l)})`;lf.style.filter=`brightness(${L(.8,1,lit)})`;lf.style.visibility=t<1.1||t>9.85?'hidden':'visible';
+ const sh=$('lsh');sh.style.transform=`translate(${L(-900,760,a)+590-95+46}px,${L(420,-560,a)+Math.sin(a*8.2)*210+750-20}px) rotate(${rt+14}deg)`;sh.style.opacity=.38*(1-l);
+ cx.clearRect(0,0,W,H);for(let i=0;i<70;i++){const k=t/D,x=(rnd(i)*W+Math.sin((k+rnd(i+40))*Math.PI*2)*40),y=((rnd(i+80)-k*Math.ceil(rnd(i+9)*1.6)+2)%1)*H,d=Math.hypot((x-cam.x)/W,(y-cam.y+H*.12)/H);cx.globalAlpha=C(.5-d)*L(.35,.9,lit)*(.4+.6*rnd(i+3));cx.fillStyle='#FFDFA6';cx.beginPath();cx.arc(x,y,1+rnd(i+20)*2.4,0,7);cx.fill()}
+ $('vig').style.background=V?'linear-gradient(180deg,rgba(18,12,8,.78),rgba(18,12,8,.3) 24%,transparent 36%,transparent 82%,rgba(18,12,8,.5))':'linear-gradient(90deg,rgba(18,12,8,.82),rgba(18,12,8,.5) 32%,transparent 52%),radial-gradient(circle at 66% 50%,transparent 45%,rgba(14,9,6,.6))';
+}
+</script></body></html>

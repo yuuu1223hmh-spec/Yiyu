@@ -1,0 +1,9 @@
+// node render.js stills 1,2,3 outdir   |  node render.js frames start end fps outdir
+const {chromium}=require('playwright');const fs=require('fs');const [,,mode,...a]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--font-render-hinting=none','--disable-lcd-text']});const p=await b.newPage({viewport:{width:1920,height:1080}});
+ p.on('pageerror',e=>console.log('ERR',e.stack));p.on('console',m=>m.type()=='error'&&console.log(m.text()));
+ await p.goto('http://127.0.0.1:8123/stage/stage.html');await p.evaluate(()=>BOOT);
+ if(mode==='sfx'){fs.writeFileSync(a[0],JSON.stringify(await p.evaluate(()=>SFX)));}
+ if(mode==='stills'){for(const t of a[0].split(',')){await p.evaluate(t=>seek(t),+t);await p.screenshot({path:`${a[1]}/s_${(+t).toFixed(2).padStart(5,'0')}.jpg`,type:'jpeg',quality:88})}}
+ if(mode==='frames'){const [s,e,f]=a.map(Number);for(let i=s;i<e;i++){const o=`${a[3]}/${String(i).padStart(5,'0')}.jpg`;if(fs.existsSync(o))continue;await p.evaluate(t=>seek(t),i/f);await p.screenshot({path:o,type:'jpeg',quality:96})}}
+ await b.close()})()
